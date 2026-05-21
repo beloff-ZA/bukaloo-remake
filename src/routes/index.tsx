@@ -26,13 +26,29 @@ function Index() {
         }}
       />
 
-      <section className="relative z-10 w-full max-w-3xl rounded-3xl bg-card px-8 py-20 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:px-16 sm:py-24">
-        <div className="flex flex-col items-center">
-          <h1 className="sr-only">Bu-ka</h1>
-          <BukaLogo className="w-full max-w-sm" />
+      <section className="relative z-10 my-8 w-full max-w-3xl rounded-3xl bg-card px-6 py-12 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:my-12 sm:px-12 sm:py-16 md:px-16 md:py-20">
+        <div className="flex flex-col items-center text-center">
+          <h1 className="sr-only">Bu-ka Confectionery</h1>
+          <BukaLogo className="w-full max-w-[260px] sm:max-w-xs md:max-w-sm" />
+
+          <p className="mt-10 max-w-xl text-balance text-sm leading-relaxed text-foreground/80 sm:mt-12 sm:text-base sm:leading-loose">
+            Bu-ka Confectionery is a South African confectionery provider
+            specialising in the creation of innovative seasonal confectionery
+            products. We source from trusted local suppliers, while also
+            developing unique confectionery concepts under the Bu-ka brand. Our
+            products are designed to combine quality treats with meaningful
+            experiences, and are supplied through selected retail and
+            distribution channels across South Africa.
+          </p>
+
+          <div
+            aria-hidden
+            className="mt-10 h-px w-16 bg-accent/60 sm:mt-12"
+          />
+
           <a
             href="mailto:info@bu-ka.co.za"
-            className="mt-14 text-xs font-medium uppercase tracking-[0.35em] text-primary transition-opacity hover:opacity-70"
+            className="mt-8 break-all text-[11px] font-medium uppercase tracking-[0.3em] text-primary transition-opacity hover:opacity-70 sm:text-xs sm:tracking-[0.35em]"
           >
             info@bu-ka.co.za
           </a>
