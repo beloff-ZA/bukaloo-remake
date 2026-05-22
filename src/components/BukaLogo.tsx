@@ -45,7 +45,8 @@ export function BukaLogo({ className }: { className?: string }) {
         fontFamily='"Playfair Display", Georgia, serif'
         fontStyle="italic"
         fontWeight={700}
-        fontSize="110"
+        fontSize="92"
+        letterSpacing="-2"
         fill="url(#buka-gold)"
       >
         Bu-ka
