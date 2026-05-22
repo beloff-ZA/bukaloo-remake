@@ -104,6 +104,18 @@ function Index() {
           </div>
         </div>
       </section>
+
+      <footer className="absolute bottom-4 left-0 right-0 z-10 text-center text-[11px] tracking-wide text-foreground/60">
+        Developed by{" "}
+        <a
+          href="https://compucorner.co.za"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary transition-opacity hover:opacity-70"
+        >
+          compucorner.co.za
+        </a>
+      </footer>
     </main>
   );
 }
