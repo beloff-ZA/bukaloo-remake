@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { BukaLogo } from "@/components/BukaLogo";
 import { ContactForm } from "@/components/ContactForm";
 
@@ -7,6 +9,26 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const [showContact, setShowContact] = useState(false);
+  const contactRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setShowContact(true);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (showContact) {
+      contactRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [showContact]);
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
       {/* Background gradient blobs */}
@@ -54,7 +76,25 @@ function Index() {
             info@bu-ka.co.za
           </a>
 
-          <div className="mt-12 w-full">
+          <button
+            type="button"
+            onClick={() => setShowContact((v) => !v)}
+            aria-expanded={showContact}
+            aria-controls="contact-section"
+            aria-label={showContact ? "Hide contact form" : "Show contact form"}
+            className="group mt-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-accent/40 text-primary transition hover:border-primary hover:bg-primary/5"
+          >
+            <ChevronDown
+              className={`h-5 w-5 transition-transform ${showContact ? "rotate-180" : "animate-bounce"}`}
+            />
+          </button>
+
+          <div
+            id="contact-section"
+            ref={contactRef}
+            hidden={!showContact}
+            className="mt-12 w-full"
+          >
             <h2 className="mb-6 text-xs font-semibold uppercase tracking-[0.3em] text-foreground/70">
               Contact us
             </h2>
