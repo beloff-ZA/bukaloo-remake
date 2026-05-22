@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BukaLogo } from "@/components/BukaLogo";
+import { ContactForm } from "@/components/ContactForm";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -52,6 +53,15 @@ function Index() {
           >
             info@bu-ka.co.za
           </a>
+
+          <div className="mt-12 w-full">
+            <h2 className="mb-6 text-xs font-semibold uppercase tracking-[0.3em] text-foreground/70">
+              Contact us
+            </h2>
+            <div className="flex justify-center">
+              <ContactForm />
+            </div>
+          </div>
         </div>
       </section>
     </main>
