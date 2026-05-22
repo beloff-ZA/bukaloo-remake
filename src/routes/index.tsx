@@ -31,7 +31,7 @@ function Index() {
           <h1 className="sr-only">Bu-ka Confectionery</h1>
           <BukaLogo className="w-full max-w-[260px] sm:max-w-xs md:max-w-sm" />
 
-          <p className="mt-10 max-w-xl text-balance text-sm leading-relaxed text-foreground/80 sm:mt-12 sm:text-base sm:leading-loose">
+          <p className="mt-10 max-w-xl text-justify hyphens-auto text-sm leading-relaxed text-foreground/80 sm:mt-12 sm:text-base sm:leading-loose">
             Bu-ka Confectionery is a South African confectionery provider
             specialising in the creation of innovative seasonal confectionery
             products. We source from trusted local suppliers, while also
