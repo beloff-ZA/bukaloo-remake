@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <radialGradient id="p" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#4a2a5e"/>
+      <stop offset="100%" stop-color="#2d1840"/>
+    </radialGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0d68a"/>
+      <stop offset="50%" stop-color="#d4ad5a"/>
+      <stop offset="100%" stop-color="#a8822f"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="200" cy="120" rx="195" ry="110" fill="url(#p)" stroke="url(#g)" stroke-width="8"/>
+  <ellipse cx="200" cy="120" rx="180" ry="95" fill="none" stroke="url(#g)" stroke-width="2" opacity="0.7"/>
+  <text x="200" y="120" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="120" fill="url(#g)">Bu-ka</text>
+</svg>
