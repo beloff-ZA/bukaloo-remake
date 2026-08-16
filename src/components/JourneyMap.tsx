@@ -8,12 +8,14 @@ interface JourneyMapProps {
   selectedDay: number;
   currentDay: number;
   onSelectDay: (day: number) => void;
+  /** Called when a still-locked day is tapped, so the page can acknowledge it. */
+  onLockedDay?: (day: number) => void;
 }
 
 const ARC_HEIGHT = 44;
 const HINT_KEY = "buka-ramadan-hint-dismissed";
 
-export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapProps) {
+export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }: JourneyMapProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -123,7 +125,12 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
       drag.current.hasMoved = false;
       return;
     }
-    if (!isLocked) onSelectDay(day);
+    if (isLocked) {
+      // Locked days never navigate or reveal content — they only acknowledge the tap.
+      onLockedDay?.(day);
+      return;
+    }
+    onSelectDay(day);
   };
 
   const scrollBy = (direction: -1 | 1) => {
@@ -232,12 +239,13 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
                   key={day.day}
                   ref={setTileRef(index)}
                   type="button"
-                  disabled={isLocked}
+                  disabled={isLocked && !onLockedDay}
+                  aria-disabled={isLocked ? "true" : undefined}
                   onClick={() => handleTileClick(day.day, isLocked)}
                   title={`Day ${day.day} · ${name}${isLocked ? " · locked" : ""}`}
                   aria-label={
                     isLocked
-                      ? `Day ${day.day}, ${name}, unlocks ${formatDayDate(day.day)}`
+                      ? `Day ${day.day}, ${name}, locked. This day will unlock during Ramadan.`
                       : `Day ${day.day}, ${name}`
                   }
                   aria-current={isSelected ? "true" : undefined}
