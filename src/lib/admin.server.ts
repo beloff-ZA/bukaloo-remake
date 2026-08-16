@@ -69,16 +69,28 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
 
   const { data: events } = await supabase
     .from("analytics_events")
-    .select("event_type, anonymous_visitor_id")
+    .select("event_type, anonymous_visitor_id, qr_campaign_id")
     .gte("created_at", rangeStart(range))
     .limit(50000);
 
   const totals: Record<string, number> = {};
   const visitors = new Set<string>();
+  const scansByQr: Record<string, number> = {};
   for (const e of events ?? []) {
     totals[e.event_type] = (totals[e.event_type] ?? 0) + 1;
     if (e.anonymous_visitor_id) visitors.add(e.anonymous_visitor_id);
+    if (e.event_type === "qr_open" && e.qr_campaign_id)
+      scansByQr[e.qr_campaign_id] = (scansByQr[e.qr_campaign_id] ?? 0) + 1;
   }
+
+  const { data: qrCampaigns } = await supabase
+    .from("qr_campaigns")
+    .select("*")
+    .order("is_primary", { ascending: false })
+    .order("created_at", { ascending: true });
+
+  const qrList = (qrCampaigns ?? []).map((q) => ({ ...q, scans: scansByQr[q.id] ?? 0 }));
+  const primaryQr = qrList.find((q) => q.is_primary && q.active) ?? qrList[0] ?? null;
 
   const { data: campaign } = await supabase
     .from("campaigns")
@@ -151,8 +163,104 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
     todayKey: monthDay,
     /** True when the public page is showing a fallback rather than today's own entry. */
     usingFallback: !exactDaily && Boolean(activeDaily),
-    qr: { slug: "buka-daily", path: "/q/buka-daily", active: true },
+    qr: {
+      slug: primaryQr?.slug ?? "daily-prayers",
+      path: `/q/${primaryQr?.slug ?? "daily-prayers"}`,
+      active: primaryQr?.active ?? true,
+    },
+    qrCampaigns: qrList,
   };
+}
+
+export interface QrCampaignPatch {
+  id?: string;
+  slug: string;
+  name: string;
+  active: boolean;
+  source: string | null;
+  product: string | null;
+  retailer: string | null;
+  batch: string | null;
+  destination_path: string;
+  is_primary: boolean;
+}
+
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,62}$/;
+
+/**
+ * Create or update a QR campaign. Renaming a primary printed slug automatically
+ * keeps the previous slug alive as an inactive-free legacy alias so old codes work.
+ */
+export async function upsertQrCampaign(supabase: Client, userId: string, patch: QrCampaignPatch) {
+  await requireProfile(supabase, userId);
+
+  const slug = patch.slug.trim().toLowerCase();
+  if (!SLUG_RE.test(slug)) {
+    return { ok: false as const, message: "Slug must be lowercase letters, numbers and hyphens." };
+  }
+  if (!patch.name.trim()) return { ok: false as const, message: "Give the campaign a name." };
+  const destination = patch.destination_path.startsWith("/")
+    ? patch.destination_path.trim()
+    : "/daily-prayers";
+
+  const { data: clash } = await supabase
+    .from("qr_campaigns")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (clash && clash.id !== patch.id) {
+    return { ok: false as const, message: `The slug "${slug}" is already in use.` };
+  }
+
+  const row = {
+    slug,
+    name: patch.name.trim(),
+    active: patch.active,
+    source: patch.source,
+    product: patch.product,
+    retailer: patch.retailer,
+    batch: patch.batch,
+    destination_path: destination,
+    is_primary: patch.is_primary,
+  };
+
+  let aliasNote = "";
+  if (patch.id) {
+    const { data: existing } = await supabase
+      .from("qr_campaigns")
+      .select("*")
+      .eq("id", patch.id)
+      .maybeSingle();
+
+    if (existing && existing.slug !== slug) {
+      const { error: aliasError } = await supabase.from("qr_campaigns").insert({
+        slug: existing.slug,
+        name: `${existing.name} (legacy alias)`,
+        active: true,
+        campaign_id: existing.campaign_id,
+        source: existing.source,
+        product: existing.product,
+        retailer: existing.retailer,
+        batch: existing.batch,
+        destination_path: destination,
+        is_primary: false,
+      });
+      if (aliasError) return { ok: false as const, message: aliasError.message };
+      aliasNote = ` The old code /q/${existing.slug} was kept as a legacy alias.`;
+    }
+
+    const { error } = await supabase.from("qr_campaigns").update(row).eq("id", patch.id);
+    if (error) return { ok: false as const, message: error.message };
+  } else {
+    const { error } = await supabase.from("qr_campaigns").insert(row);
+    if (error) return { ok: false as const, message: error.message };
+  }
+
+  if (patch.is_primary) {
+    await supabase.from("qr_campaigns").update({ is_primary: false }).neq("slug", slug);
+  }
+
+  return { ok: true as const, message: `QR campaign saved.${aliasNote}` };
 }
 
 export async function updateCampaign(supabase: Client, userId: string, patch: CampaignPatch) {

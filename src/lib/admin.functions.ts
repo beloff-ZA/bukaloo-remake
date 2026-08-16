@@ -1,6 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { AdminContentPatch, CampaignPatch, AnalyticsRange } from "./admin.server";
+import type {
+  AdminContentPatch,
+  CampaignPatch,
+  AnalyticsRange,
+  QrCampaignPatch,
+} from "./admin.server";
 import type { Database } from "@/integrations/supabase/types";
 
 type ContentStatus = Database["public"]["Enums"]["content_status"];
@@ -59,4 +64,12 @@ export const bulkSetContentStatus = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { bulkUpdateStatus } = await import("./admin.server");
     return bulkUpdateStatus(context.supabase, context.userId, data);
+  });
+
+export const saveQrCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: QrCampaignPatch) => input)
+  .handler(async ({ context, data }) => {
+    const { upsertQrCampaign } = await import("./admin.server");
+    return upsertQrCampaign(context.supabase, context.userId, data);
   });
