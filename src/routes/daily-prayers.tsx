@@ -129,18 +129,18 @@ function TodayPage() {
   const englishOpening =
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
 
+  // Order: brief opening → Qur'an Arabic → English translation → reflection /
+  // guidance → closing prayer. No music, singing, adhan simulation or effects.
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
     { lang: "en", text: englishOpening },
+    ...(readings.length ? [{ lang: "en" as const, text: "Today's reading from the Qur'an." }] : []),
+    ...readings.flatMap((r) => [
+      ...(r.arabic ? [{ lang: "ar" as const, text: r.arabic }] : []),
+      ...(r.english ? [{ lang: "en" as const, text: r.english }] : []),
+    ]),
     ...(content.guidedOpening ? [{ lang: "en" as const, text: content.guidedOpening }] : []),
     ...(content.reflection ? [{ lang: "en" as const, text: content.reflection }] : []),
-    ...(readings.length ? [{ lang: "en" as const, text: "Today's reading from the Qur'an." }] : []),
-    ...readings.flatMap((r) =>
-      [
-        ...(r.arabic ? [{ lang: "ar" as const, text: r.arabic }] : []),
-        ...(r.english ? [{ lang: "en" as const, text: r.english }] : []),
-      ],
-    ),
     ...(content.closingPrayer ? [{ lang: "en" as const, text: content.closingPrayer }] : []),
   ];
   const recitation = audioSegments.map((s) => s.text).join("\n\n");
