@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Lock, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { MoonPhase } from "@/components/MoonPhase";
 import { dayMessages } from "@/lib/ramadan-data";
-import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
+import { getMoonPhase } from "@/lib/ramadan-calendar";
 
 interface JourneyMapProps {
   selectedDay: number;
