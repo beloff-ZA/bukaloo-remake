@@ -157,6 +157,7 @@ export type Database = {
           reviewed_by: string | null
           status: Database["public"]["Enums"]["content_status"]
           title: string
+          topic_category: string | null
           updated_at: string
         }
         Insert: {
@@ -183,6 +184,7 @@ export type Database = {
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["content_status"]
           title?: string
+          topic_category?: string | null
           updated_at?: string
         }
         Update: {
@@ -209,6 +211,7 @@ export type Database = {
           reviewed_by?: string | null
           status?: Database["public"]["Enums"]["content_status"]
           title?: string
+          topic_category?: string | null
           updated_at?: string
         }
         Relationships: [
