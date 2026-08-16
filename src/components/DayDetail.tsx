@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
-import { Share2, X } from "lucide-react";
+import { Download, ImageIcon, Loader2, Share2, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
+import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 
 interface DayDetailProps {
   day: DayMessage;
@@ -9,9 +10,35 @@ interface DayDetailProps {
 }
 
 export function DayDetail({ day, onClose }: DayDetailProps) {
-  const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranMessage}\n\nShared from Bu-ka Ramadan Journey`;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}\n\nShared from Bu-ka Ramadan Journey`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   const recitation = `${day.title}. ${day.message}\n\nToday's reading from the Quran: ${day.quranMessage}`;
+
+  async function handleShareImage(forceDownload = false) {
+    setError(null);
+    setBusy(true);
+    try {
+      const blob = await renderShareCard(day);
+      const file = new File([blob], `bu-ka-ramadan-day-${day.day}.png`, { type: "image/png" });
+      if (!forceDownload && canShareFiles([file])) {
+        await navigator.share({
+          files: [file],
+          title: `Bu-ka Ramadan – Day ${day.day}`,
+          text: `Day ${day.day} – ${day.title}`,
+        });
+      } else {
+        downloadBlob(blob, file.name);
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== "AbortError") {
+        setError("Could not create the share image. Please try again.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <section className="relative rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
@@ -43,8 +70,16 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Today&apos;s reading
         </p>
-        <blockquote className="border-l-4 border-primary pl-4 italic text-foreground/90">
-          {day.quranMessage}
+        <blockquote className="space-y-3 border-l-4 border-primary pl-4">
+          <p
+            dir="rtl"
+            lang="ar"
+            className="text-right text-xl leading-loose text-foreground sm:text-2xl"
+            style={{ fontFamily: '"Amiri", "Noto Naskh Arabic", serif' }}
+          >
+            {day.quranArabic}
+          </p>
+          <p className="italic text-foreground/90">{day.quranMessage}</p>
         </blockquote>
       </div>
 
@@ -63,7 +98,26 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
           <Share2 className="h-4 w-4" />
           Share on WhatsApp
         </a>
+        <button
+          type="button"
+          onClick={() => handleShareImage(false)}
+          disabled={busy}
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+          Share image to status
+        </button>
+        <button
+          type="button"
+          onClick={() => handleShareImage(true)}
+          disabled={busy}
+          className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-accent/50 disabled:opacity-60"
+        >
+          <Download className="h-4 w-4" />
+          Download image
+        </button>
       </div>
+      {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
     </section>
   );
 }
