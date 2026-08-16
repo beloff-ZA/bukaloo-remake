@@ -65,15 +65,46 @@ export function DayDetail({ day, onClose, onPrev, onNext, canPrev = false, canNe
         <X className="h-4 w-4" />
       </button>
 
-      <div className="mb-4 flex items-center gap-3">
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-          Day {day.day}
+      <div className="mb-5 flex flex-wrap items-center gap-4 border-b border-border/60 pb-5">
+        <span className="text-accent">
+          <MoonPhase day={day.day} size={62} />
         </span>
-        {day.hasVoiceClip && (
-          <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-            Imam voice recitation
-          </span>
-        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+              Day {day.day}
+            </span>
+            {day.hasVoiceClip && (
+              <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+                Imam voice recitation
+              </span>
+            )}
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {moon.name} · {formatDayDate(day.day)}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onPrev}
+            disabled={!canPrev}
+            aria-label="Previous day"
+            className="rounded-full border border-border p-2 text-foreground transition hover:bg-accent/40 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={!canNext}
+            aria-label="Next day"
+            title={canNext ? "Next day" : "Tomorrow's night has not yet risen"}
+            className="rounded-full border border-border p-2 text-foreground transition hover:bg-accent/40 disabled:opacity-40"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <h3 className="mb-3 text-xl font-semibold text-foreground sm:text-2xl">{day.title}</h3>
