@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createParser } from "eventsource-parser";
 import { Loader2, Pause, Play, Volume2 } from "lucide-react";
 
@@ -8,9 +8,24 @@ interface AudioPlayerProps {
   caption?: string;
   segments?: { lang: "ar" | "en"; text: string }[];
   onPlay?: () => void;
+  /** Attempt one audible autoplay on mount (QR entry only). */
+  autoStart?: boolean;
+  /** Called when the browser blocks audible autoplay. */
+  onBlocked?: () => void;
+  /** Increment to start playback from a parent control. */
+  playSignal?: number;
 }
 
-export function AudioPlayer({ text, title, caption, segments, onPlay }: AudioPlayerProps) {
+export function AudioPlayer({
+  text,
+  title,
+  caption,
+  segments,
+  onPlay,
+  autoStart = false,
+  onBlocked,
+  playSignal = 0,
+}: AudioPlayerProps) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [error, setError] = useState<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -76,9 +91,29 @@ export function AudioPlayer({ text, title, caption, segments, onPlay }: AudioPla
     speakNext();
   }, [text, segments]);
 
-  const play = useCallback(async () => {
-    onPlay?.();
+  const play = useCallback(async (options: { auto?: boolean } = {}) => {
     setError(null);
+
+    // Autoplay policy check: a suspended context means audible playback is blocked.
+    if (options.auto) {
+      try {
+        const probe = new AudioContext({ sampleRate: 24000 });
+        await probe.resume().catch(() => {});
+        const blocked = probe.state !== "running";
+        await probe.close().catch(() => {});
+        if (blocked) {
+          onBlocked?.();
+          setState("idle");
+          return;
+        }
+      } catch {
+        onBlocked?.();
+        setState("idle");
+        return;
+      }
+    }
+
+    onPlay?.();
     setState("loading");
 
     const controller = new AbortController();
@@ -161,7 +196,23 @@ export function AudioPlayer({ text, title, caption, segments, onPlay }: AudioPla
       if (controller.signal.aborted) return;
       fallback();
     }
-  }, [text, fallback, onPlay]);
+  }, [text, fallback, onPlay, onBlocked]);
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoStart || started.current) return;
+    started.current = true;
+    void play({ auto: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart]);
+
+  const lastSignal = useRef(playSignal);
+  useEffect(() => {
+    if (playSignal === lastSignal.current) return;
+    lastSignal.current = playSignal;
+    if (playSignal > 0) void play();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playSignal]);
 
   const active = state !== "idle";
 
@@ -170,7 +221,7 @@ export function AudioPlayer({ text, title, caption, segments, onPlay }: AudioPla
       <div className="flex items-center gap-4">
         <button
           type="button"
-          onClick={active ? stop : play}
+          onClick={() => (active ? stop() : void play())}
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground transition hover:opacity-90"
           aria-label={active ? "Stop recitation" : "Play recitation"}
         >
