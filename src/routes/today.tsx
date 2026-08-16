@@ -229,7 +229,9 @@ function TodayPage() {
                     {r.english}
                   </p>
                 )}
-                {i === 0 && content.quranReference && (
+                {i === 0 &&
+                  content.quranReference &&
+                  !(r.english ?? "").includes(content.quranReference) && (
                   <p className="mt-3 text-center text-xs uppercase tracking-[0.18em] text-accent/80">
                     {content.quranReference}
                   </p>
