@@ -1,7 +1,30 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { Download, Share2, Star } from "lucide-react";
+import { AudioPlayer } from "@/components/AudioPlayer";
 import { getToday } from "@/lib/public.functions";
 import { rememberQrSlug, track } from "@/lib/analytics";
+import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
+
+const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
+
+function Ornament() {
+  return (
+    <div aria-hidden="true" className="flex items-center justify-center gap-3 py-1">
+      <span className="h-px w-14 bg-gradient-to-r from-transparent to-accent/60" />
+      <Star className="h-3 w-3 text-accent" />
+      <span className="h-px w-14 bg-gradient-to-l from-transparent to-accent/60" />
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <h2 className="text-[10px] font-semibold uppercase tracking-[0.32em] text-gold-etched sm:text-[11px]">
+      {children}
+    </h2>
+  );
+}
 
 export const Route = createFileRoute("/today")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -10,16 +33,16 @@ export const Route = createFileRoute("/today")({
   loader: () => getToday(),
   head: () => ({
     meta: [
-      { title: "Today's reflection — Bu-ka" },
+      { title: "Today's Verse & Prayer — Bu-ka" },
       {
         name: "description",
         content:
-          "A daily Bu-ka reflection and Quran reading, unlocked one day at a time through the Ramadan journey.",
+          "A daily Bu-ka verse, reflection and voice-guided prayer — a new reading every day.",
       },
-      { property: "og:title", content: "Today's reflection — Bu-ka" },
+      { property: "og:title", content: "Today's Verse & Prayer — Bu-ka" },
       {
         property: "og:description",
-        content: "A daily Bu-ka reflection and Quran reading.",
+        content: "A daily Bu-ka verse, reflection and voice-guided prayer.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -31,73 +54,273 @@ export const Route = createFileRoute("/today")({
 function TodayPage() {
   const payload = Route.useLoaderData();
   const { qr } = useSearch({ from: "/today" });
-  const day = payload.content?.dayNumber ?? null;
+  const content = payload.content;
+  const day = content?.dayNumber ?? null;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (qr) rememberQrSlug(qr);
     track("page_view", { key: "today" });
-    if (payload.content) track("content_view", { dayNumber: day });
-  }, [qr, payload.content, day]);
+    if (content) track("content_view", { dayNumber: day });
+  }, [qr, content, day]);
+
+  if (!content) {
+    return (
+      <main className="bg-night-deep min-h-screen px-4 py-20">
+        <div className="panel-night mx-auto w-full max-w-xl rounded-[28px] px-6 py-14 text-center sm:px-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-accent/80">
+            Bu-ka · {payload.todayLabel}
+          </p>
+          <h1 className="mt-6 font-display text-3xl text-gold-engraved">
+            Today&rsquo;s reflection is being prepared
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-night-muted">
+            Please check back shortly — a new reading is on its way.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const theme = content.title || "Today's reflection";
+  const readings = [
+    ...(content.quranArabic || content.quranTranslation
+      ? [{ arabic: content.quranArabic ?? "", english: content.quranTranslation ?? "" }]
+      : []),
+    ...content.extraVerses,
+  ];
+
+  const arabicOpening =
+    "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh.";
+  const englishOpening =
+    "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
+
+  const audioSegments: { lang: "ar" | "en"; text: string }[] = [
+    { lang: "ar", text: arabicOpening },
+    { lang: "en", text: englishOpening },
+    ...(content.guidedOpening ? [{ lang: "en" as const, text: content.guidedOpening }] : []),
+    ...(content.reflection ? [{ lang: "en" as const, text: content.reflection }] : []),
+    ...(readings.length ? [{ lang: "en" as const, text: "Today's reading from the Qur'an." }] : []),
+    ...readings.flatMap((r) =>
+      [
+        ...(r.arabic ? [{ lang: "ar" as const, text: r.arabic }] : []),
+        ...(r.english ? [{ lang: "en" as const, text: r.english }] : []),
+      ],
+    ),
+    ...(content.closingPrayer ? [{ lang: "en" as const, text: content.closingPrayer }] : []),
+  ];
+  const recitation = audioSegments.map((s) => s.text).join("\n\n");
+
+  const shareTitle = `Bu-ka — Today's Verse & Prayer: ${theme}`;
+  const shareText = [
+    `${theme} · ${payload.todayLabel}`,
+    content.reflection,
+    content.quranArabic,
+    content.quranTranslation,
+    content.quranReference,
+    "Shared from Bu-ka",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+
+  async function handleShare() {
+    setError(null);
+    track("share", { key: `today-${content!.id}` });
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          ...(pageUrl ? { url: pageUrl } : {}),
+        });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(
+        `${shareTitle}\n\n${shareText}${pageUrl ? `\n\n${pageUrl}` : ""}`,
+      )}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }
+
+  async function handleDownload() {
+    setError(null);
+    track("download", { key: `today-${content!.id}` });
+    setBusy(true);
+    try {
+      const blob = await renderShareCard({
+        title: theme,
+        message: content!.reflection ?? "",
+        quranArabic: content!.quranArabic ?? "",
+        quranMessage: content!.quranTranslation ?? "",
+        eyebrow: "Bu-ka · Today's Verse & Prayer",
+        footer: "Bu-ka · bu-ka.co.za",
+      });
+      const file = new File([blob], "bu-ka-today.png", { type: "image/png" });
+      if (canShareFiles([file])) {
+        await navigator.share({ files: [file], title: shareTitle, text: theme });
+      } else {
+        downloadBlob(blob, file.name);
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== "AbortError") {
+        setError("Could not create the image. Please try again.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const iconButton =
+    "grid h-12 w-12 place-items-center rounded-full border border-accent/45 bg-accent/10 text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 
   return (
-    <main className="min-h-screen bg-[var(--night-panel,theme(colors.background))] bg-background px-4 py-16">
-      <div className="mx-auto w-full max-w-2xl rounded-3xl border border-accent/30 bg-card px-6 py-12 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:px-10">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-primary/70">
-          Bu-ka · Today
-        </p>
-
-        {payload.content ? (
-          <article className="mt-8">
-            <h1 className="text-center font-display text-3xl text-primary">
-              {payload.mode === "ramadan" && day ? `Day ${day} · ` : ""}
-              {payload.content.title || "Today's reflection"}
-            </h1>
-
-            {payload.content.reflection && (
-              <p className="mt-6 text-justify hyphens-auto text-sm leading-loose text-foreground/80">
-                {payload.content.reflection}
-              </p>
-            )}
-
-            {payload.content.quranArabic && (
-              <p
-                dir="rtl"
-                lang="ar"
-                className="mt-10 text-center text-2xl leading-[2.2] text-primary"
-                style={{ fontFamily: "Amiri, serif" }}
-              >
-                {payload.content.quranArabic}
-              </p>
-            )}
-            {payload.content.quranTranslation && (
-              <p className="mt-4 text-center text-sm leading-relaxed text-foreground/75">
-                {payload.content.quranTranslation}
-              </p>
-            )}
-          </article>
-        ) : (
-          <div className="mt-10 text-center">
-            <h1 className="font-display text-2xl text-primary">
-              Today's reflection is being prepared
-            </h1>
-            <p className="mt-4 text-sm leading-relaxed text-foreground/70">
-              Please check back shortly — a new reading is on its way.
-            </p>
+    <main className="bg-night-deep min-h-screen px-4 py-10 sm:py-16">
+      <article className="panel-night mx-auto w-full max-w-2xl overflow-hidden rounded-[28px] px-5 py-10 sm:px-10 sm:py-14">
+        <header className="text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-accent/80 sm:text-[11px]">
+            Bu-ka
+          </p>
+          <h1 className="mt-4 font-display text-3xl leading-tight text-gold-engraved sm:text-5xl">
+            Today&rsquo;s Verse &amp; Prayer
+          </h1>
+          <p className="mt-3 text-sm text-night-muted">{payload.todayLabel}</p>
+          <div className="mt-6">
+            <Ornament />
           </div>
+        </header>
+
+        {/* Theme */}
+        <section className="mt-8 text-center">
+          <SectionLabel>Today&rsquo;s theme</SectionLabel>
+          <p className="mt-3 font-display text-2xl text-gold-engraved sm:text-3xl">
+            {payload.mode === "ramadan" && day ? `Day ${day} · ` : ""}
+            {theme}
+          </p>
+        </section>
+
+        {/* Quran */}
+        {readings.length > 0 && (
+          <section className="mt-10 space-y-5">
+            <SectionLabel>Quran reading</SectionLabel>
+            {readings.map((r, i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-night-border bg-white/[0.04] px-4 py-6 sm:px-7"
+              >
+                {r.arabic && (
+                  <p
+                    dir="rtl"
+                    lang="ar"
+                    className="break-words text-center text-xl leading-[2.1] text-gold-engraved sm:text-2xl"
+                    style={{ fontFamily: ARABIC_FONT }}
+                  >
+                    {r.arabic}
+                  </p>
+                )}
+                {r.english && (
+                  <p className="mt-5 text-center text-[15px] leading-relaxed text-night-fg/90">
+                    {r.english}
+                  </p>
+                )}
+                {i === 0 && content.quranReference && (
+                  <p className="mt-3 text-center text-xs uppercase tracking-[0.18em] text-accent/80">
+                    {content.quranReference}
+                  </p>
+                )}
+              </div>
+            ))}
+          </section>
         )}
 
-        <div aria-hidden className="mx-auto mt-10 h-px w-16 bg-accent/60" />
+        {/* Reflection */}
+        {content.reflection && (
+          <section className="mt-10">
+            <SectionLabel>Reflection</SectionLabel>
+            <p className="mt-3 text-justify hyphens-auto text-[15px] leading-loose text-night-fg/85">
+              {content.reflection}
+            </p>
+          </section>
+        )}
 
-        <p className="mt-8 text-center text-xs tracking-wide text-foreground/60">
+        {/* Voice-guided prayer */}
+        <section className="mt-10">
+          <SectionLabel>Voice-guided prayer</SectionLabel>
+          {content.guidedOpening && (
+            <p className="mt-3 text-[15px] leading-loose text-night-fg/85">
+              {content.guidedOpening}
+            </p>
+          )}
+          {content.audioEnabled && (
+            <div className="mt-5">
+              <AudioPlayer
+                title={`${theme} — Voice-guided prayer`}
+                text={recitation}
+                segments={audioSegments}
+                onPlay={() => track("audio_play", { key: `today-${content.id}` })}
+              />
+            </div>
+          )}
+        </section>
+
+        {/* Closing prayer */}
+        {content.closingPrayer && (
+          <section className="mt-10">
+            <SectionLabel>Closing prayer</SectionLabel>
+            <p className="mt-3 text-[15px] leading-loose text-night-fg/85">
+              {content.closingPrayer}
+            </p>
+          </section>
+        )}
+
+        <div className="mt-10">
+          <Ornament />
+        </div>
+
+        <div className="mt-6 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={handleShare}
+            title="Share today's verse and prayer"
+            aria-label="Share today's verse and prayer"
+            className={iconButton}
+          >
+            <Share2 className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={busy}
+            title="Download today's verse and prayer as an image"
+            aria-label="Download today's verse and prayer as an image"
+            className={iconButton}
+          >
+            <Download className="h-5 w-5" />
+          </button>
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-4 text-center text-xs text-destructive">
+            {error}
+          </p>
+        )}
+
+        <p className="mt-8 text-center text-xs tracking-wide text-night-muted">
           <Link
             to="/ramadan"
             search={{ phase: "during" }}
-            className="text-primary underline-offset-4 transition hover:underline"
+            className="text-accent underline-offset-4 transition hover:underline"
           >
             Open the full Ramadan journey
           </Link>
         </p>
-      </div>
+      </article>
     </main>
   );
 }
