@@ -1,0 +1,213 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { resolveSchedule } from "./schedule";
+
+type Client = SupabaseClient<Database>;
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+
+export type AnalyticsRange = "today" | "7d" | "30d";
+
+export interface CampaignPatch {
+  id: string;
+  expected_start_date: string | null;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  end_confirmed: boolean;
+  ramadan_length: number | null;
+}
+
+export interface AdminContentPatch {
+  id: string;
+  reflection?: string | null;
+  guided_opening?: string | null;
+  closing_prayer?: string | null;
+  image_url?: string | null;
+  audio_enabled?: boolean;
+  status?: Database["public"]["Enums"]["content_status"];
+  title?: string;
+  quran_arabic?: string | null;
+  quran_translation?: string | null;
+  quran_reference?: string | null;
+  confirmQuranEdit?: boolean;
+}
+
+export async function loadProfile(supabase: Client, userId: string): Promise<Profile | null> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!data || !data.active) return null;
+  return data;
+}
+
+export async function activateProfile(supabase: Client, userId: string) {
+  const existing = await loadProfile(supabase, userId);
+  if (existing) return { ok: true as const, role: existing.role };
+
+  const { data, error } = await supabase.rpc("activate_allowlisted_admin");
+  if (error) return { ok: false as const, message: error.message };
+  return { ok: true as const, role: data };
+}
+
+async function requireProfile(supabase: Client, userId: string): Promise<Profile> {
+  const profile = await loadProfile(supabase, userId);
+  if (!profile) throw new Error("Your account does not have an active Bu-ka admin profile.");
+  return profile;
+}
+
+function rangeStart(range: AnalyticsRange): string {
+  const days = range === "today" ? 0 : range === "7d" ? 6 : 29;
+  const d = new Date();
+  d.setUTCHours(0, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString();
+}
+
+export async function loadDashboard(supabase: Client, userId: string, range: AnalyticsRange) {
+  const profile = await requireProfile(supabase, userId);
+
+  const { data: events } = await supabase
+    .from("analytics_events")
+    .select("event_type, anonymous_visitor_id")
+    .gte("created_at", rangeStart(range))
+    .limit(50000);
+
+  const totals: Record<string, number> = {};
+  const visitors = new Set<string>();
+  for (const e of events ?? []) {
+    totals[e.event_type] = (totals[e.event_type] ?? 0) + 1;
+    if (e.anonymous_visitor_id) visitors.add(e.anonymous_visitor_id);
+  }
+
+  const { data: campaign } = await supabase
+    .from("campaigns")
+    .select("*")
+    .eq("type", "ramadan")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  const { data: days } = campaign
+    ? await supabase
+        .from("content_items")
+        .select("*")
+        .eq("campaign_id", campaign.id)
+        .eq("content_type", "ramadan_day")
+        .order("day_number", { ascending: true })
+    : { data: [] };
+
+  const { data: yearRound } = await supabase
+    .from("content_items")
+    .select("id, calendar_key, title, status, updated_at")
+    .eq("content_type", "daily")
+    .order("calendar_key", { ascending: true })
+    .limit(400);
+
+  return {
+    profile: {
+      email: profile.email,
+      display_name: profile.display_name,
+      role: profile.role,
+    },
+    range,
+    metrics: {
+      qrOpens: totals["qr_open"] ?? 0,
+      estimatedUniqueVisitors: visitors.size,
+      contentViews: totals["content_view"] ?? 0,
+      pageViews: totals["page_view"] ?? 0,
+      audioPlays: totals["audio_play"] ?? 0,
+      shares: totals["share"] ?? 0,
+      downloads: totals["download"] ?? 0,
+    },
+    campaign,
+    schedule: resolveSchedule(campaign ?? null),
+    days: days ?? [],
+    yearRound: yearRound ?? [],
+  };
+}
+
+export async function updateCampaign(supabase: Client, userId: string, patch: CampaignPatch) {
+  await requireProfile(supabase, userId);
+
+  if (patch.ramadan_length !== null && ![29, 30].includes(patch.ramadan_length)) {
+    return { ok: false as const, message: "Ramadan length must be 29 or 30 days." };
+  }
+  if (patch.end_confirmed && !patch.actual_end_date) {
+    return { ok: false as const, message: "Confirm an actual end date before marking the end as confirmed." };
+  }
+  if (
+    patch.actual_start_date &&
+    patch.actual_end_date &&
+    patch.actual_end_date < patch.actual_start_date
+  ) {
+    return { ok: false as const, message: "The end date cannot be before the start date." };
+  }
+
+  const { error } = await supabase
+    .from("campaigns")
+    .update({
+      expected_start_date: patch.expected_start_date,
+      actual_start_date: patch.actual_start_date,
+      actual_end_date: patch.actual_end_date,
+      end_confirmed: patch.end_confirmed,
+      ramadan_length: patch.ramadan_length,
+    })
+    .eq("id", patch.id);
+
+  if (error) return { ok: false as const, message: error.message };
+  return { ok: true as const, message: "Campaign schedule saved." };
+}
+
+export async function updateContentItem(
+  supabase: Client,
+  userId: string,
+  patch: AdminContentPatch,
+) {
+  await requireProfile(supabase, userId);
+
+  const touchesQuran =
+    patch.quran_arabic !== undefined ||
+    patch.quran_translation !== undefined ||
+    patch.quran_reference !== undefined;
+
+  if (touchesQuran && !patch.confirmQuranEdit) {
+    return { ok: false as const, message: "Quran text changes require explicit confirmation." };
+  }
+
+  const update: Database["public"]["Tables"]["content_items"]["Update"] = {};
+  if (patch.title !== undefined) update.title = patch.title;
+  if (patch.reflection !== undefined) update.reflection = patch.reflection;
+  if (patch.guided_opening !== undefined) update.guided_opening = patch.guided_opening;
+  if (patch.closing_prayer !== undefined) update.closing_prayer = patch.closing_prayer;
+  if (patch.image_url !== undefined) update.image_url = patch.image_url;
+  if (patch.audio_enabled !== undefined) update.audio_enabled = patch.audio_enabled;
+  if (patch.status !== undefined) update.status = patch.status;
+  if (patch.quran_arabic !== undefined) update.quran_arabic = patch.quran_arabic;
+  if (patch.quran_translation !== undefined) update.quran_translation = patch.quran_translation;
+  if (patch.quran_reference !== undefined) update.quran_reference = patch.quran_reference;
+
+  const { error } = await supabase.from("content_items").update(update).eq("id", patch.id);
+  if (error) return { ok: false as const, message: error.message };
+  return { ok: true as const, message: "Content saved." };
+}
+
+export async function createYearRoundSlot(
+  supabase: Client,
+  userId: string,
+  calendarKey: string,
+) {
+  await requireProfile(supabase, userId);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(calendarKey)) {
+    return { ok: false as const, message: "Invalid date." };
+  }
+
+  const { error } = await supabase
+    .from("content_items")
+    .insert({ content_type: "daily", calendar_key: calendarKey, title: "", status: "draft" });
+
+  if (error && !error.message.includes("duplicate")) {
+    return { ok: false as const, message: error.message };
+  }
+  return { ok: true as const, message: "Draft slot ready." };
+}

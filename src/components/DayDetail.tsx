@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
 import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X } from "lucide-react";
@@ -6,6 +6,7 @@ import type { DayMessage } from "@/lib/ramadan-data";
 import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
+import { track } from "@/lib/analytics";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
 import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
 
@@ -97,6 +98,11 @@ export function DayDetail({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const moon = getMoonPhase(day.day);
+
+  useEffect(() => {
+    track("content_view", { dayNumber: day.day });
+  }, [day.day]);
+
   const extraVerses = day.extraVerses ?? [];
   const readings = [
     { arabic: day.quranArabic, english: day.quranMessage },
@@ -114,6 +120,7 @@ export function DayDetail({
 
   async function handleShareText() {
     setError(null);
+    track("share", { dayNumber: day.day, key: `text-${day.day}` });
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
@@ -153,6 +160,10 @@ export function DayDetail({
 
   async function handleShareImage(forceDownload = false) {
     setError(null);
+    track(forceDownload ? "download" : "share", {
+      dayNumber: day.day,
+      key: `image-${day.day}`,
+    });
     setBusy(true);
     try {
       const blob = await renderShareCard(day);
@@ -399,6 +410,7 @@ export function DayDetail({
             segments={audioSegments}
             title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
             caption="Tap play for the opening invocation, guided prayer and Quran reading"
+            onPlay={() => track("audio_play", { dayNumber: day.day })}
           />
           <div className="mt-5 flex items-center justify-end gap-3">
             <button

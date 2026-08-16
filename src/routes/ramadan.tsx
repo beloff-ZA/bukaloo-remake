@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
@@ -18,6 +18,7 @@ import {
   type Phase,
 } from "@/lib/ramadan-data";
 import { getCurrentDayNumber, TOTAL_DAYS } from "@/lib/ramadan-calendar";
+import { track } from "@/lib/analytics";
 
 const searchSchema = z.object({
   phase: z.enum(["during", "post"]).optional(),
@@ -46,6 +47,11 @@ function RamadanPage() {
   const { phase: searchPhase, day: searchDay, demoDay } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const [closed, setClosed] = useState(false);
+
+  useEffect(() => {
+    track("page_view", { key: "ramadan" });
+  }, []);
+
   const phase: Phase = searchPhase && isValidPhase(searchPhase) ? searchPhase : getCurrentPhase();
 
   const currentDay =
