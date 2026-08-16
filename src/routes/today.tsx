@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CalendarDays, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
+import { CalendarDays, ChevronDown, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { DailyJourney } from "@/components/DailyJourney";
 import { getToday } from "@/lib/public.functions";
 import { rememberQrSlug, track } from "@/lib/analytics";
 import { canShareFiles, downloadBlob, renderVerseCard } from "@/lib/share-image";
+import dailyHero from "@/assets/daily-hero.png.asset.json";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
 
@@ -234,9 +235,12 @@ function TodayPage() {
   const iconButton =
     "grid h-12 w-12 place-items-center rounded-full border border-accent/45 bg-accent/10 text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 
+  const heroSrc = content.imageUrl || dailyHero.url;
+  const progress = Math.round((payload.dayOfYear / payload.totalDays) * 100);
+
   return (
-    <main className="bg-night-deep min-h-screen px-4 py-10 sm:py-16">
-      <article className="panel-night mx-auto w-full max-w-2xl overflow-hidden rounded-[28px] px-5 py-10 sm:px-10 sm:py-14">
+    <main className="bg-night-deep min-h-screen pb-20">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-5 sm:px-6 sm:pt-8">
         {showTapPrompt && content.audioEnabled && (
           <button
             type="button"
@@ -244,251 +248,260 @@ function TodayPage() {
               setShowTapPrompt(false);
               setPlaySignal((v) => v + 1);
             }}
-            className="mb-8 flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 px-4 py-4 text-sm font-medium text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mb-4 flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 px-4 py-4 text-sm font-medium text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Headphones className="h-5 w-5" aria-hidden="true" />
             Tap to listen to today&rsquo;s verse &amp; prayer
           </button>
         )}
-        <header className="text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-accent/80 sm:text-[11px]">
-            Bu-ka
-          </p>
-          <h1 className="mt-4 font-display text-3xl leading-tight text-gold-engraved sm:text-5xl">
-            Daily Prayers &amp; Verses
-          </h1>
-          <p className="mt-3 text-sm text-night-muted">{payload.displayLabel}</p>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-night-muted">
-            A new verse, reflection and voice-guided prayer, available each day.
-          </p>
-          {payload.mode !== "ramadan" && (
-            <div className="mx-auto mt-5 w-full max-w-xs">
-              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-gold-etched">
-                <span>
-                  Day {payload.dayOfYear} of {payload.totalDays}
-                </span>
-                <span className="tabular-nums text-night-muted">
-                  {Math.round((payload.dayOfYear / payload.totalDays) * 100)}%
-                </span>
-              </div>
-              <div
-                className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-white/10"
-                role="progressbar"
-                aria-label="Progress through the daily prayer journey"
-                aria-valuenow={payload.dayOfYear}
-                aria-valuemin={1}
-                aria-valuemax={payload.totalDays}
-              >
-                <span
-                  className="block h-full rounded-full bg-accent"
-                  style={{ width: `${(payload.dayOfYear / payload.totalDays) * 100}%` }}
-                />
-              </div>
+
+        {/* Cinematic hero */}
+        <header className="relative isolate overflow-hidden rounded-[26px]">
+          <img
+            src={heroSrc}
+            alt="A crescent moon over a moonlit desert with a distant mosque and a glowing lantern"
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-[72%_center] sm:object-[60%_center]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-gradient-to-t from-[oklch(0.16_0.06_308_/_0.95)] via-[oklch(0.16_0.06_308_/_0.55)] to-[oklch(0.16_0.06_308_/_0.25)]"
+          />
+          <div className="flex min-h-[340px] flex-col justify-between gap-10 p-5 sm:min-h-[440px] sm:p-9">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+              <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.3em] text-accent/90">
+                Bu-Ka
+              </p>
+              <span className="shrink-0 rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-[11px] font-medium text-primary-foreground/90 backdrop-blur-sm">
+                {payload.displayLabel}
+              </span>
             </div>
-          )}
-          <div className="mt-6">
-            <Ornament />
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-accent/85">
+                Daily Prayers &amp; Verses
+              </p>
+              <h1 className="mt-2 font-display text-[2.1rem] leading-[1.1] text-gold-engraved sm:text-6xl">
+                {payload.mode === "ramadan" && day ? `Day ${day} · ` : ""}
+                {theme}
+              </h1>
+              {payload.mode !== "ramadan" && (
+                <div className="mt-6 max-w-sm">
+                  <div className="flex items-baseline justify-between text-[11px] tracking-wide text-primary-foreground/75">
+                    <span>
+                      Day {payload.dayOfYear} of {payload.totalDays}
+                    </span>
+                    <span className="tabular-nums">{progress}%</span>
+                  </div>
+                  <div
+                    className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-white/15"
+                    role="progressbar"
+                    aria-label="Progress through the daily prayer journey"
+                    aria-valuenow={payload.dayOfYear}
+                    aria-valuemin={1}
+                    aria-valuemax={payload.totalDays}
+                  >
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
-        {/* Theme */}
-        <section className="mt-8 text-center">
-          <SectionLabel>Today&rsquo;s theme</SectionLabel>
-          <p className="mt-3 font-display text-2xl text-gold-engraved sm:text-3xl">
-            {payload.mode === "ramadan" && day ? `Day ${day} · ` : ""}
-            {theme}
-          </p>
-        </section>
+        <div className="mt-8 space-y-8 sm:mt-10 sm:space-y-10">
+          {/* Quran */}
+          {readings.length > 0 && (
+            <section className="rounded-[26px] border border-accent/20 bg-white/[0.045] px-5 py-8 shadow-[0_24px_60px_-40px_oklch(0_0_0_/_0.9)] sm:px-10 sm:py-11">
+              {readings.map((r, i) => (
+                <div key={i} className={i > 0 ? "mt-9 border-t border-accent/15 pt-9" : ""}>
+                  {r.arabic && (
+                    <p
+                      dir="rtl"
+                      lang="ar"
+                      className="break-words text-center text-[1.6rem] leading-[2.15] text-gold-engraved sm:text-[2.1rem]"
+                      style={{ fontFamily: ARABIC_FONT }}
+                    >
+                      {r.arabic}
+                    </p>
+                  )}
+                  {r.arabic && r.english && <Ornament />}
+                  {r.english && (
+                    <p className="mx-auto max-w-xl text-center text-[16px] leading-relaxed text-night-fg sm:text-[17px]">
+                      {r.english}
+                    </p>
+                  )}
+                  {i === 0 &&
+                    content.quranReference &&
+                    !(r.english ?? "").includes(content.quranReference) && (
+                      <p className="mt-4 text-center text-xs font-medium tracking-[0.16em] text-accent/90">
+                        {content.quranReference}
+                      </p>
+                    )}
+                </div>
+              ))}
 
-        {/* Quran */}
-        {readings.length > 0 && (
-          <section className="mt-10 space-y-5">
-            <SectionLabel>Quran reading</SectionLabel>
-            {readings.map((r, i) => (
-              <div
-                key={i}
-                className="rounded-2xl border border-night-border bg-white/[0.04] px-4 py-6 sm:px-7"
-              >
-                {r.arabic && (
-                  <p
-                    dir="rtl"
-                    lang="ar"
-                    className="break-words text-center text-xl leading-[2.1] text-gold-engraved sm:text-2xl"
-                    style={{ fontFamily: ARABIC_FONT }}
+              {/* Share today's verse — verse card only, never the reflection or prayer */}
+              <div className="mt-9 border-t border-accent/15 pt-7">
+                <p className="text-center text-xs font-medium tracking-wide text-night-muted">
+                  Share today&rsquo;s verse
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => void shareVerse("native")}
+                    disabled={busy}
+                    title="Share today's verse"
+                    aria-label="Share today's verse"
+                    className={iconButton}
                   >
-                    {r.arabic}
+                    <Share2 className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void shareVerse("whatsapp")}
+                    disabled={busy}
+                    title="Share today's verse on WhatsApp"
+                    aria-label="Share today's verse on WhatsApp"
+                    className={iconButton}
+                  >
+                    <WhatsAppIcon className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void shareVerse("instagram")}
+                    disabled={busy}
+                    title="Share today's verse to Instagram"
+                    aria-label="Share today's verse to Instagram"
+                    className={iconButton}
+                  >
+                    <Instagram className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleVerseDownload()}
+                    disabled={busy}
+                    title="Download today's verse card"
+                    aria-label="Download today's verse card"
+                    className={iconButton}
+                  >
+                    <Download className="h-5 w-5" />
+                  </button>
+                </div>
+                {notice && (
+                  <p role="status" className="mt-3 text-center text-xs text-night-muted">
+                    {notice}
                   </p>
                 )}
-                {r.english && (
-                  <p className="mt-5 text-center text-[15px] leading-relaxed text-night-fg/90">
-                    {r.english}
-                  </p>
-                )}
-                {i === 0 &&
-                  content.quranReference &&
-                  !(r.english ?? "").includes(content.quranReference) && (
-                  <p className="mt-3 text-center text-xs uppercase tracking-[0.18em] text-accent/80">
-                    {content.quranReference}
+                {error && (
+                  <p role="alert" className="mt-3 text-center text-xs text-destructive">
+                    {error}
                   </p>
                 )}
               </div>
-            ))}
+            </section>
+          )}
 
-            {/* Share today's verse — verse card only, never the reflection or prayer */}
-            <div className="pt-2">
-              <p className="text-center text-[10px] font-semibold uppercase tracking-[0.32em] text-gold-etched sm:text-[11px]">
-                Share today&rsquo;s verse
+          {/* Reflection */}
+          {content.reflection && (
+            <section className="px-1 sm:px-2">
+              <SectionLabel>Reflection</SectionLabel>
+              <p className="mt-4 text-[17px] leading-[1.85] text-night-fg/90 sm:text-lg">
+                {content.reflection}
               </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <button
-                  type="button"
-                  onClick={() => void shareVerse("native")}
-                  disabled={busy}
-                  title="Share today's verse"
-                  aria-label="Share today's verse"
-                  className={iconButton}
-                >
-                  <Share2 className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void shareVerse("whatsapp")}
-                  disabled={busy}
-                  title="Share today's verse on WhatsApp"
-                  aria-label="Share today's verse on WhatsApp"
-                  className={iconButton}
-                >
-                  <WhatsAppIcon className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void shareVerse("instagram")}
-                  disabled={busy}
-                  title="Share today's verse to Instagram"
-                  aria-label="Share today's verse to Instagram"
-                  className={iconButton}
-                >
-                  <Instagram className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleVerseDownload()}
-                  disabled={busy}
-                  title="Download today's verse card"
-                  aria-label="Download today's verse card"
-                  className={iconButton}
-                >
-                  <Download className="h-5 w-5" />
-                </button>
-              </div>
-              {notice && (
-                <p role="status" className="mt-3 text-center text-xs text-night-muted">
-                  {notice}
-                </p>
-              )}
-              {error && (
-                <p role="alert" className="mt-3 text-center text-xs text-destructive">
-                  {error}
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* Reflection */}
-        {content.reflection && (
-          <section className="mt-10">
-            <SectionLabel>Reflection</SectionLabel>
-            <p className="mt-3 text-justify hyphens-auto text-[15px] leading-loose text-night-fg/85">
-              {content.reflection}
-            </p>
-          </section>
-        )}
-
-        {/* Voice-guided prayer */}
-        <section className="mt-10">
-          <SectionLabel>Voice-guided prayer</SectionLabel>
-          {content.guidedOpening && (
-            <p className="mt-3 text-[15px] leading-loose text-night-fg/85">
-              {content.guidedOpening}
-            </p>
+            </section>
           )}
-          {content.audioEnabled && (
-            <div className="mt-5">
-              <AudioPlayer
-                title={`${theme} — Voice-guided prayer`}
-                text={recitation}
-                segments={audioSegments}
-                autoStart={autoStart}
-                playSignal={playSignal}
-                onBlocked={() => setShowTapPrompt(true)}
-                onPlay={() => track("audio_play", { key: `today-${content.id}` })}
-              />
-            </div>
-          )}
-        </section>
 
-        {/* Closing prayer */}
-        {content.closingPrayer && (
-          <section className="mt-10">
-            <SectionLabel>Closing prayer</SectionLabel>
-            <p className="mt-3 text-[15px] leading-loose text-night-fg/85">
-              {content.closingPrayer}
-            </p>
-          </section>
-        )}
-
-        <div className="mt-10">
-          <Ornament />
-        </div>
-
-        {payload.mode !== "ramadan" && (
-          <section className="mt-10">
-            <button
-              type="button"
-              onClick={() => setShowJourney((v) => !v)}
-              aria-expanded={showJourney}
-              className="mx-auto flex items-center gap-2 rounded-full border border-accent/40 px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
-            >
-              <CalendarDays className="h-4 w-4" />
-              Daily Prayer Journey
-            </button>
-            {showJourney && (
+          {/* Voice-guided prayer */}
+          <section className="rounded-[26px] border border-night-border bg-white/[0.035] px-5 py-7 sm:px-9 sm:py-9">
+            <SectionLabel>Voice-guided prayer</SectionLabel>
+            {content.guidedOpening && (
+              <p className="mt-4 text-[16px] leading-[1.8] text-night-fg/85">
+                {content.guidedOpening}
+              </p>
+            )}
+            {content.audioEnabled && (
               <div className="mt-6">
-                <DailyJourney
-                  todayKey={payload.schedule.today.slice(5)}
-                  selectedKey={payload.displayKey}
-                  approvedKeys={payload.approvedKeys}
-                  onSelect={(key) =>
-                    void navigate({ search: (prev) => ({ ...prev, d: key }), replace: true })
-                  }
+                <AudioPlayer
+                  title={`${theme} — Voice-guided prayer`}
+                  text={recitation}
+                  segments={audioSegments}
+                  autoStart={autoStart}
+                  playSignal={playSignal}
+                  onBlocked={() => setShowTapPrompt(true)}
+                  onPlay={() => track("audio_play", { key: `today-${content.id}` })}
                 />
-                <p className="mt-4 text-center text-[11px] text-night-muted">
-                  Future dates stay locked. Past dates open once their reading is approved.
-                </p>
               </div>
             )}
           </section>
-        )}
 
-        {payload.schedule.phase === "pre" ? (
-          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
-            <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            A special Ramadan Journey will begin when Ramadan is confirmed.
-          </p>
-        ) : payload.schedule.phase === "during" ? (
-          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
-            <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            <Link
-              to="/ramadan"
-              search={{ day: undefined }}
-              className="text-accent underline-offset-4 transition hover:underline"
-            >
-              Open the special Ramadan Journey
-            </Link>
-          </p>
-        ) : null}
-      </article>
+          {/* Closing prayer */}
+          {content.closingPrayer && (
+            <section className="px-1 sm:px-2">
+              <SectionLabel>Closing prayer</SectionLabel>
+              <p className="mt-4 text-[17px] italic leading-[1.85] text-night-fg/85">
+                {content.closingPrayer}
+              </p>
+            </section>
+          )}
+
+          {/* Annual journey */}
+          {payload.mode !== "ramadan" && (
+            <section className="rounded-[26px] border border-night-border bg-white/[0.03] px-4 py-4 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setShowJourney((v) => !v)}
+                aria-expanded={showJourney}
+                className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-2 text-left text-sm text-night-fg/90 transition hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <CalendarDays className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span className="truncate">Daily Prayer Journey</span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 text-accent transition ${showJourney ? "rotate-180" : ""}`}
+                />
+              </button>
+              {showJourney && (
+                <div className="mt-5 pb-2">
+                  <DailyJourney
+                    todayKey={payload.schedule.today.slice(5)}
+                    selectedKey={payload.displayKey}
+                    approvedKeys={payload.approvedKeys}
+                    onSelect={(key) =>
+                      void navigate({ search: (prev) => ({ ...prev, d: key }), replace: true })
+                    }
+                  />
+                  <p className="mt-4 text-center text-[11px] text-night-muted">
+                    Future dates stay locked. Past dates open once their reading is approved.
+                  </p>
+                </div>
+              )}
+            </section>
+          )}
+
+          {payload.schedule.phase === "pre" ? (
+            <p className="flex items-center justify-center gap-2 px-4 text-center text-xs tracking-wide text-night-muted">
+              <Moon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              A special Ramadan Journey will begin when Ramadan is confirmed.
+            </p>
+          ) : payload.schedule.phase === "during" ? (
+            <p className="flex items-center justify-center gap-2 px-4 text-center text-xs tracking-wide text-night-muted">
+              <Moon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <Link
+                to="/ramadan"
+                search={{ day: undefined }}
+                className="text-accent underline-offset-4 transition hover:underline"
+              >
+                Open the special Ramadan Journey
+              </Link>
+            </p>
+          ) : null}
+        </div>
+      </div>
     </main>
   );
 }
