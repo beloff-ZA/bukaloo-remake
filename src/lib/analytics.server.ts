@@ -84,6 +84,8 @@ export async function recordEvent(input: TrackEventInput): Promise<{ ok: boolean
     device_category:
       device && ["mobile", "tablet", "desktop"].includes(device) ? device : null,
     referrer: clamp(input.referrer, 200),
+    platform:
+      ALLOWED_PLATFORMS.find((p) => p === clamp(input.platform, 16)) ?? null,
   };
 
   const { error } = await supabaseAdmin.from("analytics_events").insert(row);
