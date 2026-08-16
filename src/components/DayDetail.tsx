@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
-import { ChevronLeft, ChevronRight, Download, ImageDown, Loader2, MessageCircle, Share2, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
 import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
