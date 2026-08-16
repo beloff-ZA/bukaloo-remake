@@ -10,6 +10,7 @@ import {
   saveContentItem,
   ensureYearRoundSlot,
   bulkSetContentStatus,
+  saveQrCampaign,
 } from "@/lib/admin.functions";
 import type { AnalyticsRange } from "@/lib/admin.server";
 
@@ -175,7 +176,11 @@ function AdminDashboard() {
             </div>
 
             <div className="mt-6">
-              <QrAccessCard active={data.qr.active} />
+              <QrAccessCard active={data.qr.active} slug={data.qr.slug} />
+            </div>
+
+            <div className="mt-6">
+              <QrCampaigns campaigns={data.qrCampaigns} />
             </div>
           </section>
         )}
