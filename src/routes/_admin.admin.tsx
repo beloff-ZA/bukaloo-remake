@@ -181,7 +181,13 @@ function AdminDashboard() {
         {data && tab === "content" && <ContentCalendar days={data.days} />}
 
         {data && tab === "yearround" && (
-          <YearRound items={data.yearRound} activeDailyId={data.activeDailyId} />
+          <YearRound
+            items={data.yearRound}
+            activeDailyId={data.activeDailyId}
+            counts={data.yearRoundCounts}
+            todayKey={data.todayKey}
+            usingFallback={data.usingFallback}
+          />
         )}
       </div>
     </main>
