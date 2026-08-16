@@ -86,7 +86,7 @@ export function DayDetail({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/85 via-primary/70 to-primary/95"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/70 via-primary/60 to-primary/90"
         />
 
         <div className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-8">
