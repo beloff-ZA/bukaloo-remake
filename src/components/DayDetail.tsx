@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
-import { X } from "lucide-react";
+import { Share2, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
 
 interface DayDetailProps {
