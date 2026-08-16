@@ -20,7 +20,10 @@ export interface TrackEventInput {
   pagePath?: string | null;
   deviceCategory?: string | null;
   referrer?: string | null;
+  platform?: string | null;
 }
+
+const ALLOWED_PLATFORMS = ["native", "whatsapp", "instagram", "image", "link"] as const;
 
 function clamp(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
