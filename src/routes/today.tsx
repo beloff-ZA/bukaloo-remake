@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
-import { Download, Share2, Star } from "lucide-react";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { CalendarDays, Download, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
+import { DailyJourney } from "@/components/DailyJourney";
 import { getToday } from "@/lib/public.functions";
 import { rememberQrSlug, track } from "@/lib/analytics";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
@@ -29,8 +30,10 @@ function SectionLabel({ children }: { children: string }) {
 export const Route = createFileRoute("/today")({
   validateSearch: (search: Record<string, unknown>) => ({
     qr: typeof search["qr"] === "string" ? search["qr"].slice(0, 64) : undefined,
+    d: typeof search["d"] === "string" ? search["d"].slice(0, 5) : undefined,
   }),
-  loader: () => getToday(),
+  loaderDeps: ({ search }) => ({ d: search.d }),
+  loader: ({ deps }) => getToday({ data: { date: deps.d } }),
   head: () => ({
     meta: [
       { title: "Today's Verse & Prayer — Bu-ka" },
