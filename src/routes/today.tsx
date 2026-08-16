@@ -44,16 +44,16 @@ export const Route = createFileRoute("/today")({
   loader: ({ deps }) => getToday({ data: { date: deps.d } }),
   head: () => ({
     meta: [
-      { title: "Today's Verse & Prayer — Bu-ka" },
+      { title: "Bu-Ka Daily Prayers & Verses" },
       {
         name: "description",
         content:
-          "A daily Bu-ka verse, reflection and voice-guided prayer — a new reading every day.",
+          "Bu-Ka Daily Prayers & Verses — a new verse, reflection and voice-guided prayer every day.",
       },
-      { property: "og:title", content: "Today's Verse & Prayer — Bu-ka" },
+      { property: "og:title", content: "Bu-Ka Daily Prayers & Verses" },
       {
         property: "og:description",
-        content: "A daily Bu-ka verse, reflection and voice-guided prayer.",
+        content: "A new verse, reflection and voice-guided prayer every day.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -255,9 +255,12 @@ function TodayPage() {
             Bu-ka
           </p>
           <h1 className="mt-4 font-display text-3xl leading-tight text-gold-engraved sm:text-5xl">
-            Today&rsquo;s Verse &amp; Prayer
+            Daily Prayers &amp; Verses
           </h1>
           <p className="mt-3 text-sm text-night-muted">{payload.displayLabel}</p>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-night-muted">
+            A new verse, reflection and voice-guided prayer, available each day.
+          </p>
           {payload.mode !== "ramadan" && (
             <div className="mx-auto mt-5 w-full max-w-xs">
               <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-gold-etched">
@@ -468,15 +471,23 @@ function TodayPage() {
           </section>
         )}
 
-        <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
-          <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-          <Link
-            to="/ramadan"
-            className="text-accent underline-offset-4 transition hover:underline"
-          >
-            Open the full Ramadan journey
-          </Link>
-        </p>
+        {payload.schedule.phase === "pre" ? (
+          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
+            <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            A special Ramadan Journey will begin when Ramadan is confirmed.
+          </p>
+        ) : payload.schedule.phase === "during" ? (
+          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
+            <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <Link
+              to="/ramadan"
+              search={{ day: undefined }}
+              className="text-accent underline-offset-4 transition hover:underline"
+            >
+              Open the special Ramadan Journey
+            </Link>
+          </p>
+        ) : null}
       </article>
     </main>
   );
