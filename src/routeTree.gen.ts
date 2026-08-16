@@ -9,8 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SoukRouteImport } from './routes/souk'
+import { Route as RamadanRouteImport } from './routes/ramadan'
 import { Route as IndexRouteImport } from './routes/index'
 
+const SoukRoute = SoukRouteImport.update({
+  id: '/souk',
+  path: '/souk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RamadanRoute = RamadanRouteImport.update({
+  id: '/ramadan',
+  path: '/ramadan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +31,50 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ramadan': typeof RamadanRoute
+  '/souk': typeof SoukRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ramadan': typeof RamadanRoute
+  '/souk': typeof SoukRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ramadan': typeof RamadanRoute
+  '/souk': typeof SoukRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/ramadan' | '/souk'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/ramadan' | '/souk'
+  id: '__root__' | '/' | '/ramadan' | '/souk'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RamadanRoute: typeof RamadanRoute
+  SoukRoute: typeof SoukRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/souk': {
+      id: '/souk'
+      path: '/souk'
+      fullPath: '/souk'
+      preLoaderRoute: typeof SoukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ramadan': {
+      id: '/ramadan'
+      path: '/ramadan'
+      fullPath: '/ramadan'
+      preLoaderRoute: typeof RamadanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,6 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RamadanRoute: RamadanRoute,
+  SoukRoute: SoukRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
