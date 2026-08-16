@@ -30,14 +30,13 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
 
   return (
     <div className="mx-auto w-full">
-      <div className="mb-6 text-center">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          The Moon&apos;s Journey
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Follow the crescent as it grows and fades across the thirty nights. Today&apos;s moon opens
-          on its own — past nights stay open to revisit.
-        </p>
+      <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-border pb-3">
+        <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-muted-foreground">
+          The nights
+        </span>
+        <span className="text-[11px] tabular-nums text-muted-foreground">
+          Night {currentDay} / {total}
+        </span>
       </div>
 
       <div
@@ -106,9 +105,6 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
         </div>
       </div>
 
-      <p className="mt-1 text-center text-[11px] text-muted-foreground">
-        Swipe the sky to look back over the nights you have already fasted.
-      </p>
     </div>
   );
 }

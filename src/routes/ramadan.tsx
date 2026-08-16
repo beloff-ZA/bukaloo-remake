@@ -5,7 +5,7 @@ import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Moon, Star } from "lucide-react";
+import { Moon } from "lucide-react";
 import {
   DEFAULT_PHASE,
   isValidPhase,
@@ -72,24 +72,23 @@ function RamadanPage() {
               "radial-gradient(circle at 18% 20%, oklch(0.86 0.13 88 / 0.35), transparent 45%), radial-gradient(circle at 82% 12%, oklch(0.86 0.13 88 / 0.18), transparent 40%)",
           }}
         />
-        <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
-          <span className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full border border-accent/40 bg-accent/10">
-            <Moon className="h-6 w-6 -rotate-12 text-accent" />
-          </span>
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.35em] text-accent/80">
+              <Moon className="h-4 w-4 -rotate-12 text-accent" />
+              Bu-ka Ramadan
+            </p>
 
-          <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-accent/80">
-            Bu-ka Ramadan
-          </p>
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-gold-gradient sm:text-6xl">
+              {PHASE_LABELS[phase]}
+            </h1>
 
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-gold-gradient sm:text-6xl">
-            {PHASE_LABELS[phase]}
-          </h1>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/70 sm:text-base">
+              {PHASE_DESCRIPTIONS[phase]}
+            </p>
+          </div>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-primary-foreground/70 sm:text-base">
-            {PHASE_DESCRIPTIONS[phase]}
-          </p>
-
-          <div className="mx-auto mt-10 max-w-2xl rounded-3xl border border-accent/25 bg-card/10 px-6 py-8 backdrop-blur-sm">
+          <div className="border-l-2 border-accent/40 pl-5 sm:pl-7">
             <p
               dir="rtl"
               lang="ar"
@@ -98,12 +97,7 @@ function RamadanPage() {
             >
               {PRAISE_VERSE_ARABIC}
             </p>
-            <div className="mx-auto my-4 flex items-center justify-center gap-3">
-              <span className="h-px w-12 bg-accent/40" />
-              <Star className="h-3 w-3 text-accent/70" />
-              <span className="h-px w-12 bg-accent/40" />
-            </div>
-            <p className="text-sm italic leading-relaxed text-primary-foreground/80 sm:text-base">
+            <p className="mt-4 max-w-sm text-sm italic leading-relaxed text-primary-foreground/80 sm:text-base">
               {PRAISE_VERSE}
             </p>
           </div>
