@@ -5,7 +5,7 @@ import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Moon, Star } from "lucide-react";
+import { Moon } from "lucide-react";
 import {
   DEFAULT_PHASE,
   isValidPhase,
