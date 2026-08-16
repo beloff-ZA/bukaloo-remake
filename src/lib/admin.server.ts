@@ -269,4 +269,3 @@ export async function bulkUpdateStatus(
   if (error) return { ok: false as const, message: error.message };
   return { ok: true as const, message: `${ids.length} entries set to ${input.status}.` };
 }
-}
