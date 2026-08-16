@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
@@ -26,7 +26,7 @@ const HEADLINES: Record<string, string> = {
 };
 
 const DESCRIPTIONS: Record<string, string> = {
-  pre: "The Ramadan journey will open when Ramadan is confirmed.",
+  pre: "The Ramadan Journey will open when Ramadan is confirmed.",
   during: "Thirty nights of reflection, verses and voice-guided prayer.",
   post: "Return to Bu-Ka Daily Prayers & Verses for a new reading each day.",
 };
@@ -35,9 +35,8 @@ export const Route = createFileRoute("/ramadan")({
   validateSearch: searchSchema,
   loader: async () => {
     const schedule = await getSchedule();
-    // Seasonal only: before the confirmed start, the Ramadan journey is not public.
-    if (schedule.phase === "pre")
-      throw redirect({ to: "/daily-prayers", search: { qr: undefined, d: undefined } });
+    // Before the confirmed start the path is viewable but every day stays locked;
+    // the server-resolved schedule is the only thing that unlocks content.
     return schedule;
   },
   head: () => ({
@@ -60,6 +59,7 @@ function RamadanPage() {
   const { day: searchDay } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const [closed, setClosed] = useState(false);
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     track("page_view", { key: "ramadan" });
@@ -76,6 +76,10 @@ function RamadanPage() {
   function goToDay(day: number) {
     setClosed(false);
     void navigate({ search: (prev) => ({ ...prev, day }), replace: true });
+  }
+
+  function handleLockedDay() {
+    setLockedNotice("This day will unlock during Ramadan");
   }
 
   return (
@@ -120,7 +124,7 @@ function RamadanPage() {
               className="mt-8 inline-flex items-center gap-2 rounded-full border border-accent/45 px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
             >
               <Sun className="h-4 w-4" aria-hidden="true" />
-              Today&rsquo;s Daily Prayer
+              Today&rsquo;s Daily Prayers &amp; Verses
             </Link>
           </div>
         </section>
@@ -131,10 +135,15 @@ function RamadanPage() {
               {phase === "pre" && (
                 <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-3xl border border-night-border bg-white/[0.04] px-5 py-5 text-left sm:px-7">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                  <p className="text-sm leading-relaxed text-night-muted">
-                    The Ramadan journey will open when Ramadan is confirmed. Each night unlocks in
-                    turn, one day at a time.
-                  </p>
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.28em] text-gold-etched">
+                      Journey locked
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-night-muted">
+                      The Ramadan Journey will open when Ramadan is confirmed. Each night unlocks in
+                      turn, one day at a time.
+                    </p>
+                  </div>
                 </div>
               )}
               <div className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
@@ -142,8 +151,18 @@ function RamadanPage() {
                   selectedDay={selectedDay}
                   currentDay={currentDay}
                   onSelectDay={goToDay}
+                  onLockedDay={handleLockedDay}
                 />
               </div>
+              <p
+                role="status"
+                aria-live="polite"
+                className={`text-center text-xs text-night-muted transition-opacity ${
+                  lockedNotice ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                {lockedNotice ?? "\u00a0"}
+              </p>
               {!closed && selectedMessage && (
                 <DayDetail
                   day={selectedMessage}
