@@ -68,7 +68,7 @@ export function AmeenButton({ contentItemId }: { contentItemId: string }) {
       <button
         type="button"
         onClick={() => void onSay()}
-        aria-label="Say Ameen for today's prayer."
+        aria-label="Say Ameen for today's closing dua."
         aria-pressed={reacted}
         className={`group inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
           reacted
