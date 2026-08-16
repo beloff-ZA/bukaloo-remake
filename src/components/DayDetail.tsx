@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState } from "react";
+import { AudioPlayer } from "@/components/AudioPlayer";
+import { X } from "lucide-react";
+import type { DayMessage } from "@/lib/ramadan-data";
+
+interface DayDetailProps {
+  day: DayMessage;
+  onClose: () => void;
+}
+
+export function DayDetail({ day, onClose }: DayDetailProps) {
+  return (
+    <section className="relative rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close day detail"
+        className="absolute right-3 top-3 rounded-full p-2 text-muted-foreground transition hover:bg-accent/50 hover:text-foreground"
+      >
+        <X className="h-4 w-4" />
+      </button>
+
+      <div className="mb-4 flex items-center gap-3">
+        <span className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+          Day {day.day}
+        </span>
+        {day.hasVoiceClip && (
+          <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+            Synthesised voice clip
+          </span>
+        )}
+      </div>
+
+      <h3 className="mb-3 text-xl font-semibold text-foreground sm:text-2xl">{day.title}</h3>
+
+      <p className="mb-6 leading-relaxed text-foreground/80">{day.message}</p>
+
+      <AudioPlayer text={day.message} title={`Day ${day.day}: ${day.title}`} />
+    </section>
+  );
+}
