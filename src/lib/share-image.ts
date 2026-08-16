@@ -1,9 +1,13 @@
 export interface ShareCardInput {
-  day: number;
+  day?: number;
   title: string;
   message: string;
   quranArabic: string;
   quranMessage: string;
+  /** Overrides the small gold line above the title. */
+  eyebrow?: string;
+  /** Overrides the footer line. */
+  footer?: string;
 }
 
 const W = 1080;
@@ -76,7 +80,11 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   // Day badge
   ctx.font = '500 32px "Inter", sans-serif';
   ctx.fillStyle = "#d4af37";
-  ctx.fillText(`RAMADAN · DAY ${input.day}`.toUpperCase(), W / 2, 176);
+  ctx.fillText(
+    (input.eyebrow ?? `Ramadan · Day ${input.day}`).toUpperCase(),
+    W / 2,
+    176,
+  );
 
   // Title
   ctx.font = 'italic 700 72px "Playfair Display", serif';
@@ -130,7 +138,7 @@ export async function renderShareCard(input: ShareCardInput): Promise<Blob> {
   // Footer
   ctx.font = '500 30px "Inter", sans-serif';
   ctx.fillStyle = "#d4af37";
-  ctx.fillText("Bu-ka Ramadan Journey · bu-ka.co.za", W / 2, H - 110);
+  ctx.fillText(input.footer ?? "Bu-ka Ramadan Journey · bu-ka.co.za", W / 2, H - 110);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
