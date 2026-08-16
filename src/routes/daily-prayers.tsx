@@ -65,8 +65,8 @@ export const Route = createFileRoute("/daily-prayers")({
 
 function TodayPage() {
   const payload = Route.useLoaderData();
-  const { qr } = useSearch({ from: "/today" });
-  const navigate = useNavigate({ from: "/today" });
+  const { qr } = useSearch({ from: "/daily-prayers" });
+  const navigate = useNavigate({ from: "/daily-prayers" });
   const [showJourney, setShowJourney] = useState(false);
   const content = payload.content;
   const day = content?.dayNumber ?? null;
@@ -141,7 +141,7 @@ function TodayPage() {
 
   const shareTitle = `Bu-ka — Today's Verse & Prayer: ${theme}`;
   // Canonical public URL — never carries preview-only date or unlock parameters.
-  const pageUrl = typeof window !== "undefined" ? `${window.location.origin}/today` : "";
+  const pageUrl = typeof window !== "undefined" ? `${window.location.origin}/daily-prayers` : "";
 
   const verseText = [
     `${theme} · ${payload.displayLabel}`,
