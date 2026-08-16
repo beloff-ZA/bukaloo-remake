@@ -219,8 +219,10 @@ export function DayDetail({
         {/* Contemplation image */}
         <figure className="overflow-hidden rounded-3xl border border-night-border">
           <img
-            src={kaabaClose.url}
-            alt="Worshippers circling the Kaaba draped in the gold-embroidered kiswah"
+            src={kaabaNight.url}
+            alt="The Kaaba illuminated at night beneath a starlit sky, worshippers circling in devotion"
+            width={1344}
+            height={768}
             loading="lazy"
             className="h-64 w-full object-cover sm:h-96"
           />
