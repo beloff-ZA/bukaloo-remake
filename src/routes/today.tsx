@@ -316,7 +316,6 @@ function TodayPage() {
         <p className="mt-8 text-center text-xs tracking-wide text-night-muted">
           <Link
             to="/ramadan"
-            search={{ phase: "during" }}
             className="text-accent underline-offset-4 transition hover:underline"
           >
             Open the full Ramadan journey
