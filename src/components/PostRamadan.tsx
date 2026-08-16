@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles, Heart, ShoppingBag } from "lucide-react";
+import { Sparkles, Heart } from "lucide-react";
 import { products } from "@/lib/ramadan-data";
 
 export function PostRamadan() {
@@ -40,21 +40,6 @@ export function PostRamadan() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-foreground">Planning a retail order for next year?</p>
-            <p className="text-xs text-muted-foreground">Retail chains can enquire about bulk ordering thresholds.</p>
-          </div>
-          <Link
-            to="/souk"
-            className="inline-flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-primary/5"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            Visit Bu-ka Souk
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }
