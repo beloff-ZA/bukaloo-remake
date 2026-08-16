@@ -119,8 +119,7 @@ function Index() {
         <span aria-hidden>·</span>
         <Link
           to="/ramadan"
-          search={{ phase: "during" }}
-          className="whitespace-nowrap text-primary underline-offset-4 transition hover:text-accent hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  className="whitespace-nowrap text-primary underline-offset-4 transition hover:text-accent hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           QR
         </Link>

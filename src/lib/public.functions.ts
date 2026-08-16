@@ -12,3 +12,8 @@ export const getToday = createServerFn({ method: "GET" }).handler(async () => {
   const { getTodayPayload } = await import("./content.server");
   return getTodayPayload();
 });
+
+export const getSchedule = createServerFn({ method: "GET" }).handler(async () => {
+  const { getPublicSchedule } = await import("./content.server");
+  return getPublicSchedule();
+});

@@ -135,3 +135,18 @@ export async function resolveQrSlug(slug: string) {
     .maybeSingle();
   return data;
 }
+/** Public schedule resolved from the active Ramadan campaign only. */
+export async function getPublicSchedule(): Promise<ResolvedSchedule> {
+  const supabaseAdmin = await getAdminClient();
+  const { data: campaign } = await supabaseAdmin
+    .from("campaigns")
+    .select(
+      "id, timezone, expected_start_date, actual_start_date, actual_end_date, end_confirmed, ramadan_length",
+    )
+    .eq("type", "ramadan")
+    .eq("status", "active")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  return resolveSchedule(campaign ?? null);
+}
