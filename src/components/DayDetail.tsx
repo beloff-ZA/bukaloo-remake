@@ -75,9 +75,9 @@ export function DayDetail({
   }
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-accent/30 bg-card shadow-elegant">
+    <article className="panel-night overflow-hidden rounded-[28px]">
       {/* Hero */}
-      <header className="relative isolate">
+      <header className="relative isolate min-h-[420px] sm:min-h-[520px]">
         <img
           src={kaabaSunset.url}
           alt="Pilgrims gathered around the Kaaba at sunset in Masjid al-Haram"
@@ -86,7 +86,7 @@ export function DayDetail({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/70 via-primary/60 to-primary/90"
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-[oklch(0.19_0.08_308_/_0.55)] via-[oklch(0.19_0.08_308_/_0.5)] to-[oklch(0.19_0.08_308_/_0.96)]"
         />
 
         <div className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-8">
@@ -133,8 +133,8 @@ export function DayDetail({
           </div>
         </div>
 
-        <div className="px-5 pb-10 pt-8 text-center sm:px-8 sm:pb-14">
-          <h3 className="font-display text-3xl font-semibold tracking-tight text-gold-engraved sm:text-5xl">
+        <div className="px-5 pb-12 pt-24 text-center sm:px-8 sm:pb-16 sm:pt-40">
+          <h3 className="font-display text-4xl font-semibold tracking-tight text-gold-engraved sm:text-6xl">
             {day.title}
           </h3>
           <p
@@ -146,7 +146,7 @@ export function DayDetail({
             {PRAISE_VERSE_ARABIC}
           </p>
           <Ornament />
-          <p className="mx-auto max-w-xl text-sm italic leading-relaxed text-primary-foreground/85">
+          <p className="mx-auto max-w-xl text-sm italic leading-relaxed text-night-muted">
             {PRAISE_VERSE}
           </p>
           {day.hasVoiceClip && (
@@ -157,35 +157,37 @@ export function DayDetail({
         </div>
       </header>
 
-      <div className="space-y-8 px-5 py-8 sm:px-8 sm:py-10">
+      <div className="space-y-10 px-5 py-10 sm:px-10 sm:py-14">
         {/* Reflection */}
         <section className="mx-auto max-w-2xl text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-foreground/60">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-gold-etched">
             Today&apos;s reflection
           </p>
-          <p className="mt-3 text-lg leading-relaxed text-foreground/90 sm:text-xl">{day.message}</p>
+          <p className="mt-4 font-display text-xl leading-relaxed text-night-fg sm:text-2xl">
+            {day.message}
+          </p>
         </section>
 
         {/* Reading */}
-        <section className="space-y-4">
+        <section className="space-y-5">
           <div className="text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-foreground/60">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-gold-etched">
               Today&apos;s reading
             </p>
             <hr aria-hidden="true" className="rule-gold mx-auto mt-2 w-40" />
           </div>
 
-          <div className="surface-inlay rounded-2xl border border-accent/40 bg-accent/10 p-5 text-center sm:p-7">
+          <div className="rounded-3xl border border-night-border bg-white/[0.04] p-6 text-center sm:p-9">
             <p
               dir="rtl"
               lang="ar"
-              className="text-2xl leading-loose text-foreground sm:text-3xl"
+              className="text-2xl leading-loose text-night-fg sm:text-3xl"
               style={{ fontFamily: ARABIC_FONT }}
             >
               {day.quranArabic}
             </p>
             <Ornament />
-            <p className="text-sm italic leading-relaxed text-foreground/80 sm:text-base">
+            <p className="text-sm italic leading-relaxed text-night-muted sm:text-base">
               {day.quranMessage}
             </p>
           </div>
@@ -195,18 +197,18 @@ export function DayDetail({
               {extraVerses.map((verse) => (
                 <div
                   key={verse.english}
-                  className="surface-inlay rounded-2xl border border-accent/25 bg-secondary/40 p-5 text-center"
+                  className="rounded-3xl border border-night-border bg-white/[0.03] p-6 text-center"
                 >
                   <p
                     dir="rtl"
                     lang="ar"
-                    className="text-xl leading-loose text-foreground"
+                    className="text-xl leading-loose text-night-fg"
                     style={{ fontFamily: ARABIC_FONT }}
                   >
                     {verse.arabic}
                   </p>
                   <Ornament />
-                  <p className="text-sm italic leading-relaxed text-foreground/75">{verse.english}</p>
+                  <p className="text-sm italic leading-relaxed text-night-muted">{verse.english}</p>
                 </div>
               ))}
             </div>
@@ -214,20 +216,20 @@ export function DayDetail({
         </section>
 
         {/* Contemplation image */}
-        <figure className="overflow-hidden rounded-2xl border border-border">
+        <figure className="overflow-hidden rounded-3xl border border-night-border">
           <img
             src={kaabaClose.url}
             alt="Worshippers circling the Kaaba draped in the gold-embroidered kiswah"
             loading="lazy"
-            className="h-56 w-full object-cover sm:h-80"
+            className="h-64 w-full object-cover sm:h-96"
           />
-          <figcaption className="bg-secondary/60 px-4 py-3 text-center text-xs italic text-foreground/70">
+          <figcaption className="bg-white/[0.05] px-4 py-3 text-center text-xs italic text-night-muted">
             One direction, one intention — hearts turned together in this month of mercy.
           </figcaption>
         </figure>
 
         {/* Actions */}
-        <section className="rounded-2xl border border-border bg-secondary/30 p-5">
+        <section className="rounded-3xl border border-night-border bg-white/[0.04] p-5 sm:p-6">
           <AudioPlayer
             text={recitation}
             title={`Day ${day.day}: ${day.title}`}
@@ -247,7 +249,7 @@ export function DayDetail({
               type="button"
               onClick={() => handleShareImage(false)}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-foreground shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
               Share image to status
@@ -256,7 +258,7 @@ export function DayDetail({
               type="button"
               onClick={() => handleShareImage(true)}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-accent/30 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-night-border px-4 py-2 text-sm font-medium text-night-fg transition hover:bg-white/10 disabled:opacity-60"
             >
               <Download className="h-4 w-4" />
               Download image
