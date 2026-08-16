@@ -139,16 +139,6 @@ function TodayPage() {
   const recitation = audioSegments.map((s) => s.text).join("\n\n");
 
   const shareTitle = `Bu-ka — Today's Verse & Prayer: ${theme}`;
-  const shareText = [
-    `${theme} · ${payload.todayLabel}`,
-    content.reflection,
-    content.quranArabic,
-    content.quranTranslation,
-    content.quranReference,
-    "Shared from Bu-ka",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
   // Canonical public URL — never carries preview-only date or unlock parameters.
   const pageUrl = typeof window !== "undefined" ? `${window.location.origin}/today` : "";
 
