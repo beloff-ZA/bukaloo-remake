@@ -9,6 +9,7 @@ import {
   saveCampaign,
   saveContentItem,
   ensureYearRoundSlot,
+  bulkSetContentStatus,
 } from "@/lib/admin.functions";
 import type { AnalyticsRange } from "@/lib/admin.server";
 
