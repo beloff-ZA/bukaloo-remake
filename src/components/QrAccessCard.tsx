@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Copy, Download, ExternalLink, Check } from "lucide-react";
 import QRCode from "qrcode";
 
-const QR_PATH = "/q/daily-prayers";
 
 export function QrAccessCard({ active, slug = "daily-prayers" }: { active: boolean; slug?: string }) {
   const [origin, setOrigin] = useState("");

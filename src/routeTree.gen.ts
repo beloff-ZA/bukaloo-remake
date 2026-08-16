@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TodayRouteImport } from './routes/today'
 import { Route as RamadanRouteImport } from './routes/ramadan'
 import { Route as DailyPrayersRouteImport } from './routes/daily-prayers'
 import { Route as AdminRouteImport } from './routes/_admin'
@@ -19,6 +20,11 @@ import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-pas
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminAdminRouteImport } from './routes/_admin.admin'
 
+const TodayRoute = TodayRouteImport.update({
+  id: '/today',
+  path: '/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RamadanRoute = RamadanRouteImport.update({
   id: '/ramadan',
   path: '/ramadan',
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
+  '/today': typeof TodayRoute
   '/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
+  '/today': typeof TodayRoute
   '/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -90,6 +98,7 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
+  '/today': typeof TodayRoute
   '/_admin/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
     | '/'
     | '/daily-prayers'
     | '/ramadan'
+    | '/today'
     | '/admin'
     | '/admin/login'
     | '/admin/reset-password'
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/daily-prayers'
     | '/ramadan'
+    | '/today'
     | '/admin'
     | '/admin/login'
     | '/admin/reset-password'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/daily-prayers'
     | '/ramadan'
+    | '/today'
     | '/_admin/admin'
     | '/admin/login'
     | '/admin/reset-password'
@@ -135,6 +147,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   DailyPrayersRoute: typeof DailyPrayersRoute
   RamadanRoute: typeof RamadanRoute
+  TodayRoute: typeof TodayRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   ApiTtsRoute: typeof ApiTtsRoute
@@ -143,6 +156,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/today': {
+      id: '/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof TodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ramadan': {
       id: '/ramadan'
       path: '/ramadan'
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   DailyPrayersRoute: DailyPrayersRoute,
   RamadanRoute: RamadanRoute,
+  TodayRoute: TodayRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
   ApiTtsRoute: ApiTtsRoute,
