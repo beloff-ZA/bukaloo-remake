@@ -131,7 +131,7 @@ function TodayPage() {
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
 
   // Order: brief opening → Qur'an Arabic → English translation → reflection /
-  // guidance → closing prayer. No music, singing, adhan simulation or effects.
+  // guidance → closing dua. No music, singing, adhan simulation or effects.
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
     { lang: "en", text: englishOpening },
@@ -444,10 +444,10 @@ function TodayPage() {
             )}
           </section>
 
-          {/* Closing prayer */}
+          {/* Closing dua */}
           {content.closingPrayer && (
             <section className="px-1 sm:px-2">
-              <SectionLabel>Closing prayer</SectionLabel>
+              <SectionLabel>Closing dua</SectionLabel>
               <p className="mt-4 text-[17px] italic leading-[1.85] text-night-fg/85">
                 {content.closingPrayer}
               </p>
