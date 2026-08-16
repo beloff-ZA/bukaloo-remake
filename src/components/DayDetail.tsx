@@ -11,6 +11,7 @@ interface DayDetailProps {
 export function DayDetail({ day, onClose }: DayDetailProps) {
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranMessage}\n\nShared from Bu-ka Ramadan Journey`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  const recitation = `${day.title}. ${day.message}\n\nToday's reading from the Quran: ${day.quranMessage}`;
 
   return (
     <section className="relative rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
@@ -29,7 +30,7 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
         </span>
         {day.hasVoiceClip && (
           <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-            Synthesised voice clip
+            Imam voice recitation
           </span>
         )}
       </div>
@@ -38,12 +39,21 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
 
       <p className="mb-6 leading-relaxed text-foreground/80">{day.message}</p>
 
-      <blockquote className="mb-6 border-l-4 border-primary pl-4 italic text-foreground/90">
-        {day.quranMessage}
-      </blockquote>
+      <div className="mb-6">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Today&apos;s reading
+        </p>
+        <blockquote className="border-l-4 border-primary pl-4 italic text-foreground/90">
+          {day.quranMessage}
+        </blockquote>
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <AudioPlayer text={day.message} title={`Day ${day.day}: ${day.title}`} />
+        <AudioPlayer
+          text={recitation}
+          title={`Day ${day.day}: ${day.title}`}
+          caption="Tap play to hear the reflection and today's reading"
+        />
         <a
           href={whatsappUrl}
           target="_blank"
