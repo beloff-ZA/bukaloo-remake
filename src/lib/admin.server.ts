@@ -239,3 +239,33 @@ export async function createYearRoundSlot(
   }
   return { ok: true as const, message: "Draft slot ready." };
 }
+
+/** Bulk status change for reviewed year-round drafts. Requires explicit confirmation. */
+export async function bulkUpdateStatus(
+  supabase: Client,
+  userId: string,
+  input: { ids: string[]; status: Database["public"]["Enums"]["content_status"]; confirm: boolean },
+) {
+  await requireProfile(supabase, userId);
+  if (!input.confirm) {
+    return { ok: false as const, message: "Bulk status changes require explicit confirmation." };
+  }
+  const ids = input.ids.slice(0, 400);
+  if (!ids.length) return { ok: false as const, message: "No items selected." };
+
+  const update: Database["public"]["Tables"]["content_items"]["Update"] = {
+    status: input.status,
+  };
+  if (input.status === "approved" || input.status === "published") {
+    update.needs_religious_review = false;
+  }
+
+  const { error } = await supabase
+    .from("content_items")
+    .update(update)
+    .in("id", ids)
+    .eq("content_type", "daily");
+
+  if (error) return { ok: false as const, message: error.message };
+  return { ok: true as const, message: `${ids.length} entries set to ${input.status}.` };
+}

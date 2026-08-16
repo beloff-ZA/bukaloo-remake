@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { AdminContentPatch, CampaignPatch, AnalyticsRange } from "./admin.server";
+import type { Database } from "@/integrations/supabase/types";
+
+type ContentStatus = Database["public"]["Enums"]["content_status"];
 
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -46,4 +49,14 @@ export const ensureYearRoundSlot = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { createYearRoundSlot } = await import("./admin.server");
     return createYearRoundSlot(context.supabase, context.userId, data.calendarKey);
+  });
+
+export const bulkSetContentStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { ids: string[]; status: ContentStatus; confirm: boolean }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { bulkUpdateStatus } = await import("./admin.server");
+    return bulkUpdateStatus(context.supabase, context.userId, data);
   });

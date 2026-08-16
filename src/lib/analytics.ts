@@ -37,11 +37,11 @@ const DEDUPE_MS = 3000;
 /** Fire-and-forget anonymous analytics. No names, emails or IP addresses. */
 export function track(
   eventType: AnalyticsEventType,
-  options: { dayNumber?: number | null; key?: string } = {},
+  options: { dayNumber?: number | null; key?: string; platform?: string } = {},
 ) {
   if (typeof window === "undefined") return;
 
-  const dedupeKey = `${eventType}:${options.key ?? options.dayNumber ?? ""}`;
+  const dedupeKey = `${eventType}:${options.platform ?? ""}:${options.key ?? options.dayNumber ?? ""}`;
   const now = Date.now();
   const last = sent.get(dedupeKey);
   if (last && now - last < DEDUPE_MS) return;
@@ -57,6 +57,7 @@ export function track(
       pagePath: window.location.pathname,
       deviceCategory: deviceCategory(),
       referrer: document.referrer || null,
+      platform: options.platform ?? null,
     },
   }).catch(() => {
     /* analytics must never break the experience */
