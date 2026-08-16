@@ -334,3 +334,12 @@
     color: var(--color-foreground);
   }
 }
+
+/* Hide native scrollbars while keeping horizontal scrolling functional. */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
