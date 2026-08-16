@@ -61,6 +61,10 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-hover: var(--whatsapp-hover);
+  --color-night-panel: var(--night-panel);
+  --color-night-border: var(--night-border);
+  --color-night-fg: var(--night-fg);
+  --color-night-muted: var(--night-muted);
   --font-display: "Fraunces", "Playfair Display", serif;
 }
 
@@ -101,6 +105,10 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
   --whatsapp: oklch(0.73 0.25 145);
   --whatsapp-hover: oklch(0.58 0.2 145);
+  --night-panel: oklch(0.26 0.075 305 / 0.55);
+  --night-border: oklch(0.86 0.13 88 / 0.22);
+  --night-fg: oklch(0.96 0.02 88);
+  --night-muted: oklch(0.82 0.03 88 / 0.68);
 }
 
 .dark {
@@ -140,6 +148,34 @@
 
 @utility bg-night {
   background-image: var(--gradient-night);
+}
+
+@utility bg-night-deep {
+  background-color: oklch(0.19 0.08 308);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% 0%, oklch(0.86 0.13 88 / 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 8%, oklch(0.55 0.16 330 / 0.28), transparent 70%),
+    var(--gradient-night);
+}
+
+@utility panel-night {
+  background-color: var(--night-panel);
+  border: 1px solid var(--night-border);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.06),
+    0 30px 70px -40px oklch(0.1 0.05 300 / 0.9);
+}
+
+@utility starfield {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, oklch(1 0 0 / 0.5), transparent),
+    radial-gradient(1px 1px at 34% 8%, oklch(1 0 0 / 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 58% 30%, oklch(0.95 0.06 90 / 0.5), transparent),
+    radial-gradient(1px 1px at 76% 14%, oklch(1 0 0 / 0.4), transparent),
+    radial-gradient(1px 1px at 90% 38%, oklch(1 0 0 / 0.3), transparent),
+    radial-gradient(1px 1px at 24% 62%, oklch(1 0 0 / 0.25), transparent),
+    radial-gradient(1.5px 1.5px at 68% 74%, oklch(0.95 0.06 90 / 0.35), transparent);
 }
 
 @utility text-gold-gradient {

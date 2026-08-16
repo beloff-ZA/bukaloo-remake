@@ -9,7 +9,7 @@ const phases: Phase[] = ["during", "post"];
 
 export function PhaseSelector({ phase }: PhaseSelectorProps) {
   return (
-    <nav aria-label="Experience phase" className="flex items-center rounded-full border border-border bg-background p-1">
+    <nav aria-label="Experience phase" className="flex items-center rounded-full border border-night-border bg-white/[0.05] p-1">
       {phases.map((p) => {
         const active = p === phase;
         return (
@@ -19,8 +19,8 @@ export function PhaseSelector({ phase }: PhaseSelectorProps) {
             search={{ phase: p }}
             className={`rounded-full px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wider transition sm:px-4 sm:text-xs ${
               active
-                ? "bg-primary text-primary-foreground"
-                : "text-foreground/70 hover:bg-accent/50 hover:text-foreground"
+                ? "bg-accent text-accent-foreground"
+                : "text-night-muted hover:bg-white/10 hover:text-night-fg"
             }`}
           >
             {PHASE_LABELS[p]}

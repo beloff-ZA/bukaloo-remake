@@ -60,85 +60,72 @@ function RamadanPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <RamadanHeader phase={phase} />
+    <div className="relative min-h-screen bg-night-deep text-night-fg">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[70vh] starfield opacity-70" />
 
-      <section className="relative overflow-hidden bg-night">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 18% 20%, oklch(0.86 0.13 88 / 0.35), transparent 45%), radial-gradient(circle at 82% 12%, oklch(0.86 0.13 88 / 0.18), transparent 40%)",
-          }}
-        />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-end lg:gap-16">
-          <div>
-            <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.35em] text-gold-etched">
-              <Moon className="h-4 w-4 -rotate-12 text-accent" />
+      <div className="relative">
+        <RamadanHeader phase={phase} />
+
+        <section className="relative mx-auto max-w-5xl px-5 pb-10 pt-14 sm:pt-20">
+          <div className="flex flex-col items-center text-center">
+            <span className="flex items-center gap-2 rounded-full border border-night-border px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.42em] text-gold-etched">
+              <Moon className="h-3.5 w-3.5 -rotate-12 text-accent" />
               Bu-ka Ramadan
-            </p>
+            </span>
 
-            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-gold-engraved sm:text-6xl">
+            <h1 className="mt-7 font-display text-[2.6rem] font-semibold leading-[0.95] tracking-tight text-gold-engraved sm:text-7xl">
               {PHASE_LABELS[phase]}
             </h1>
 
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-primary-foreground/70 sm:text-base">
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-night-muted sm:text-base">
               {PHASE_DESCRIPTIONS[phase]}
             </p>
-          </div>
 
-          <div className="relative pl-5 sm:pl-7">
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-accent/70 to-transparent"
-            />
+            <hr aria-hidden="true" className="rule-gold my-9 w-full max-w-md" />
+
             <p
               dir="rtl"
               lang="ar"
-              className="text-2xl leading-loose text-gold-engraved sm:text-3xl"
+              className="text-2xl leading-loose text-gold-engraved sm:text-4xl"
               style={{ fontFamily: '"Amiri", "Noto Naskh Arabic", serif' }}
             >
               {PRAISE_VERSE_ARABIC}
             </p>
-            <p className="mt-4 max-w-sm text-sm italic leading-relaxed text-primary-foreground/80 sm:text-base">
+            <p className="mt-4 max-w-lg text-sm italic leading-relaxed text-night-muted sm:text-base">
               {PRAISE_VERSE}
             </p>
           </div>
-        </div>
+        </section>
 
-        <div
-          aria-hidden="true"
-          className="h-px w-full bg-gradient-to-r from-transparent via-accent/50 to-transparent"
-        />
-      </section>
-
-      <main className="mx-auto -mt-8 max-w-6xl px-4 pb-16 sm:pb-20">
-        <div className="rounded-3xl border border-border bg-card p-5 shadow-elegant sm:p-8">
+        <main className="mx-auto max-w-5xl px-4 pb-20 sm:px-5 sm:pb-28">
           {phase === "during" && (
-            <>
-              <JourneyMap
-                selectedDay={selectedDay}
-                currentDay={currentDay}
-                onSelectDay={goToDay}
-              />
+            <div className="space-y-8 sm:space-y-10">
+              <div className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
+                <JourneyMap
+                  selectedDay={selectedDay}
+                  currentDay={currentDay}
+                  onSelectDay={goToDay}
+                />
+              </div>
               {!closed && selectedMessage && (
-                <div className="mt-8">
-                  <DayDetail
-                    day={selectedMessage}
-                    onClose={() => setClosed(true)}
-                    onPrev={() => goToDay(selectedDay - 1)}
-                    onNext={() => goToDay(selectedDay + 1)}
-                    canPrev={selectedDay > 1}
-                    canNext={selectedDay < currentDay}
-                  />
-                </div>
+                <DayDetail
+                  day={selectedMessage}
+                  onClose={() => setClosed(true)}
+                  onPrev={() => goToDay(selectedDay - 1)}
+                  onNext={() => goToDay(selectedDay + 1)}
+                  canPrev={selectedDay > 1}
+                  canNext={selectedDay < currentDay}
+                />
               )}
-            </>
+            </div>
           )}
-          {phase === "post" && <PostRamadan />}
-        </div>
-      </main>
+          {phase === "post" && (
+            <div className="panel-night rounded-3xl p-6 sm:p-10">
+              <PostRamadan />
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

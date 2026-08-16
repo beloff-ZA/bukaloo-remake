@@ -30,13 +30,10 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
 
   return (
     <div className="mx-auto w-full">
-      <div className="mb-4">
-        <div className="flex items-baseline justify-between gap-4 pb-2">
-          <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
-            Night {currentDay} / {total}
-          </span>
-        </div>
-        <hr aria-hidden="true" className="rule-gold" />
+      <div className="mb-2 flex items-baseline justify-end px-2">
+        <span className="text-[11px] tabular-nums tracking-[0.2em] text-night-muted">
+          {String(currentDay).padStart(2, "0")} / {total}
+        </span>
       </div>
 
       <div
@@ -68,21 +65,17 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
                 }
                 aria-current={isSelected ? "true" : undefined}
                 style={{ transform: `translateY(-${liftPx}px)` }}
-                className={`relative flex w-[58px] shrink-0 flex-col items-center gap-1 rounded-2xl border px-1.5 py-2 transition duration-200 sm:w-[66px] ${
+                className={`relative flex w-[56px] shrink-0 flex-col items-center gap-1.5 rounded-full border px-1.5 py-3 transition duration-300 sm:w-[64px] ${
                   isLocked
-                    ? "cursor-not-allowed border-border/50 bg-muted/20 text-muted-foreground"
+                    ? "cursor-not-allowed border-white/5 bg-white/[0.03] text-night-muted opacity-60"
                     : isSelected
-                      ? "border-accent bg-accent/20 text-accent-foreground shadow-elegant"
-                      : "border-accent/40 bg-accent/5 text-foreground hover:-translate-y-1 hover:border-accent hover:bg-accent/15"
+                      ? "border-accent/70 bg-accent/15 text-night-fg shadow-[0_0_30px_-6px_oklch(0.86_0.13_88_/_0.5)]"
+                      : "border-night-border bg-white/[0.04] text-night-fg hover:-translate-y-1 hover:border-accent/60 hover:bg-accent/10"
                 }`}
               >
-                <span className="text-[9px] uppercase tracking-widest text-muted-foreground">
-                  Day
-                </span>
-                <span className="text-sm font-semibold leading-none">{day.day}</span>
                 <span
                   className={`relative flex items-center justify-center ${
-                    isLocked ? "text-muted-foreground" : "text-accent"
+                    isLocked ? "text-night-muted" : "text-accent"
                   }`}
                 >
                   {isToday && (
@@ -91,13 +84,17 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
                       className="absolute inset-0 -m-1 animate-ping rounded-full border border-accent/70"
                     />
                   )}
-                  <MoonPhase day={day.day} size={30} dim={isLocked} />
+                  <MoonPhase day={day.day} size={32} dim={isLocked} />
                 </span>
-                {isLocked && <Lock className="h-3 w-3" aria-hidden="true" />}
-                {isToday && (
-                  <span className="text-[8px] font-semibold uppercase tracking-widest text-primary">
-                    Today
-                  </span>
+                <span className="font-display text-sm font-semibold leading-none tabular-nums">
+                  {day.day}
+                </span>
+                {isLocked ? (
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                ) : isToday ? (
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                ) : (
+                  <span className="h-1.5 w-1.5 rounded-full bg-transparent" aria-hidden="true" />
                 )}
               </button>
             );
