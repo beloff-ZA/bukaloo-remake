@@ -402,34 +402,67 @@ export function DayDetail({
             caption="Tap play for the opening invocation, guided prayer and Quran reading"
           />
           <hr aria-hidden="true" className="rule-gold my-5" />
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-etched underline-offset-8 transition hover:underline"
-            >
-              Share
-            </a>
-            <button
-              type="button"
-              onClick={() => handleShareImage(false)}
-              disabled={busy}
-              className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-etched underline-offset-8 transition hover:underline disabled:opacity-50"
-            >
-              {busy && <Loader2 className="h-3 w-3 animate-spin" />}
-              Share image
-            </button>
-            <button
-              type="button"
-              onClick={() => handleShareImage(true)}
-              disabled={busy}
-              className="text-[11px] font-semibold uppercase tracking-[0.28em] text-night-muted underline-offset-8 transition hover:text-night-fg hover:underline disabled:opacity-50"
-            >
-              Download
-            </button>
+          <div className="rounded-2xl border border-accent/35 bg-white/[0.05] p-5 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)] sm:p-6">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+              Share today&apos;s reading
+            </h4>
+            <p className="mt-2 text-sm leading-relaxed text-night-fg/85">
+              Send Day {day.day} — {day.title} to someone who may need it.
+            </p>
+
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={handleShareText}
+                className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-full border border-accent/60 bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground shadow-lg transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:w-auto"
+              >
+                <Share2 aria-hidden="true" className="h-4 w-4" />
+                Share today&apos;s reading
+              </button>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-accent/35 px-4 py-2 text-xs font-semibold text-night-fg transition hover:border-accent/70 hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]"
+                >
+                  <MessageCircle aria-hidden="true" className="h-4 w-4 text-accent" />
+                  WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleShareImage(false)}
+                  disabled={busy}
+                  aria-busy={busy}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-accent/35 px-4 py-2 text-xs font-semibold text-night-fg transition hover:border-accent/70 hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busy ? (
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-accent" />
+                  ) : (
+                    <ImageDown aria-hidden="true" className="h-4 w-4 text-accent" />
+                  )}
+                  {busy ? "Preparing…" : "Share image"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleShareImage(true)}
+                  disabled={busy}
+                  aria-busy={busy}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-night-border px-4 py-2 text-xs font-semibold text-night-muted transition hover:border-accent/50 hover:text-night-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98] disabled:opacity-50"
+                >
+                  <Download aria-hidden="true" className="h-4 w-4" />
+                  Download
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {error}
+              </p>
+            )}
           </div>
-          {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
         </section>
       </div>
     </article>
