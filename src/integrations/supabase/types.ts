@@ -25,6 +25,7 @@ export type Database = {
           event_type: string
           id: string
           page_path: string | null
+          platform: string | null
           qr_campaign_id: string | null
           referrer: string | null
           session_id: string | null
@@ -39,6 +40,7 @@ export type Database = {
           event_type: string
           id?: string
           page_path?: string | null
+          platform?: string | null
           qr_campaign_id?: string | null
           referrer?: string | null
           session_id?: string | null
@@ -53,6 +55,7 @@ export type Database = {
           event_type?: string
           id?: string
           page_path?: string | null
+          platform?: string | null
           qr_campaign_id?: string | null
           referrer?: string | null
           session_id?: string | null
@@ -138,13 +141,17 @@ export type Database = {
           content_type: Database["public"]["Enums"]["content_type"]
           created_at: string
           day_number: number | null
+          editorial_draft: boolean
           extra_verses: Json
           guided_opening: string | null
           id: string
           image_url: string | null
+          needs_quran_source: boolean
+          needs_religious_review: boolean
           publish_at: string | null
           quran_arabic: string | null
           quran_reference: string | null
+          quran_source: string | null
           quran_translation: string | null
           reflection: string | null
           reviewed_by: string | null
@@ -160,13 +167,17 @@ export type Database = {
           content_type?: Database["public"]["Enums"]["content_type"]
           created_at?: string
           day_number?: number | null
+          editorial_draft?: boolean
           extra_verses?: Json
           guided_opening?: string | null
           id?: string
           image_url?: string | null
+          needs_quran_source?: boolean
+          needs_religious_review?: boolean
           publish_at?: string | null
           quran_arabic?: string | null
           quran_reference?: string | null
+          quran_source?: string | null
           quran_translation?: string | null
           reflection?: string | null
           reviewed_by?: string | null
@@ -182,13 +193,17 @@ export type Database = {
           content_type?: Database["public"]["Enums"]["content_type"]
           created_at?: string
           day_number?: number | null
+          editorial_draft?: boolean
           extra_verses?: Json
           guided_opening?: string | null
           id?: string
           image_url?: string | null
+          needs_quran_source?: boolean
+          needs_religious_review?: boolean
           publish_at?: string | null
           quran_arabic?: string | null
           quran_reference?: string | null
+          quran_source?: string | null
           quran_translation?: string | null
           reflection?: string | null
           reviewed_by?: string | null
