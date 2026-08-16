@@ -230,9 +230,10 @@
 
 /* Islamic arch silhouette used to frame the reflection imagery */
 @utility arch-frame {
-  clip-path: path(
-    "M0,1000 L0,190 C0,84 90,0 200,0 C310,0 400,84 400,190 L400,1000 Z"
-  );
+  border-top-left-radius: 55% 26%;
+  border-top-right-radius: 55% 26%;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 /* Restrained geometric ornament wash */
