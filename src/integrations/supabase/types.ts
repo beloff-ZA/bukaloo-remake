@@ -231,6 +231,38 @@ export type Database = {
           },
         ]
       }
+      content_reactions: {
+        Row: {
+          anonymous_visitor_id: string
+          content_item_id: string
+          created_at: string
+          id: string
+          reaction_type: string
+        }
+        Insert: {
+          anonymous_visitor_id: string
+          content_item_id: string
+          created_at?: string
+          id?: string
+          reaction_type?: string
+        }
+        Update: {
+          anonymous_visitor_id?: string
+          content_item_id?: string
+          created_at?: string
+          id?: string
+          reaction_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reactions_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_settings: {
         Row: {
           current_experience: string
