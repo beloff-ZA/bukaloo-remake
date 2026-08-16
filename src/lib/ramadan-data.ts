@@ -4,6 +4,7 @@ export interface DayMessage {
   day: number;
   title: string;
   message: string;
+  quranMessage: string;
   hasVoiceClip: boolean;
 }
 
