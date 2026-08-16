@@ -2,7 +2,9 @@ import { useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { Download, ImageIcon, Loader2, Share2, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
+import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
+import kaabaImage from "@/assets/kaaba.jpg";
 
 interface DayDetailProps {
   day: DayMessage;
@@ -12,9 +14,14 @@ interface DayDetailProps {
 export function DayDetail({ day, onClose }: DayDetailProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}\n\nShared from Bu-ka Ramadan Journey`;
+  const extraVerses = day.extraVerses ?? [];
+  const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
+    .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
+    .join("")}\n\n${PRAISE_VERSE}\n\nShared from Bu-ka Ramadan Journey`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-  const recitation = `${day.title}. ${day.message}\n\nToday's reading from the Quran: ${day.quranMessage}`;
+  const recitation = `${day.title}. ${day.message}\n\nToday's reading from the Quran: ${day.quranMessage}${extraVerses
+    .map((v) => ` ${v.english}`)
+    .join("")}\n\n${PRAISE_VERSE}`;
 
   async function handleShareImage(forceDownload = false) {
     setError(null);
@@ -66,6 +73,28 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
 
       <p className="mb-6 leading-relaxed text-foreground/80">{day.message}</p>
 
+      <figure className="mb-6 overflow-hidden rounded-2xl border border-border">
+        <img
+          src={kaabaImage}
+          alt="The Kaaba in Mecca beneath a crescent moon"
+          loading="lazy"
+          width={1280}
+          height={720}
+          className="h-auto w-full object-cover"
+        />
+        <figcaption className="space-y-1 bg-accent/30 px-4 py-3 text-center">
+          <span
+            dir="rtl"
+            lang="ar"
+            className="block text-lg text-foreground"
+            style={{ fontFamily: '"Amiri", "Noto Naskh Arabic", serif' }}
+          >
+            {PRAISE_VERSE_ARABIC}
+          </span>
+          <span className="block text-sm italic text-foreground/80">{PRAISE_VERSE}</span>
+        </figcaption>
+      </figure>
+
       <div className="mb-6">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Today&apos;s reading
@@ -80,6 +109,19 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
             {day.quranArabic}
           </p>
           <p className="italic text-foreground/90">{day.quranMessage}</p>
+          {extraVerses.map((verse) => (
+            <div key={verse.english} className="space-y-2 border-t border-border/60 pt-3">
+              <p
+                dir="rtl"
+                lang="ar"
+                className="text-right text-xl leading-loose text-foreground sm:text-2xl"
+                style={{ fontFamily: '"Amiri", "Noto Naskh Arabic", serif' }}
+              >
+                {verse.arabic}
+              </p>
+              <p className="italic text-foreground/90">{verse.english}</p>
+            </div>
+          ))}
         </blockquote>
       </div>
 
