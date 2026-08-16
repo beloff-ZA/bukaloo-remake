@@ -36,7 +36,12 @@ export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.82;
     utterance.pitch = 0.7;
-    utterance.lang = "en-ZA";
+    utterance.lang = "en";
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice =
+      voices.find((v) => /ar[-_]/i.test(v.lang) && /male|majed|maged|tarik/i.test(v.name)) ??
+      voices.find((v) => /ar[-_]/i.test(v.lang));
+    if (arabicVoice) utterance.voice = arabicVoice;
     utterance.onstart = () => setState("playing");
     utterance.onend = () => setState("idle");
     utterance.onerror = () => {
