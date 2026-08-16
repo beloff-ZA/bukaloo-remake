@@ -97,7 +97,6 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
       hasMoved: false,
     };
     setCursor("grabbing");
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -105,6 +104,14 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
     if (!scroller || !drag.current.isDragging) return;
     const delta = e.clientX - drag.current.startX;
     if (Math.abs(delta) > 3) {
+      // Capture only once an actual drag starts, so simple taps still reach the tiles.
+      if (!drag.current.hasMoved) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Capture can fail if the pointer already ended.
+        }
+      }
       drag.current.hasMoved = true;
     }
     scroller.scrollLeft = drag.current.startScrollLeft - delta;
