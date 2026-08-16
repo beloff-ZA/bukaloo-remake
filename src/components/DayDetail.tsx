@@ -9,6 +9,9 @@ interface DayDetailProps {
 }
 
 export function DayDetail({ day, onClose }: DayDetailProps) {
+  const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranMessage}\n\nShared from Bu-ka Ramadan Journey`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
   return (
     <section className="relative rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
       <button
@@ -35,7 +38,22 @@ export function DayDetail({ day, onClose }: DayDetailProps) {
 
       <p className="mb-6 leading-relaxed text-foreground/80">{day.message}</p>
 
-      <AudioPlayer text={day.message} title={`Day ${day.day}: ${day.title}`} />
+      <blockquote className="mb-6 border-l-4 border-primary pl-4 italic text-foreground/90">
+        {day.quranMessage}
+      </blockquote>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <AudioPlayer text={day.message} title={`Day ${day.day}: ${day.title}`} />
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#128C7E] focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
+        >
+          <Share2 className="h-4 w-4" />
+          Share on WhatsApp
+        </a>
+      </div>
     </section>
   );
 }
