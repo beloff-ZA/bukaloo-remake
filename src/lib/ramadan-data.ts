@@ -29,7 +29,7 @@ export const PHASE_LABELS: Record<Phase, string> = {
 };
 
 export const PHASE_DESCRIPTIONS: Record<Phase, string> = {
-  pre: "Information, inclusivity features, and early offers before Ramadan begins.",
+  pre: "Information, videos, and early offers before Ramadan begins.",
   during: "Daily extended messages and the Ramadan journey map.",
   post: "Return to the Bu-ka homepage, products, and follow-up offers.",
 };
