@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
-import { ChevronLeft, ChevronRight, Download, ImageIcon, Loader2, Share2, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Star, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
 import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
-import kaabaSunset from "@/assets/kaaba-sunset.png.asset.json";
+import day1Hero from "@/assets/day1-hero.png.asset.json";
 import kaabaClose from "@/assets/kaaba-close.png.asset.json";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
@@ -79,9 +79,10 @@ export function DayDetail({
       {/* Hero */}
       <header className="relative isolate min-h-[420px] sm:min-h-[520px]">
         <img
-          src={kaabaSunset.url}
-          alt="Pilgrims gathered around the Kaaba at sunset in Masjid al-Haram"
-          loading="lazy"
+          src={day1Hero.url}
+          alt="A slender crescent moon over moonlit desert dunes with a distant minaret at the horizon"
+          width={1536}
+          height={1024}
           className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
         />
         <div
@@ -235,33 +236,32 @@ export function DayDetail({
             title={`Day ${day.day}: ${day.title}`}
             caption="Tap play to hear the reflection and today's reading"
           />
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <hr aria-hidden="true" className="rule-gold my-5" />
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-whatsapp-hover focus:outline-none focus:ring-2 focus:ring-whatsapp focus:ring-offset-2"
+              className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-etched underline-offset-8 transition hover:underline"
             >
-              <Share2 className="h-4 w-4" />
-              Share on WhatsApp
+              Share
             </a>
             <button
               type="button"
               onClick={() => handleShareImage(false)}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-foreground shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-60"
+              className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-etched underline-offset-8 transition hover:underline disabled:opacity-50"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
-              Share image to status
+              {busy && <Loader2 className="h-3 w-3 animate-spin" />}
+              Share image
             </button>
             <button
               type="button"
               onClick={() => handleShareImage(true)}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-full border border-night-border px-4 py-2 text-sm font-medium text-night-fg transition hover:bg-white/10 disabled:opacity-60"
+              className="text-[11px] font-semibold uppercase tracking-[0.28em] text-night-muted underline-offset-8 transition hover:text-night-fg hover:underline disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
-              Download image
+              Download
             </button>
           </div>
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
