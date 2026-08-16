@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { BukaLogo } from "@/components/BukaLogo";
 import { ContactForm } from "@/components/ContactForm";
@@ -106,7 +106,7 @@ function Index() {
         </div>
       </section>
 
-      <footer className="absolute bottom-4 left-0 right-0 z-10 text-center text-[11px] tracking-wide text-foreground/60">
+      <footer className="absolute bottom-4 left-0 right-0 z-10 flex items-center justify-center gap-3 text-center text-[11px] tracking-wide text-foreground/60">
         Developed by{" "}
         <a
           href="https://compucorner.co.za"
@@ -116,6 +116,14 @@ function Index() {
         >
           compucorner.co.za
         </a>
+        <span aria-hidden>·</span>
+        <Link
+          to="/ramadan"
+          search={{ phase: "during" }}
+          className="text-primary transition-opacity hover:opacity-70"
+        >
+          QR
+        </Link>
       </footer>
     </main>
   );
