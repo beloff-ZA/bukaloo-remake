@@ -343,7 +343,37 @@ function TodayPage() {
           </p>
         )}
 
-        <p className="mt-8 text-center text-xs tracking-wide text-night-muted">
+        {payload.mode !== "ramadan" && (
+          <section className="mt-10">
+            <button
+              type="button"
+              onClick={() => setShowJourney((v) => !v)}
+              aria-expanded={showJourney}
+              className="mx-auto flex items-center gap-2 rounded-full border border-accent/40 px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
+            >
+              <CalendarDays className="h-4 w-4" />
+              Daily Prayer Journey
+            </button>
+            {showJourney && (
+              <div className="mt-6">
+                <DailyJourney
+                  todayKey={payload.schedule.today.slice(5)}
+                  selectedKey={payload.displayKey}
+                  approvedKeys={payload.approvedKeys}
+                  onSelect={(key) =>
+                    void navigate({ search: (prev) => ({ ...prev, d: key }), replace: true })
+                  }
+                />
+                <p className="mt-4 text-center text-[11px] text-night-muted">
+                  Future dates stay locked. Past dates open once their reading is approved.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
+
+        <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
+          <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           <Link
             to="/ramadan"
             className="text-accent underline-offset-4 transition hover:underline"
