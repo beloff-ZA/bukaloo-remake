@@ -524,10 +524,17 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
   );
 }
 
-function YearRound({ items }: { items: Dashboard["yearRound"] }) {
+function YearRound({
+  items,
+  activeDailyId,
+}: {
+  items: Dashboard["yearRound"];
+  activeDailyId: string | null;
+}) {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<"all" | "missing" | "draft" | "review" | "approved">("all");
   const [date, setDate] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const create = useMutation({
     mutationFn: () => ensureYearRoundSlot({ data: { calendarKey: date } }),
@@ -582,15 +589,25 @@ function YearRound({ items }: { items: Dashboard["yearRound"] }) {
       ) : (
         <ul className="mt-5 space-y-2">
           {filtered.map((i) => (
-            <li
-              key={i.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-card px-4 py-3"
-            >
-              <span className="text-sm text-foreground">
-                <span className="text-primary/70">{i.calendar_key}</span> ·{" "}
-                {i.title || <em className="text-muted-foreground">Empty draft</em>}
-              </span>
-              <StatusBadge status={i.status} />
+            <li key={i.id} className="rounded-2xl border border-accent/30 bg-card">
+              <button
+                onClick={() => setOpenId(openId === i.id ? null : i.id)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+              >
+                <span className="text-sm text-foreground">
+                  <span className="text-primary/70">{i.calendar_key}</span> ·{" "}
+                  {i.title || <em className="text-muted-foreground">Empty draft</em>}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {i.id === activeDailyId && (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-primary">
+                      Active today
+                    </span>
+                  )}
+                  <StatusBadge status={i.status} />
+                </span>
+              </button>
+              {openId === i.id && <ContentEditor item={i} />}
             </li>
           ))}
         </ul>
