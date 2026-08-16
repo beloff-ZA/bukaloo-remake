@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { PlayCircle, Accessibility, Gift, Info } from "lucide-react";
+import { PlayCircle, Gift, Info } from "lucide-react";
 import { retailerOffers } from "@/lib/ramadan-data";
 
 export function PreRamadan() {
@@ -29,16 +29,6 @@ export function PreRamadan() {
             <p className="text-xs text-muted-foreground">Placeholder preview video</p>
           </div>
         </div>
-      </section>
-
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <div className="mb-4 flex items-center gap-3">
-          <Accessibility className="h-5 w-5 text-primary" />
-          <h2 className="text-xl font-semibold text-foreground">Inclusivity Features</h2>
-        </div>
-        <p className="text-sm leading-relaxed text-foreground/80">
-          Every Bu-ka experience is designed to be welcoming. This section will include Braille overlay descriptions, audio narration, and high-contrast options for the calendar packaging and the digital experience.
-        </p>
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
