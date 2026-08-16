@@ -142,10 +142,18 @@ export async function getTodayPayload(requestedKey?: string): Promise<TodayPaylo
   }
 
   // Server-side guard: only today or an earlier date this year may be requested.
-  const target =
-    requestedKey && isValidCalendarKey(requestedKey) && requestedKey <= todayKey
-      ? requestedKey
-      : todayKey;
+  let target = todayKey;
+  if (requestedKey && isValidCalendarKey(requestedKey) && requestedKey <= todayKey) {
+    // …and only when that date actually has approved content.
+    const { data: allowed } = await supabaseAdmin
+      .from("content_items")
+      .select("id")
+      .eq("content_type", "daily")
+      .eq("calendar_key", requestedKey)
+      .in("status", ["approved", "published"])
+      .maybeSingle();
+    if (allowed) target = requestedKey;
+  }
 
   const displayIso = `${year}-${target}`;
   const displayLabel = formatLongDate(displayIso, timezone);
