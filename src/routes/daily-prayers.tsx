@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { CalendarDays, ChevronDown, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
@@ -41,8 +41,8 @@ export const Route = createFileRoute("/daily-prayers")({
     qr: typeof search["qr"] === "string" ? search["qr"].slice(0, 64) : undefined,
     d: typeof search["d"] === "string" ? search["d"].slice(0, 5) : undefined,
   }),
-  loaderDeps: ({ search }) => ({ d: search.d }),
-  loader: ({ deps }) => getToday({ data: { date: deps.d } }),
+  loaderDeps: ({ search }) => ({ d: search.d, qr: search.qr }),
+  loader: ({ deps }) => getToday({ data: { date: deps.d, qr: deps.qr } }),
   head: () => ({
     meta: [
       { title: "Bu-Ka Daily Prayers & Verses" },
@@ -85,14 +85,18 @@ function TodayPage() {
     if (content) track("content_view", { dayNumber: day });
   }, [qr, content, day]);
 
-  // QR entry: attempt the voice-guided sequence once per session.
+  // Validated QR entry only: attempt the voice-guided sequence exactly once per
+  // session and content item, immediately on hydration.
+  const autoStartResolved = useRef(false);
   useEffect(() => {
-    if (!qr || !content?.audioEnabled) return;
+    if (autoStartResolved.current) return;
+    if (!payload.qrVerified || !content?.audioEnabled) return;
+    autoStartResolved.current = true;
     const key = `buka.qrAudio.${content.id}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
     setAutoStart(true);
-  }, [qr, content]);
+  }, [payload.qrVerified, content]);
 
   if (!content) {
     return (
@@ -125,18 +129,18 @@ function TodayPage() {
   const englishOpening =
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
 
+  // Order: brief opening → Qur'an Arabic → English translation → reflection /
+  // guidance → closing prayer. No music, singing, adhan simulation or effects.
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
     { lang: "en", text: englishOpening },
+    ...(readings.length ? [{ lang: "en" as const, text: "Today's reading from the Qur'an." }] : []),
+    ...readings.flatMap((r) => [
+      ...(r.arabic ? [{ lang: "ar" as const, text: r.arabic }] : []),
+      ...(r.english ? [{ lang: "en" as const, text: r.english }] : []),
+    ]),
     ...(content.guidedOpening ? [{ lang: "en" as const, text: content.guidedOpening }] : []),
     ...(content.reflection ? [{ lang: "en" as const, text: content.reflection }] : []),
-    ...(readings.length ? [{ lang: "en" as const, text: "Today's reading from the Qur'an." }] : []),
-    ...readings.flatMap((r) =>
-      [
-        ...(r.arabic ? [{ lang: "ar" as const, text: r.arabic }] : []),
-        ...(r.english ? [{ lang: "en" as const, text: r.english }] : []),
-      ],
-    ),
     ...(content.closingPrayer ? [{ lang: "en" as const, text: content.closingPrayer }] : []),
   ];
   const recitation = audioSegments.map((s) => s.text).join("\n\n");

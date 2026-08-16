@@ -30,6 +30,17 @@ export function AudioPlayer({
   const [error, setError] = useState<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  /** True while an attempt is in flight — prevents overlapping voices. */
+  const busyRef = useRef(false);
+  /** Ensures `onPlay` (analytics) fires only once real playback has begun. */
+  const announcedRef = useRef(false);
+
+  const announcePlaying = useCallback(() => {
+    setState("playing");
+    if (announcedRef.current) return;
+    announcedRef.current = true;
+    onPlay?.();
+  }, [onPlay]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -41,6 +52,7 @@ export function AudioPlayer({
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
+    busyRef.current = false;
     setState("idle");
   }, []);
 
@@ -48,6 +60,7 @@ export function AudioPlayer({
     if (typeof window === "undefined" || !window.speechSynthesis) {
       if (auto) onBlocked?.();
       else setError("Audio playback is not available in this browser.");
+      busyRef.current = false;
       setState("idle");
       return;
     }
@@ -69,6 +82,7 @@ export function AudioPlayer({
     const speakNext = () => {
       const part = queue[index];
       if (!part) {
+        busyRef.current = false;
         setState("idle");
         return;
       }
@@ -80,9 +94,10 @@ export function AudioPlayer({
       utterance.pitch = 0.7;
       const voice = isArabic ? (arabicVoice ?? englishVoice) : (englishVoice ?? arabicVoice);
       if (voice) utterance.voice = voice;
-      utterance.onstart = () => setState("playing");
+      utterance.onstart = () => announcePlaying();
       utterance.onend = () => window.setTimeout(speakNext, 350);
       utterance.onerror = () => {
+        busyRef.current = false;
         setState("idle");
         setError("Playback failed. Please try again.");
       };
@@ -90,31 +105,41 @@ export function AudioPlayer({
     };
 
     speakNext();
-  }, [text, segments, onBlocked]);
+  }, [text, segments, onBlocked, announcePlaying]);
 
   const play = useCallback(async (options: { auto?: boolean } = {}) => {
+    // One sequence at a time — no double playback or overlapping voices.
+    if (busyRef.current) return;
     setError(null);
 
-    // Autoplay policy check: a suspended context means audible playback is blocked.
+    // Autoplay policy check. When playback is blocked, resume() never settles
+    // until a user gesture, so race it against a short timeout and fall back
+    // to the visible "Tap to listen" control instantly.
     if (options.auto) {
+      let blocked = true;
+      let probe: AudioContext | null = null;
       try {
-        const probe = new AudioContext({ sampleRate: 24000 });
-        await probe.resume().catch(() => {});
-        const blocked = probe.state !== "running";
-        await probe.close().catch(() => {});
-        if (blocked) {
-          onBlocked?.();
-          setState("idle");
-          return;
+        probe = new AudioContext({ sampleRate: 24000 });
+        if (probe.state !== "running") {
+          await Promise.race([
+            probe.resume().catch(() => {}),
+            new Promise((resolve) => window.setTimeout(resolve, 250)),
+          ]);
         }
+        blocked = probe.state !== "running";
       } catch {
+        blocked = true;
+      } finally {
+        probe?.close().catch(() => {});
+      }
+      if (blocked) {
         onBlocked?.();
         setState("idle");
         return;
       }
     }
 
-    onPlay?.();
+    busyRef.current = true;
     setState("loading");
 
     const controller = new AbortController();
@@ -159,7 +184,7 @@ export function AudioPlayer({
         source.start(playhead);
         playhead += buffer.duration;
         lastEnd = playhead;
-        setState("playing");
+        announcePlaying();
       };
 
       const parser = createParser({
@@ -188,16 +213,20 @@ export function AudioPlayer({
       const remaining = Math.max(0, (lastEnd - ctx.currentTime) * 1000);
       window.setTimeout(() => {
         if (ctxRef.current === ctx) {
+          busyRef.current = false;
           setState("idle");
           ctx.close().catch(() => {});
           ctxRef.current = null;
         }
       }, remaining + 200);
     } catch (err) {
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted) {
+        busyRef.current = false;
+        return;
+      }
       fallback(options.auto);
     }
-  }, [text, fallback, onPlay, onBlocked]);
+  }, [text, fallback, announcePlaying, onBlocked]);
 
   const started = useRef(false);
   useEffect(() => {
