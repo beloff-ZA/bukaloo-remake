@@ -247,6 +247,19 @@ function TodayPage() {
   return (
     <main className="bg-night-deep min-h-screen px-4 py-10 sm:py-16">
       <article className="panel-night mx-auto w-full max-w-2xl overflow-hidden rounded-[28px] px-5 py-10 sm:px-10 sm:py-14">
+        {showTapPrompt && content.audioEnabled && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowTapPrompt(false);
+              setPlaySignal((v) => v + 1);
+            }}
+            className="mb-8 flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 px-4 py-4 text-sm font-medium text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Headphones className="h-5 w-5" aria-hidden="true" />
+            Tap to listen to today&rsquo;s verse &amp; prayer
+          </button>
+        )}
         <header className="text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-accent/80 sm:text-[11px]">
             Bu-ka
@@ -327,6 +340,65 @@ function TodayPage() {
                 )}
               </div>
             ))}
+
+            {/* Share today's verse — verse card only, never the reflection or prayer */}
+            <div className="pt-2">
+              <p className="text-center text-[10px] font-semibold uppercase tracking-[0.32em] text-gold-etched sm:text-[11px]">
+                Share today&rsquo;s verse
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => void shareVerse("native")}
+                  disabled={busy}
+                  title="Share today's verse"
+                  aria-label="Share today's verse"
+                  className={iconButton}
+                >
+                  <Share2 className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void shareVerse("whatsapp")}
+                  disabled={busy}
+                  title="Share today's verse on WhatsApp"
+                  aria-label="Share today's verse on WhatsApp"
+                  className={iconButton}
+                >
+                  <WhatsAppIcon className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void shareVerse("instagram")}
+                  disabled={busy}
+                  title="Share today's verse to Instagram"
+                  aria-label="Share today's verse to Instagram"
+                  className={iconButton}
+                >
+                  <Instagram className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleVerseDownload()}
+                  disabled={busy}
+                  title="Download today's verse card"
+                  aria-label="Download today's verse card"
+                  className={iconButton}
+                >
+                  <Download className="h-5 w-5" />
+                </button>
+              </div>
+              {notice && (
+                <p role="status" className="mt-3 text-center text-xs text-night-muted">
+                  {notice}
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="mt-3 text-center text-xs text-destructive">
+                  {error}
+                </p>
+              )}
+            </div>
           </section>
         )}
 
@@ -354,6 +426,9 @@ function TodayPage() {
                 title={`${theme} — Voice-guided prayer`}
                 text={recitation}
                 segments={audioSegments}
+                autoStart={autoStart}
+                playSignal={playSignal}
+                onBlocked={() => setShowTapPrompt(true)}
                 onPlay={() => track("audio_play", { key: `today-${content.id}` })}
               />
             </div>
