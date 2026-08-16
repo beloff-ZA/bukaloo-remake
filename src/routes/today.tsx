@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CalendarDays, Download, Moon, Share2, Star } from "lucide-react";
+import { CalendarDays, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { DailyJourney } from "@/components/DailyJourney";
 import { getToday } from "@/lib/public.functions";
 import { rememberQrSlug, track } from "@/lib/analytics";
-import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
+import { canShareFiles, downloadBlob, renderVerseCard } from "@/lib/share-image";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.16-1.35a9.93 9.93 0 0 0 4.88 1.27h.01c5.5 0 9.96-4.46 9.96-9.96A9.9 9.9 0 0 0 19.1 4.9 9.9 9.9 0 0 0 12.04 2Zm0 1.8a8.1 8.1 0 0 1 8.16 8.16c0 4.5-3.66 8.16-8.16 8.16a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.06.8.82-2.99-.2-.31a8.1 8.1 0 0 1-1.24-4.34c0-4.5 3.66-8.16 8.16-8.16Zm-2.5 4.06c-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.26 0 1.33.97 2.62 1.1 2.8.14.18 1.9 2.9 4.6 3.96 2.25.88 2.7.71 3.19.66.49-.04 1.58-.64 1.8-1.27.22-.62.22-1.16.16-1.27-.07-.11-.25-.18-.52-.31-.27-.14-1.58-.78-1.83-.87-.24-.09-.42-.13-.6.14-.17.27-.68.87-.83 1.05-.16.18-.31.2-.58.07-.27-.14-1.13-.42-2.15-1.33-.8-.71-1.33-1.58-1.49-1.85-.15-.27-.01-.42.12-.55.12-.12.27-.31.4-.47.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.47-.07-.14-.6-1.45-.83-1.98-.21-.51-.43-.44-.6-.45h-.5Z" />
+    </svg>
+  );
+}
 
 function Ornament() {
   return (
@@ -63,12 +71,25 @@ function TodayPage() {
   const day = content?.dayNumber ?? null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [autoStart, setAutoStart] = useState(false);
+  const [showTapPrompt, setShowTapPrompt] = useState(false);
+  const [playSignal, setPlaySignal] = useState(0);
 
   useEffect(() => {
     if (qr) rememberQrSlug(qr);
     track("page_view", { key: "today" });
     if (content) track("content_view", { dayNumber: day });
   }, [qr, content, day]);
+
+  // QR entry: attempt the voice-guided sequence once per session.
+  useEffect(() => {
+    if (!qr || !content?.audioEnabled) return;
+    const key = `buka.qrAudio.${content.id}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    setAutoStart(true);
+  }, [qr, content]);
 
   if (!content) {
     return (
@@ -128,55 +149,93 @@ function TodayPage() {
   ]
     .filter(Boolean)
     .join("\n\n");
-  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+  // Canonical public URL — never carries preview-only date or unlock parameters.
+  const pageUrl = typeof window !== "undefined" ? `${window.location.origin}/today` : "";
 
-  async function handleShare() {
-    setError(null);
-    track("share", { key: `today-${content!.id}` });
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: shareTitle,
-          text: shareText,
-          ...(pageUrl ? { url: pageUrl } : {}),
-        });
-        return;
-      } catch (err) {
-        if ((err as Error)?.name === "AbortError") return;
-      }
-    }
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(
-        `${shareTitle}\n\n${shareText}${pageUrl ? `\n\n${pageUrl}` : ""}`,
-      )}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+  const verseText = [
+    `${theme} · ${payload.displayLabel}`,
+    content.quranArabic,
+    content.quranTranslation,
+    content.quranReference,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  async function buildVerseFile(): Promise<File> {
+    const blob = await renderVerseCard({
+      dateLabel: payload.displayLabel,
+      theme,
+      arabic: content!.quranArabic ?? "",
+      translation: content!.quranTranslation ?? "",
+      ...(content!.quranReference ? { reference: content!.quranReference } : {}),
+    });
+    return new File([blob], "bu-ka-todays-verse.png", { type: "image/png" });
   }
 
-  async function handleDownload() {
+  async function shareVerse(platform: "native" | "whatsapp" | "instagram") {
     setError(null);
-    track("download", { key: `today-${content!.id}` });
+    setNotice(null);
     setBusy(true);
     try {
-      const blob = await renderShareCard({
-        title: theme,
-        message: content!.reflection ?? "",
-        quranArabic: content!.quranArabic ?? "",
-        quranMessage: content!.quranTranslation ?? "",
-        eyebrow: "Bu-ka · Today's Verse & Prayer",
-        footer: "Bu-ka · bu-ka.co.za",
-      });
-      const file = new File([blob], "bu-ka-today.png", { type: "image/png" });
-      if (canShareFiles([file])) {
-        await navigator.share({ files: [file], title: shareTitle, text: theme });
-      } else {
-        downloadBlob(blob, file.name);
+      const file = await buildVerseFile();
+      const canFiles = canShareFiles([file]);
+
+      if (canFiles) {
+        try {
+          await navigator.share({ files: [file], title: shareTitle, text: verseText });
+          track("share", { key: `today-${content!.id}`, platform });
+          return;
+        } catch (err) {
+          if ((err as Error)?.name === "AbortError") return;
+        }
       }
-    } catch (err) {
-      if ((err as Error)?.name !== "AbortError") {
-        setError("Could not create the image. Please try again.");
+
+      if (platform === "instagram") {
+        downloadBlob(file, file.name);
+        track("share", { key: `today-${content!.id}`, platform: "instagram" });
+        setNotice("Verse card downloaded — open Instagram to share it.");
+        return;
       }
+
+      if (platform === "native" && typeof navigator?.share === "function") {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: verseText,
+            ...(pageUrl ? { url: pageUrl } : {}),
+          });
+          track("share", { key: `today-${content!.id}`, platform: "native" });
+          return;
+        } catch (err) {
+          if ((err as Error)?.name === "AbortError") return;
+        }
+      }
+
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(
+          `${verseText}${pageUrl ? `\n\n${pageUrl}` : ""}`,
+        )}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      track("share", { key: `today-${content!.id}`, platform: "whatsapp" });
+    } catch {
+      setError("Could not prepare the verse card. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleVerseDownload() {
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const file = await buildVerseFile();
+      downloadBlob(file, file.name);
+      track("download", { key: `today-${content!.id}`, platform: "image" });
+    } catch {
+      setError("Could not create the image. Please try again.");
     } finally {
       setBusy(false);
     }
