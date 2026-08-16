@@ -7,7 +7,13 @@ export interface DayMessage {
   quranMessage: string;
   quranArabic: string;
   hasVoiceClip: boolean;
+  extraVerses?: { arabic: string; english: string }[];
 }
+
+export const PRAISE_VERSE =
+  "Give all praise to Allah, as we journey on our fast, let us go with pure intention.";
+
+export const PRAISE_VERSE_ARABIC = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ";
 
 export interface Product {
   id: string;
@@ -59,6 +65,18 @@ export const dayMessages: DayMessage[] = [
     quranMessage: "\"And they were not commanded except to worship Allah, [being] sincere to Him in religion.\" – Quran 98:5",
     quranArabic: "إِلَّا لِيَعْبُدُوا اللَّهَ مُخْلِصِينَ لَهُ الدِّينَ",
     hasVoiceClip: false,
+    extraVerses: [
+      {
+        arabic: "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
+        english:
+          "\"O you who have believed, fasting has been prescribed for you as it was prescribed for those before you, that you may become righteous.\" – Quran 2:183",
+      },
+      {
+        arabic: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ",
+        english:
+          "\"And when My servants ask you concerning Me, indeed I am near. I respond to the call of the caller when he calls upon Me.\" – Quran 2:186",
+      },
+    ],
   },
   {
     day: 2,
