@@ -41,8 +41,8 @@ export const Route = createFileRoute("/daily-prayers")({
     qr: typeof search["qr"] === "string" ? search["qr"].slice(0, 64) : undefined,
     d: typeof search["d"] === "string" ? search["d"].slice(0, 5) : undefined,
   }),
-  loaderDeps: ({ search }) => ({ d: search.d }),
-  loader: ({ deps }) => getToday({ data: { date: deps.d } }),
+  loaderDeps: ({ search }) => ({ d: search.d, qr: search.qr }),
+  loader: ({ deps }) => getToday({ data: { date: deps.d, qr: deps.qr } }),
   head: () => ({
     meta: [
       { title: "Bu-Ka Daily Prayers & Verses" },
@@ -85,14 +85,18 @@ function TodayPage() {
     if (content) track("content_view", { dayNumber: day });
   }, [qr, content, day]);
 
-  // QR entry: attempt the voice-guided sequence once per session.
+  // Validated QR entry only: attempt the voice-guided sequence exactly once per
+  // session and content item, immediately on hydration.
+  const autoStartResolved = useRef(false);
   useEffect(() => {
-    if (!qr || !content?.audioEnabled) return;
+    if (autoStartResolved.current) return;
+    if (!payload.qrVerified || !content?.audioEnabled) return;
+    autoStartResolved.current = true;
     const key = `buka.qrAudio.${content.id}`;
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");
     setAutoStart(true);
-  }, [qr, content]);
+  }, [payload.qrVerified, content]);
 
   if (!content) {
     return (
