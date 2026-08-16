@@ -7,6 +7,7 @@ export const ALLOWED_EVENT_TYPES = [
   "audio_play",
   "share",
   "download",
+  "ameen",
 ] as const;
 
 export type AnalyticsEventType = (typeof ALLOWED_EVENT_TYPES)[number];

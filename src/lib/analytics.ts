@@ -26,6 +26,12 @@ function deviceCategory(): string {
   return "desktop";
 }
 
+/** Opaque, random, browser-local anonymous id. Never derived from device or IP. */
+export function visitorId(): string {
+  if (typeof window === "undefined") return "";
+  return readOrCreate(localStorage, VISITOR_KEY);
+}
+
 export function rememberQrSlug(slug: string) {
   if (typeof window === "undefined") return;
   sessionStorage.setItem(QR_KEY, slug);
