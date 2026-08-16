@@ -106,13 +106,13 @@ function Index() {
         </div>
       </section>
 
-      <footer className="absolute bottom-4 left-0 right-0 z-10 flex items-center justify-center gap-3 text-center text-[11px] tracking-wide text-foreground/60">
-        Developed by{" "}
+      <footer className="absolute bottom-4 left-0 right-0 z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 text-center text-[11px] tracking-wide text-foreground/60">
+        <span className="whitespace-nowrap">Developed by</span>
         <a
           href="https://compucorner.co.za"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary transition-opacity hover:opacity-70"
+          className="whitespace-nowrap text-primary underline-offset-4 transition hover:text-accent hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           compucorner.co.za
         </a>
@@ -120,9 +120,16 @@ function Index() {
         <Link
           to="/ramadan"
           search={{ phase: "during" }}
-          className="text-primary transition-opacity hover:opacity-70"
+          className="whitespace-nowrap text-primary underline-offset-4 transition hover:text-accent hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           QR
+        </Link>
+        <span aria-hidden>·</span>
+        <Link
+          to="/admin/login"
+          className="whitespace-nowrap text-primary underline-offset-4 transition hover:text-accent hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        >
+          Sign in
         </Link>
       </footer>
     </main>
