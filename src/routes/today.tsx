@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CalendarDays, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
+import { CalendarDays, ChevronDown, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { DailyJourney } from "@/components/DailyJourney";
 import { getToday } from "@/lib/public.functions";
 import { rememberQrSlug, track } from "@/lib/analytics";
 import { canShareFiles, downloadBlob, renderVerseCard } from "@/lib/share-image";
+import dailyHero from "@/assets/daily-hero.png.asset.json";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
 
