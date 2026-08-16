@@ -180,7 +180,9 @@ function AdminDashboard() {
 
         {data && tab === "content" && <ContentCalendar days={data.days} />}
 
-        {data && tab === "yearround" && <YearRound items={data.yearRound} />}
+        {data && tab === "yearround" && (
+          <YearRound items={data.yearRound} activeDailyId={data.activeDailyId} />
+        )}
       </div>
     </main>
   );
