@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { CalendarDays, ChevronDown, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
