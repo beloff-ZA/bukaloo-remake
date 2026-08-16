@@ -7,7 +7,7 @@ import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
-import kaabaClose from "@/assets/kaaba-close.png.asset.json";
+import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
 
@@ -219,8 +219,10 @@ export function DayDetail({
         {/* Contemplation image */}
         <figure className="overflow-hidden rounded-3xl border border-night-border">
           <img
-            src={kaabaClose.url}
-            alt="Worshippers circling the Kaaba draped in the gold-embroidered kiswah"
+            src={kaabaNight.url}
+            alt="The Kaaba illuminated at night beneath a starlit sky, worshippers circling in devotion"
+            width={1344}
+            height={768}
             loading="lazy"
             className="h-64 w-full object-cover sm:h-96"
           />
