@@ -104,6 +104,37 @@
 
 .dark {
   --background: oklch(0.129 0.042 264.695);
+}
+
+@layer base {
+  :root {
+    --gradient-night: linear-gradient(
+      160deg,
+      oklch(0.24 0.1 310) 0%,
+      oklch(0.32 0.11 305) 45%,
+      oklch(0.42 0.09 330) 100%
+    );
+    --gradient-gold: linear-gradient(100deg, oklch(0.86 0.13 88), oklch(0.72 0.14 65));
+    --shadow-elegant: 0 24px 60px -28px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+}
+
+@utility bg-night {
+  background-image: var(--gradient-night);
+}
+
+@utility text-gold-gradient {
+  background-image: var(--gradient-gold);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility shadow-elegant {
+  box-shadow: var(--shadow-elegant);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
   --card-foreground: oklch(0.984 0.003 247.858);

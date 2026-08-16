@@ -14,8 +14,8 @@ export function JourneyMap() {
         <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Ramadan Journey Map
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Select a day to open its extended message and reflection.
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+          Thirty days, thirty reflections. Open a day to read, listen and share.
         </p>
       </div>
 
@@ -29,12 +29,10 @@ export function JourneyMap() {
               aria-label={isLocked ? `Day ${day.day} locked` : `Day ${day.day}`}
               disabled={isLocked}
               onClick={() => !isLocked && setSelectedDay(day)}
-              className={`group flex flex-col items-center justify-center rounded-xl border p-2 transition sm:p-3 ${
+              className={`group relative flex aspect-square flex-col items-center justify-center rounded-2xl border p-2 transition duration-200 sm:p-3 ${
                 isLocked
-                  ? "cursor-not-allowed border-border bg-muted/40 text-muted-foreground"
-                  : day.hasVoiceClip
-                    ? "border-accent bg-accent/10 hover:bg-accent/20 hover:shadow-md"
-                    : "border-border bg-card hover:border-primary/30 hover:bg-primary/5 hover:shadow-md"
+                  ? "cursor-not-allowed border-border/60 bg-muted/30 text-muted-foreground"
+                  : "border-accent/60 bg-accent/10 text-foreground shadow-sm hover:-translate-y-0.5 hover:border-accent hover:bg-accent/20 hover:shadow-elegant"
               }`}
             >
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Day</span>
