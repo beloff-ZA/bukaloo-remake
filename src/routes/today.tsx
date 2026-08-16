@@ -57,6 +57,8 @@ export const Route = createFileRoute("/today")({
 function TodayPage() {
   const payload = Route.useLoaderData();
   const { qr } = useSearch({ from: "/today" });
+  const navigate = useNavigate({ from: "/today" });
+  const [showJourney, setShowJourney] = useState(false);
   const content = payload.content;
   const day = content?.dayNumber ?? null;
   const [busy, setBusy] = useState(false);
