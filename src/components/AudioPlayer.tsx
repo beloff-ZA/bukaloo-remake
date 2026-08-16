@@ -187,7 +187,7 @@ export function AudioPlayer({ text, title, caption, segments }: AudioPlayerProps
             {state === "loading"
               ? "Preparing today's prayer..."
               : state === "playing"
-                ? "Imam-led prayer and Quran reading..."
+                ? "Voice-guided prayer and Quran reading..."
                 : (caption ??
                   "Tap play for the opening invocation, guided prayer and Quran reading")}
           </p>

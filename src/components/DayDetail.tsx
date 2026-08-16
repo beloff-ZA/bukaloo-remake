@@ -129,9 +129,9 @@ export function DayDetail({
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   }
   const arabicOpening =
-    "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh. Hayya ʿalal-khayr.";
+    "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh.";
   const englishOpening =
-    "In the name of Allah, the Most Compassionate, the Most Merciful. Come, let us quiet our hearts and turn sincerely to Allah.";
+    "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
   const guidedPrayer = `O Allah, place ${day.title.toLowerCase()} within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
   const closing =
     "May Allah accept our intention, guide our steps, and draw us closer to Him. Ameen.";
@@ -254,7 +254,7 @@ export function DayDetail({
           </p>
           {day.hasVoiceClip && (
             <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-etched">
-              Imam voice recitation
+              Voice-guided prayer
             </span>
           )}
         </div>
@@ -398,7 +398,7 @@ export function DayDetail({
           <AudioPlayer
             text={recitation}
             segments={audioSegments}
-            title={`Day ${day.day}: ${day.title} — Imam-led prayer`}
+            title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
             caption="Tap play for the opening invocation, guided prayer and Quran reading"
           />
           <div className="mt-5 flex items-center justify-end gap-3">
