@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { activateAdmin } from "@/lib/admin.functions";
 import { BukaLogo } from "@/components/BukaLogo";
-
-const ALLOWLISTED_ADMIN_EMAIL = "trevor@bu-ka.co.za";
 
 export const Route = createFileRoute("/admin/login")({
   ssr: false,
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/admin/login")({
   component: AdminLogin,
 });
 
-type Mode = "signin" | "activate" | "forgot";
+type Mode = "signin" | "forgot";
 
 const fieldClass =
   "w-full rounded-lg border border-accent/40 bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
@@ -69,27 +68,6 @@ function AdminLogin() {
         return;
       }
 
-      if (mode === "activate") {
-        if (normalizedEmail !== ALLOWLISTED_ADMIN_EMAIL) {
-          setError("Only the allowlisted Bu-ka administrator address can be activated here.");
-          return;
-        }
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: normalizedEmail,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/admin/login` },
-        });
-        if (signUpError) throw signUpError;
-        if (!data.session) {
-          setNotice(
-            "Almost there — check your inbox and click the confirmation link, then return here and sign in.",
-          );
-          return;
-        }
-        await finishSignedIn();
-        return;
-      }
-
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
@@ -106,14 +84,18 @@ function AdminLogin() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <section className="w-full max-w-md rounded-3xl bg-card px-6 py-10 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:px-10">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs tracking-wide text-primary/80 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          Back to site
+        </Link>
+
         <div className="flex flex-col items-center text-center">
           <BukaLogo className="w-full max-w-[180px]" />
           <h1 className="mt-8 text-lg font-semibold tracking-tight text-foreground">
-            {mode === "activate"
-              ? "Activate administrator access"
-              : mode === "forgot"
-                ? "Reset your password"
-                : "Administrator sign in"}
+            {mode === "forgot" ? "Reset your password" : "Administrator sign in"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Access the Bu-ka content and analytics platform.
@@ -139,24 +121,17 @@ function AdminLogin() {
           {mode !== "forgot" && (
             <div className="space-y-1.5 text-left">
               <label htmlFor="admin-password" className={labelClass}>
-                {mode === "activate" ? "Choose a password" : "Password"}
+                Password
               </label>
               <input
                 id="admin-password"
                 type="password"
                 required
-                minLength={10}
-                autoComplete={mode === "activate" ? "new-password" : "current-password"}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className={fieldClass}
               />
-              {mode === "activate" && (
-                <p className="text-[11px] text-muted-foreground">
-                  Use at least 10 characters. Your password is created directly in the secure
-                  authentication service and is never stored by this site.
-                </p>
-              )}
             </div>
           )}
 
@@ -178,11 +153,9 @@ function AdminLogin() {
           >
             {busy
               ? "Please wait…"
-              : mode === "activate"
-                ? "Create password"
-                : mode === "forgot"
-                  ? "Send reset link"
-                  : "Sign in"}
+              : mode === "forgot"
+                ? "Send reset link"
+                : "Sign in"}
           </button>
         </form>
 
@@ -193,15 +166,9 @@ function AdminLogin() {
             </button>
           )}
           {mode === "signin" && (
-            <>
-              <button type="button" className="text-primary hover:underline" onClick={() => setMode("forgot")}>
-                Forgot password
-              </button>
-              <span aria-hidden>·</span>
-              <button type="button" className="text-primary hover:underline" onClick={() => setMode("activate")}>
-                First-time activation
-              </button>
-            </>
+            <button type="button" className="text-primary hover:underline" onClick={() => setMode("forgot")}>
+              Forgot password
+            </button>
           )}
         </div>
       </section>
