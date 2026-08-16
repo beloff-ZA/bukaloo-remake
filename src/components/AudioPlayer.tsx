@@ -140,12 +140,12 @@ export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
   const active = state !== "idle";
 
   return (
-    <div className="w-full rounded-xl border border-border bg-background p-4">
+    <div className="w-full rounded-2xl border border-night-border bg-white/[0.04] p-4">
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={active ? stop : play}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition hover:opacity-90"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground transition hover:opacity-90"
           aria-label={active ? "Stop recitation" : "Play recitation"}
         >
           {state === "loading" ? (
@@ -158,8 +158,8 @@ export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-foreground">{title}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-sm font-medium text-night-fg">{title}</p>
+          <p className="text-xs text-night-muted">
             {state === "loading"
               ? "Preparing the recitation..."
               : state === "playing"
@@ -168,7 +168,7 @@ export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
           </p>
         </div>
 
-        <Volume2 className="hidden h-5 w-5 text-muted-foreground sm:block" />
+        <Volume2 className="hidden h-5 w-5 text-night-muted sm:block" />
       </div>
 
       {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
