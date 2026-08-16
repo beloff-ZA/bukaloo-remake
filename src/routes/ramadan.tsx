@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
@@ -20,20 +20,25 @@ const searchSchema = z.object({
 });
 
 const HEADLINES: Record<string, string> = {
-  pre: "The Ramadan Journey",
-  during: "During Ramadan",
+  pre: "The special Ramadan Journey",
+  during: "The special Ramadan Journey",
   post: "Post-Ramadan",
 };
 
 const DESCRIPTIONS: Record<string, string> = {
   pre: "The Ramadan journey will open when Ramadan is confirmed.",
-  during: "Daily extended messages and the Ramadan journey map.",
-  post: "Return to the Bu-ka homepage, products, and follow-up offers.",
+  during: "Thirty nights of reflection, verses and voice-guided prayer.",
+  post: "Return to Bu-Ka Daily Prayers & Verses for a new reading each day.",
 };
 
 export const Route = createFileRoute("/ramadan")({
   validateSearch: searchSchema,
-  loader: () => getSchedule(),
+  loader: async () => {
+    const schedule = await getSchedule();
+    // Seasonal only: before the confirmed start, the Ramadan journey is not public.
+    if (schedule.phase === "pre") throw redirect({ to: "/today" });
+    return schedule;
+  },
   head: () => ({
     meta: [
       { title: "Bu-ka Ramadan QR Experience" },
