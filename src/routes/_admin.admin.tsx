@@ -10,6 +10,7 @@ import {
   saveContentItem,
   ensureYearRoundSlot,
   bulkSetContentStatus,
+  saveQrCampaign,
 } from "@/lib/admin.functions";
 import type { AnalyticsRange } from "@/lib/admin.server";
 
@@ -175,7 +176,11 @@ function AdminDashboard() {
             </div>
 
             <div className="mt-6">
-              <QrAccessCard active={data.qr.active} />
+              <QrAccessCard active={data.qr.active} slug={data.qr.slug} />
+            </div>
+
+            <div className="mt-6">
+              <QrCampaigns campaigns={data.qrCampaigns} />
             </div>
           </section>
         )}
@@ -815,3 +820,242 @@ const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
+type QrCampaignRow = Dashboard["qrCampaigns"][number];
+
+function QrCampaigns({ campaigns }: { campaigns: QrCampaignRow[] }) {
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<QrCampaignRow | "new" | null>(null);
+  const [message, setMessage] = useState("");
+
+  const blank = {
+    slug: "",
+    name: "",
+    active: true,
+    source: "",
+    product: "",
+    retailer: "",
+    batch: "",
+    destination_path: "/daily-prayers",
+    is_primary: false,
+  };
+  const current = editing && editing !== "new" ? editing : null;
+  const [form, setForm] = useState(blank);
+
+  function open(next: QrCampaignRow | "new") {
+    setMessage("");
+    setEditing(next);
+    setForm(
+      next === "new"
+        ? blank
+        : {
+            slug: next.slug,
+            name: next.name,
+            active: next.active,
+            source: next.source ?? "",
+            product: next.product ?? "",
+            retailer: next.retailer ?? "",
+            batch: next.batch ?? "",
+            destination_path: next.destination_path,
+            is_primary: next.is_primary,
+          },
+    );
+  }
+
+  const save = useMutation({
+    mutationFn: () =>
+      saveQrCampaign({
+        data: {
+          ...(current ? { id: current.id } : {}),
+          slug: form.slug,
+          name: form.name,
+          active: form.active,
+          source: form.source || null,
+          product: form.product || null,
+          retailer: form.retailer || null,
+          batch: form.batch || null,
+          destination_path: form.destination_path,
+          is_primary: form.is_primary,
+        },
+      }),
+    onSuccess: (res) => {
+      setMessage(res.message);
+      if (res.ok) {
+        setEditing(null);
+        void queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+      }
+    },
+  });
+
+  const slugChanged = Boolean(current && current.slug !== form.slug.trim().toLowerCase());
+
+  return (
+    <div className={card}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-foreground">QR campaigns</h2>
+        <button
+          type="button"
+          onClick={() => open("new")}
+          className="rounded-full border border-primary px-3 py-1.5 text-xs text-primary transition hover:bg-primary/10"
+        >
+          New campaign
+        </button>
+      </div>
+
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-xs">
+          <thead className="text-[10px] uppercase tracking-[0.16em] text-foreground/60">
+            <tr>
+              <th className="py-2 pr-3">Slug</th>
+              <th className="py-2 pr-3">Status</th>
+              <th className="py-2 pr-3">Source</th>
+              <th className="py-2 pr-3">Product</th>
+              <th className="py-2 pr-3">Retailer</th>
+              <th className="py-2 pr-3">Batch</th>
+              <th className="py-2 pr-3 text-right">Scans</th>
+              <th className="py-2" />
+            </tr>
+          </thead>
+          <tbody className="text-foreground/85">
+            {campaigns.map((q) => (
+              <tr key={q.id} className="border-t border-accent/20">
+                <td className="py-2 pr-3">
+                  <span className="font-medium">/q/{q.slug}</span>
+                  {q.is_primary && (
+                    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                      Primary
+                    </span>
+                  )}
+                </td>
+                <td className="py-2 pr-3">{q.active ? "Active" : "Inactive"}</td>
+                <td className="py-2 pr-3">{q.source ?? "—"}</td>
+                <td className="py-2 pr-3">{q.product ?? "—"}</td>
+                <td className="py-2 pr-3">{q.retailer ?? "—"}</td>
+                <td className="py-2 pr-3">{q.batch ?? "—"}</td>
+                <td className="py-2 pr-3 text-right tabular-nums">{q.scans}</td>
+                <td className="py-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() => open(q)}
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {editing && (
+        <div className="mt-5 rounded-xl border border-accent/30 p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <p className={label}>Slug</p>
+              <input
+                className={input}
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                placeholder="daily-prayers"
+              />
+            </div>
+            <div>
+              <p className={label}>Name</p>
+              <input
+                className={input}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <p className={label}>Destination path</p>
+              <input
+                className={input}
+                value={form.destination_path}
+                onChange={(e) => setForm({ ...form, destination_path: e.target.value })}
+              />
+            </div>
+            <div>
+              <p className={label}>Source</p>
+              <input
+                className={input}
+                value={form.source}
+                onChange={(e) => setForm({ ...form, source: e.target.value })}
+              />
+            </div>
+            <div>
+              <p className={label}>Product</p>
+              <input
+                className={input}
+                value={form.product}
+                onChange={(e) => setForm({ ...form, product: e.target.value })}
+              />
+            </div>
+            <div>
+              <p className={label}>Retailer</p>
+              <input
+                className={input}
+                value={form.retailer}
+                onChange={(e) => setForm({ ...form, retailer: e.target.value })}
+              />
+            </div>
+            <div>
+              <p className={label}>Batch</p>
+              <input
+                className={input}
+                value={form.batch}
+                onChange={(e) => setForm({ ...form, batch: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-4 text-xs text-foreground/80">
+            <label className="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={form.active}
+                onChange={(e) => setForm({ ...form, active: e.target.checked })}
+              />
+              Active
+            </label>
+            <label className="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={form.is_primary}
+                onChange={(e) => setForm({ ...form, is_primary: e.target.checked })}
+              />
+              Primary printed code
+            </label>
+          </div>
+
+          {slugChanged && (
+            <p className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-[11px] text-destructive">
+              Changing a printed QR slug can break existing printed codes. The old slug
+              /q/{current?.slug} will be kept automatically as a legacy alias.
+            </p>
+          )}
+
+          {message && <p className="mt-3 text-xs text-foreground/80">{message}</p>}
+
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              disabled={save.isPending}
+              onClick={() => save.mutate()}
+              className="rounded-full bg-primary px-4 py-2 text-xs text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+            >
+              {save.isPending ? "Saving…" : "Save campaign"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="rounded-full border border-accent/40 px-4 py-2 text-xs text-foreground/80"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

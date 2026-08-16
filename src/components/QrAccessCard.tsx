@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { Copy, Download, ExternalLink, Check } from "lucide-react";
 import QRCode from "qrcode";
 
-const QR_PATH = "/q/buka-daily";
 
-export function QrAccessCard({ active }: { active: boolean }) {
+export function QrAccessCard({ active, slug = "daily-prayers" }: { active: boolean; slug?: string }) {
   const [origin, setOrigin] = useState("");
   const [svg, setSvg] = useState("");
   const [png, setPng] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const url = origin ? `${origin}${QR_PATH}` : QR_PATH;
+  const path = `/q/${slug}`;
+  const url = origin ? `${origin}${path}` : path;
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -76,7 +76,7 @@ export function QrAccessCard({ active }: { active: boolean }) {
             title="Download PNG"
             aria-label="Download the QR code as a PNG"
             disabled={!png}
-            onClick={() => download(png, "buka-daily-qr.png")}
+            onClick={() => download(png, `${slug}-qr.png`)}
           >
             <Download className="h-4 w-4" />
           </button>
@@ -87,14 +87,14 @@ export function QrAccessCard({ active }: { active: boolean }) {
             aria-label="Download the QR code as an SVG"
             disabled={!svg}
             onClick={() =>
-              download(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, "buka-daily-qr.svg")
+              download(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, `${slug}-qr.svg`)
             }
           >
             <span className="text-[10px] font-semibold">SVG</span>
           </button>
           <a
             className={iconBtn}
-            href={QR_PATH}
+            href={path}
             target="_blank"
             rel="noreferrer"
             title="Test QR destination"

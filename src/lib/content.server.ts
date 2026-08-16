@@ -214,11 +214,12 @@ export async function getApprovedDailyKeys(): Promise<string[]> {
     .filter((k) => isValidCalendarKey(k));
 }
 
+/** Resolve an active QR campaign slug to its database-driven destination. */
 export async function resolveQrSlug(slug: string) {
   const supabaseAdmin = await getAdminClient();
   const { data } = await supabaseAdmin
     .from("qr_campaigns")
-    .select("id, slug, active")
+    .select("id, slug, active, destination_path")
     .eq("slug", slug)
     .eq("active", true)
     .maybeSingle();

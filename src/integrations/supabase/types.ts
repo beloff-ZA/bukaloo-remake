@@ -291,7 +291,9 @@ export type Database = {
           batch: string | null
           campaign_id: string | null
           created_at: string
+          destination_path: string
           id: string
+          is_primary: boolean
           name: string
           product: string | null
           retailer: string | null
@@ -303,7 +305,9 @@ export type Database = {
           batch?: string | null
           campaign_id?: string | null
           created_at?: string
+          destination_path?: string
           id?: string
+          is_primary?: boolean
           name: string
           product?: string | null
           retailer?: string | null
@@ -315,7 +319,9 @@ export type Database = {
           batch?: string | null
           campaign_id?: string | null
           created_at?: string
+          destination_path?: string
           id?: string
+          is_primary?: boolean
           name?: string
           product?: string | null
           retailer?: string | null
