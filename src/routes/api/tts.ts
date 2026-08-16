@@ -20,8 +20,8 @@ export const Route = createFileRoute("/api/tts")({
             input: text.slice(0, 3500),
             voice: "onyx",
             instructions:
-              "Speak as a calm, dignified imam delivering a Ramadan reflection: a deep, resonant male voice, unhurried and profound, with clear articulation, warm reverence, and gentle pauses between sentences. Recite Quranic verses with measured, solemn cadence.",
-            speed: 0.9,
+              "Speak as a well-spoken Arab man from the Gulf delivering a Ramadan reflection in English with a refined, educated Arabic accent: deep, resonant and masculine, unhurried and profound, with warm reverence and gentle pauses between sentences. Pronounce Arabic and Islamic words with authentic native Arabic articulation — Allah, Ramadan, Qur'an, Insha'Allah, Alhamdulillah — using proper emphatic consonants and long vowels. Recite Quranic verses in classical tajweed style: measured, solemn, melodic cadence.",
+            speed: 0.88,
             stream_format: "sse",
             response_format: "pcm",
           }),
