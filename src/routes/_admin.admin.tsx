@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BukaLogo } from "@/components/BukaLogo";
+import { QrAccessCard } from "@/components/QrAccessCard";
 import {
   getDashboard,
   saveCampaign,
