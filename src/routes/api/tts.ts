@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/tts")({
             input: text.slice(0, 3800),
             voice: "onyx",
             instructions:
-              "Speak as a well-spoken Arab man leading a quiet Ramadan prayer: deep, warm, resonant and reverent, never theatrical and never sung like a song. Begin the Arabic invocation slowly with a restrained, melodic tajweed-style cadence and authentic native Arabic articulation — emphatic consonants, long vowels, correct pronunciation of Bismillah, Assalamu alaykum, Allah, Qur'an, Ameen. Then transition naturally into calm, intimate spoken English for the guided prayer and reflection, as if speaking softly to one person. Recite the Arabic Qur'anic verses again in measured tajweed cadence, then their English translation gently and clearly. Leave thoughtful pauses between sections and after each sentence so it never feels rushed. No music, no instruments, no performance.",
+              "Speak as a warm, reverent male narrator reading a quiet Ramadan reflection. You are a narrator only, never a religious authority and never imitating any named person. Deliver the Arabic invocation and Qur'anic verses slowly, clearly and respectfully, with careful, natural Arabic articulation — emphatic consonants, long vowels, correct pronunciation of Bismillah, Assalamu alaykum, Allah, Qur'an, Ameen. Speak the English prayer, reflection and translations calmly and clearly enunciated, as if speaking softly to one person. Leave thoughtful pauses between sections and after each sentence so it never feels rushed. No music, no instruments, no singing, no dramatic performance.",
             speed: 0.86,
             stream_format: "sse",
             response_format: "pcm",
