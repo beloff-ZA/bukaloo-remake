@@ -449,34 +449,6 @@ function TodayPage() {
           <Ornament />
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={handleShare}
-            title="Share today's verse and prayer"
-            aria-label="Share today's verse and prayer"
-            className={iconButton}
-          >
-            <Share2 className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={busy}
-            title="Download today's verse and prayer as an image"
-            aria-label="Download today's verse and prayer as an image"
-            className={iconButton}
-          >
-            <Download className="h-5 w-5" />
-          </button>
-        </div>
-
-        {error && (
-          <p role="alert" className="mt-4 text-center text-xs text-destructive">
-            {error}
-          </p>
-        )}
-
         {payload.mode !== "ramadan" && (
           <section className="mt-10">
             <button
