@@ -133,8 +133,8 @@ export function DayDetail({
   const englishOpening =
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
   const guidedPrayer = `O Allah, place ${day.title.toLowerCase()} within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
-  const closing =
-    "May Allah accept our intention, guide our steps, and draw us closer to Him. Ameen.";
+  const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Help us live with ${day.title.toLowerCase()} today. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
+  const finalAmeen = "Ameen.";
 
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
@@ -147,7 +147,8 @@ export function DayDetail({
       { lang: "en" as const, text: r.english },
     ]),
     { lang: "en", text: PRAISE_VERSE },
-    { lang: "en", text: closing },
+    { lang: "en", text: closingPrayer },
+    { lang: "en", text: finalAmeen },
   ];
 
   const recitation = audioSegments.map((s) => s.text).join("\n\n");
