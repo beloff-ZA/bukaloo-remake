@@ -440,7 +440,7 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
             onChange={(e) => setForm({ ...form, guided_opening: e.target.value })}
           />
         </Field>
-        <Field label="Closing prayer">
+        <Field label="Closing dua">
           <textarea
             rows={2}
             className={input}
@@ -652,7 +652,7 @@ function YearRound({
     <section>
       <h2 className="text-sm font-semibold text-foreground">Year-round daily content</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        365 calendar slots. Reflections, guided openings and closing prayers are Bu-ka editorial
+        365 calendar slots. Reflections, guided openings and closing duas are Bu-ka editorial
         drafts — not Quran or hadith. Quran text and translations come from the recorded source and
         must be verified before anything is approved for the public page.
       </p>
