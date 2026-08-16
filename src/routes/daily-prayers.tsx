@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CalendarDays, ChevronDown, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, Download, Headphones, Instagram, Lock, Moon, Share2, Star } from "lucide-react";
 import { AmeenButton } from "@/components/AmeenButton";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { DailyJourney } from "@/components/DailyJourney";
@@ -492,10 +492,31 @@ function TodayPage() {
           )}
 
           {payload.schedule.phase === "pre" ? (
-            <p className="flex items-center justify-center gap-2 px-4 text-center text-xs tracking-wide text-night-muted">
-              <Moon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-              A special Ramadan Journey will begin when Ramadan is confirmed.
-            </p>
+            <Link
+              to="/ramadan"
+              search={{ day: undefined }}
+              aria-label="View the locked Ramadan Journey"
+              className="group mx-auto flex w-full max-w-xl items-center gap-4 rounded-[24px] border border-accent/25 bg-white/[0.04] px-5 py-4 text-left transition hover:border-accent/55 hover:bg-accent/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6"
+            >
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-accent/10">
+                <Moon className="h-5 w-5 -rotate-12 text-accent" aria-hidden="true" />
+                <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-accent/35 bg-night-deep">
+                  <Lock className="h-2.5 w-2.5 text-accent" aria-hidden="true" />
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-base text-gold-etched">
+                  A special Ramadan Journey
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-night-muted">
+                  Explore the path ahead. Each day will unlock when Ramadan begins.
+                </span>
+              </span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-accent transition group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           ) : payload.schedule.phase === "during" ? (
             <p className="flex items-center justify-center gap-2 px-4 text-center text-xs tracking-wide text-night-muted">
               <Moon className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />

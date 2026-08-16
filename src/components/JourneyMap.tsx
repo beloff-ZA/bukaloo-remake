@@ -2,18 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Lock, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { MoonPhase } from "@/components/MoonPhase";
 import { dayMessages } from "@/lib/ramadan-data";
-import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
+import { getMoonPhase } from "@/lib/ramadan-calendar";
 
 interface JourneyMapProps {
   selectedDay: number;
   currentDay: number;
   onSelectDay: (day: number) => void;
+  /** Called when a still-locked day is tapped, so the page can acknowledge it. */
+  onLockedDay?: (day: number) => void;
 }
 
 const ARC_HEIGHT = 44;
 const HINT_KEY = "buka-ramadan-hint-dismissed";
 
-export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapProps) {
+export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }: JourneyMapProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -95,7 +97,6 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
       hasMoved: false,
     };
     setCursor("grabbing");
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -103,6 +104,14 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
     if (!scroller || !drag.current.isDragging) return;
     const delta = e.clientX - drag.current.startX;
     if (Math.abs(delta) > 3) {
+      // Capture only once an actual drag starts, so simple taps still reach the tiles.
+      if (!drag.current.hasMoved) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Capture can fail if the pointer already ended.
+        }
+      }
       drag.current.hasMoved = true;
     }
     scroller.scrollLeft = drag.current.startScrollLeft - delta;
@@ -123,7 +132,12 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
       drag.current.hasMoved = false;
       return;
     }
-    if (!isLocked) onSelectDay(day);
+    if (isLocked) {
+      // Locked days never navigate or reveal content — they only acknowledge the tap.
+      onLockedDay?.(day);
+      return;
+    }
+    onSelectDay(day);
   };
 
   const scrollBy = (direction: -1 | 1) => {
@@ -232,12 +246,13 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
                   key={day.day}
                   ref={setTileRef(index)}
                   type="button"
-                  disabled={isLocked}
+                  disabled={isLocked && !onLockedDay}
+                  aria-disabled={isLocked ? "true" : undefined}
                   onClick={() => handleTileClick(day.day, isLocked)}
                   title={`Day ${day.day} · ${name}${isLocked ? " · locked" : ""}`}
                   aria-label={
                     isLocked
-                      ? `Day ${day.day}, ${name}, unlocks ${formatDayDate(day.day)}`
+                      ? `Day ${day.day}, ${name}, locked. This day will unlock during Ramadan.`
                       : `Day ${day.day}, ${name}`
                   }
                   aria-current={isSelected ? "true" : undefined}
