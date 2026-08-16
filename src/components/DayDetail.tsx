@@ -1,19 +1,26 @@
 import { useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
-import { Download, ImageIcon, Loader2, Share2, X } from "lucide-react";
+import { MoonPhase } from "@/components/MoonPhase";
+import { ChevronLeft, ChevronRight, Download, ImageIcon, Loader2, Share2, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
 import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
+import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import kaabaImage from "@/assets/kaaba.jpg";
 
 interface DayDetailProps {
   day: DayMessage;
   onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  canPrev?: boolean;
+  canNext?: boolean;
 }
 
-export function DayDetail({ day, onClose }: DayDetailProps) {
+export function DayDetail({ day, onClose, onPrev, onNext, canPrev = false, canNext = false }: DayDetailProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const moon = getMoonPhase(day.day);
   const extraVerses = day.extraVerses ?? [];
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
