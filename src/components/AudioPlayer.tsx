@@ -60,6 +60,7 @@ export function AudioPlayer({
     if (typeof window === "undefined" || !window.speechSynthesis) {
       if (auto) onBlocked?.();
       else setError("Audio playback is not available in this browser.");
+      busyRef.current = false;
       setState("idle");
       return;
     }
