@@ -76,7 +76,7 @@ function highlightTheme(text: string, theme: string) {
     .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(`(${words.join("|")})`, "gi");
   return text.split(re).map((part, i) =>
-    re.test(part) && words.some((w) => new RegExp(`^${w}$`, "i").test(part)) ? (
+    words.some((w) => new RegExp(`^${w}$`, "i").test(part)) ? (
       <strong key={i} className="font-semibold text-gold-etched">
         {part}
       </strong>
