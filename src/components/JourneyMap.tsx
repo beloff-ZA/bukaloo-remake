@@ -51,6 +51,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
             const isToday = day.day === currentDay;
             const isSelected = day.day === selectedDay;
             const lift = Math.sin((Math.PI * index) / (total - 1)) * ARC_HEIGHT;
+            const liftPx = lift.toFixed(2);
             const { name } = getMoonPhase(day.day);
 
             return (
@@ -67,7 +68,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
                     : `Day ${day.day}, ${name}`
                 }
                 aria-current={isSelected ? "true" : undefined}
-                style={{ transform: `translateY(-${lift}px)` }}
+                style={{ transform: `translateY(-${liftPx}px)` }}
                 className={`relative flex w-[58px] shrink-0 flex-col items-center gap-1 rounded-2xl border px-1.5 py-2 transition duration-200 sm:w-[66px] ${
                   isLocked
                     ? "cursor-not-allowed border-border/50 bg-muted/20 text-muted-foreground"
