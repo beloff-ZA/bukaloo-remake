@@ -112,19 +112,27 @@ export function AudioPlayer({
     if (busyRef.current) return;
     setError(null);
 
-    // Autoplay policy check: a suspended context means audible playback is blocked.
+    // Autoplay policy check. When playback is blocked, resume() never settles
+    // until a user gesture, so race it against a short timeout and fall back
+    // to the visible "Tap to listen" control instantly.
     if (options.auto) {
+      let blocked = true;
+      let probe: AudioContext | null = null;
       try {
-        const probe = new AudioContext({ sampleRate: 24000 });
-        await probe.resume().catch(() => {});
-        const blocked = probe.state !== "running";
-        await probe.close().catch(() => {});
-        if (blocked) {
-          onBlocked?.();
-          setState("idle");
-          return;
+        probe = new AudioContext({ sampleRate: 24000 });
+        if (probe.state !== "running") {
+          await Promise.race([
+            probe.resume().catch(() => {}),
+            new Promise((resolve) => window.setTimeout(resolve, 250)),
+          ]);
         }
+        blocked = probe.state !== "running";
       } catch {
+        blocked = true;
+      } finally {
+        probe?.close().catch(() => {});
+      }
+      if (blocked) {
         onBlocked?.();
         setState("idle");
         return;
