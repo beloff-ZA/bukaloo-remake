@@ -37,7 +37,7 @@ export const Route = createFileRoute("/ramadan")({
     const schedule = await getSchedule();
     // Seasonal only: before the confirmed start, the Ramadan journey is not public.
     if (schedule.phase === "pre")
-      throw redirect({ to: "/today", search: { qr: undefined, d: undefined } });
+      throw redirect({ to: "/daily-prayers", search: { qr: undefined, d: undefined } });
     return schedule;
   },
   head: () => ({
@@ -115,7 +115,7 @@ function RamadanPage() {
             </p>
 
             <Link
-              to="/today"
+              to="/daily-prayers"
               search={{ qr: undefined, d: undefined }}
               className="mt-8 inline-flex items-center gap-2 rounded-full border border-accent/45 px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
             >
