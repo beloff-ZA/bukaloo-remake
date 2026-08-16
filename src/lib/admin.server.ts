@@ -99,10 +99,20 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
 
   const { data: yearRound } = await supabase
     .from("content_items")
-    .select("id, calendar_key, title, status, updated_at")
+    .select("*")
     .eq("content_type", "daily")
     .order("calendar_key", { ascending: true })
     .limit(400);
+
+  const schedule = resolveSchedule(campaign ?? null);
+  const monthDay = schedule.today.slice(5);
+  const approved = (yearRound ?? []).filter(
+    (i) => i.status === "approved" || i.status === "published",
+  );
+  const activeDaily =
+    approved.find((i) => i.calendar_key === monthDay || i.calendar_key === schedule.today) ??
+    [...approved].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] ??
+    null;
 
   return {
     profile: {
@@ -121,9 +131,10 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
       downloads: totals["download"] ?? 0,
     },
     campaign,
-    schedule: resolveSchedule(campaign ?? null),
+    schedule,
     days: days ?? [],
     yearRound: yearRound ?? [],
+    activeDailyId: activeDaily?.id ?? null,
   };
 }
 
@@ -198,7 +209,7 @@ export async function createYearRoundSlot(
   calendarKey: string,
 ) {
   await requireProfile(supabase, userId);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(calendarKey)) {
+  if (!/^(\d{4}-)?\d{2}-\d{2}$/.test(calendarKey)) {
     return { ok: false as const, message: "Invalid date." };
   }
 
