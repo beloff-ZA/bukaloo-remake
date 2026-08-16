@@ -5,7 +5,7 @@ interface PhaseSelectorProps {
   phase: Phase;
 }
 
-const phases: Phase[] = ["pre", "during", "post"];
+const phases: Phase[] = ["during", "post"];
 
 export function PhaseSelector({ phase }: PhaseSelectorProps) {
   return (
