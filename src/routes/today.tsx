@@ -471,15 +471,23 @@ function TodayPage() {
           </section>
         )}
 
-        <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
-          <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-          <Link
-            to="/ramadan"
-            className="text-accent underline-offset-4 transition hover:underline"
-          >
-            Open the full Ramadan journey
-          </Link>
-        </p>
+        {payload.schedule.phase === "pre" ? (
+          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
+            <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            A special Ramadan Journey will begin when Ramadan is confirmed.
+          </p>
+        ) : payload.schedule.phase === "during" ? (
+          <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
+            <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <Link
+              to="/ramadan"
+              search={{ day: undefined }}
+              className="text-accent underline-offset-4 transition hover:underline"
+            >
+              Open the special Ramadan Journey
+            </Link>
+          </p>
+        ) : null}
       </article>
     </main>
   );
