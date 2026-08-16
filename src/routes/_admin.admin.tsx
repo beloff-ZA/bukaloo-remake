@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BukaLogo } from "@/components/BukaLogo";
+import { QrAccessCard } from "@/components/QrAccessCard";
 import {
   getDashboard,
   saveCampaign,
@@ -171,6 +172,10 @@ function AdminDashboard() {
                 · {data.schedule.today} (Africa/Johannesburg)
               </p>
             </div>
+
+            <div className="mt-6">
+              <QrAccessCard active={data.qr.active} />
+            </div>
           </section>
         )}
 
@@ -181,7 +186,13 @@ function AdminDashboard() {
         {data && tab === "content" && <ContentCalendar days={data.days} />}
 
         {data && tab === "yearround" && (
-          <YearRound items={data.yearRound} activeDailyId={data.activeDailyId} />
+          <YearRound
+            items={data.yearRound}
+            activeDailyId={data.activeDailyId}
+            counts={data.yearRoundCounts}
+            todayKey={data.todayKey}
+            usingFallback={data.usingFallback}
+          />
         )}
       </div>
     </main>
@@ -527,12 +538,21 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
 function YearRound({
   items,
   activeDailyId,
+  counts,
+  todayKey,
+  usingFallback,
 }: {
   items: Dashboard["yearRound"];
   activeDailyId: string | null;
+  counts: Dashboard["yearRoundCounts"];
+  todayKey: string;
+  usingFallback: boolean;
 }) {
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<"all" | "missing" | "draft" | "review" | "approved">("all");
+  const [filter, setFilter] = useState<
+    "all" | "missing" | "draft" | "review" | "approved" | "published"
+  >("all");
+  const [query, setQuery] = useState("");
   const [date, setDate] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -542,18 +562,50 @@ function YearRound({
   });
 
   const filtered = items.filter((i) => {
+    const q = query.trim().toLowerCase();
+    if (q && !`${i.calendar_key ?? ""} ${i.title ?? ""}`.toLowerCase().includes(q)) return false;
     if (filter === "all") return true;
     if (filter === "missing") return !i.title;
     return i.status === filter;
   });
 
+  const months = MONTH_NAMES.map((name, index) => ({
+    name,
+    key: String(index + 1).padStart(2, "0"),
+    entries: filtered.filter((i) => (i.calendar_key ?? "").startsWith(String(index + 1).padStart(2, "0") + "-")),
+  })).filter((m) => m.entries.length > 0);
+
   return (
     <section>
       <h2 className="text-sm font-semibold text-foreground">Year-round daily content</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Slots are created on demand as empty drafts. No Quran text or prayers are generated
+        All 365 calendar slots exist as empty drafts. No Quran text or prayers are generated
         automatically — every entry is written and reviewed by a person.
       </p>
+
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-6">
+        {(
+          [
+            ["Total", counts.total],
+            ["Missing", counts.missing],
+            ["Draft", counts.draft],
+            ["Review", counts.review],
+            ["Approved", counts.approved],
+            ["Published", counts.published],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className="rounded-xl border border-accent/30 bg-card px-3 py-2">
+            <p className="text-[10px] uppercase tracking-[0.15em] text-foreground/60">{label}</p>
+            <p className="mt-1 font-display text-lg text-primary">{value}</p>
+          </div>
+        ))}
+      </div>
+
+      {usingFallback && (
+        <p className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs text-foreground/80">
+          Today ({todayKey}) has no approved entry — the public page is showing fallback content.
+        </p>
+      )}
 
       <div className="mt-5 flex flex-wrap items-end gap-3">
         <Field label="Create a slot for">
@@ -566,10 +618,18 @@ function YearRound({
         >
           Add draft slot
         </button>
+        <Field label="Search">
+          <input
+            className={input}
+            placeholder="03-21 or theme"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </Field>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        {(["all", "missing", "draft", "review", "approved"] as const).map((f) => (
+        {(["all", "missing", "draft", "review", "approved", "published"] as const).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
@@ -584,11 +644,16 @@ function YearRound({
         ))}
       </div>
 
-      {filtered.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">No year-round slots yet.</p>
+      {months.length === 0 ? (
+        <p className="mt-6 text-sm text-muted-foreground">No slots match this filter.</p>
       ) : (
-        <ul className="mt-5 space-y-2">
-          {filtered.map((i) => (
+        months.map((month) => (
+          <div key={month.key} className="mt-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary/70">
+              {month.name} · {month.entries.length}
+            </p>
+            <ul className="mt-3 space-y-2">
+          {month.entries.map((i) => (
             <li key={i.id} className="rounded-2xl border border-accent/30 bg-card">
               <button
                 onClick={() => setOpenId(openId === i.id ? null : i.id)}
@@ -599,9 +664,14 @@ function YearRound({
                   {i.title || <em className="text-muted-foreground">Empty draft</em>}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
+                  {i.calendar_key === todayKey && (
+                    <span className="rounded-full bg-accent/20 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-primary">
+                      Today
+                    </span>
+                  )}
                   {i.id === activeDailyId && (
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-primary">
-                      Active today
+                      {usingFallback ? "Serving as fallback" : "Active today"}
                     </span>
                   )}
                   <StatusBadge status={i.status} />
@@ -610,8 +680,15 @@ function YearRound({
               {openId === i.id && <ContentEditor item={i} />}
             </li>
           ))}
-        </ul>
+            </ul>
+          </div>
+        ))
       )}
     </section>
   );
 }
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];

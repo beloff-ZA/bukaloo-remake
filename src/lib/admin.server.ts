@@ -109,10 +109,22 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
   const approved = (yearRound ?? []).filter(
     (i) => i.status === "approved" || i.status === "published",
   );
-  const activeDaily =
+  const exactDaily =
     approved.find((i) => i.calendar_key === monthDay || i.calendar_key === schedule.today) ??
-    [...approved].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] ??
+    (monthDay === "02-29" ? approved.find((i) => i.calendar_key === "02-28") : undefined) ??
     null;
+  const activeDaily =
+    exactDaily ?? [...approved].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] ?? null;
+
+  const all = yearRound ?? [];
+  const yearRoundCounts = {
+    total: all.length,
+    missing: all.filter((i) => !i.title && i.status === "draft").length,
+    draft: all.filter((i) => i.status === "draft").length,
+    review: all.filter((i) => i.status === "review").length,
+    approved: all.filter((i) => i.status === "approved").length,
+    published: all.filter((i) => i.status === "published").length,
+  };
 
   return {
     profile: {
@@ -135,6 +147,11 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
     days: days ?? [],
     yearRound: yearRound ?? [],
     activeDailyId: activeDaily?.id ?? null,
+    yearRoundCounts,
+    todayKey: monthDay,
+    /** True when the public page is showing a fallback rather than today's own entry. */
+    usingFallback: !exactDaily && Boolean(activeDaily),
+    qr: { slug: "buka-daily", path: "/q/buka-daily", active: true },
   };
 }
 

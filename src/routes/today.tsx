@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
-import { Download, Share2, Star } from "lucide-react";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { CalendarDays, Download, Moon, Share2, Star } from "lucide-react";
 import { AudioPlayer } from "@/components/AudioPlayer";
+import { DailyJourney } from "@/components/DailyJourney";
 import { getToday } from "@/lib/public.functions";
 import { rememberQrSlug, track } from "@/lib/analytics";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
@@ -29,8 +30,10 @@ function SectionLabel({ children }: { children: string }) {
 export const Route = createFileRoute("/today")({
   validateSearch: (search: Record<string, unknown>) => ({
     qr: typeof search["qr"] === "string" ? search["qr"].slice(0, 64) : undefined,
+    d: typeof search["d"] === "string" ? search["d"].slice(0, 5) : undefined,
   }),
-  loader: () => getToday(),
+  loaderDeps: ({ search }) => ({ d: search.d }),
+  loader: ({ deps }) => getToday({ data: { date: deps.d } }),
   head: () => ({
     meta: [
       { title: "Today's Verse & Prayer — Bu-ka" },
@@ -54,6 +57,8 @@ export const Route = createFileRoute("/today")({
 function TodayPage() {
   const payload = Route.useLoaderData();
   const { qr } = useSearch({ from: "/today" });
+  const navigate = useNavigate({ from: "/today" });
+  const [showJourney, setShowJourney] = useState(false);
   const content = payload.content;
   const day = content?.dayNumber ?? null;
   const [busy, setBusy] = useState(false);
@@ -190,7 +195,32 @@ function TodayPage() {
           <h1 className="mt-4 font-display text-3xl leading-tight text-gold-engraved sm:text-5xl">
             Today&rsquo;s Verse &amp; Prayer
           </h1>
-          <p className="mt-3 text-sm text-night-muted">{payload.todayLabel}</p>
+          <p className="mt-3 text-sm text-night-muted">{payload.displayLabel}</p>
+          {payload.mode !== "ramadan" && (
+            <div className="mx-auto mt-5 w-full max-w-xs">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-gold-etched">
+                <span>
+                  Day {payload.dayOfYear} of {payload.totalDays}
+                </span>
+                <span className="tabular-nums text-night-muted">
+                  {Math.round((payload.dayOfYear / payload.totalDays) * 100)}%
+                </span>
+              </div>
+              <div
+                className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-label="Progress through the daily prayer journey"
+                aria-valuenow={payload.dayOfYear}
+                aria-valuemin={1}
+                aria-valuemax={payload.totalDays}
+              >
+                <span
+                  className="block h-full rounded-full bg-accent"
+                  style={{ width: `${(payload.dayOfYear / payload.totalDays) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
           <div className="mt-6">
             <Ornament />
           </div>
@@ -313,7 +343,37 @@ function TodayPage() {
           </p>
         )}
 
-        <p className="mt-8 text-center text-xs tracking-wide text-night-muted">
+        {payload.mode !== "ramadan" && (
+          <section className="mt-10">
+            <button
+              type="button"
+              onClick={() => setShowJourney((v) => !v)}
+              aria-expanded={showJourney}
+              className="mx-auto flex items-center gap-2 rounded-full border border-accent/40 px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
+            >
+              <CalendarDays className="h-4 w-4" />
+              Daily Prayer Journey
+            </button>
+            {showJourney && (
+              <div className="mt-6">
+                <DailyJourney
+                  todayKey={payload.schedule.today.slice(5)}
+                  selectedKey={payload.displayKey}
+                  approvedKeys={payload.approvedKeys}
+                  onSelect={(key) =>
+                    void navigate({ search: (prev) => ({ ...prev, d: key }), replace: true })
+                  }
+                />
+                <p className="mt-4 text-center text-[11px] text-night-muted">
+                  Future dates stay locked. Past dates open once their reading is approved.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
+
+        <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs tracking-wide text-night-muted">
+          <Moon className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           <Link
             to="/ramadan"
             className="text-accent underline-offset-4 transition hover:underline"

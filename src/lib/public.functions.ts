@@ -8,10 +8,18 @@ export const trackEvent = createServerFn({ method: "POST" })
     return recordEvent(data);
   });
 
-export const getToday = createServerFn({ method: "GET" }).handler(async () => {
-  const { getTodayPayload } = await import("./content.server");
-  return getTodayPayload();
-});
+export const getToday = createServerFn({ method: "GET" })
+  .inputValidator((input: { date?: string } | undefined) => ({
+    date: typeof input?.date === "string" ? input.date.slice(0, 5) : undefined,
+  }))
+  .handler(async ({ data }) => {
+    const { getTodayPayload, getApprovedDailyKeys } = await import("./content.server");
+    const [payload, approvedKeys] = await Promise.all([
+      getTodayPayload(data.date),
+      getApprovedDailyKeys(),
+    ]);
+    return { ...payload, approvedKeys };
+  });
 
 export const getSchedule = createServerFn({ method: "GET" }).handler(async () => {
   const { getPublicSchedule } = await import("./content.server");
