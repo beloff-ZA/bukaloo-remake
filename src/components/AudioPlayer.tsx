@@ -44,9 +44,10 @@ export function AudioPlayer({
     setState("idle");
   }, []);
 
-  const fallback = useCallback(() => {
+  const fallback = useCallback((auto = false) => {
     if (typeof window === "undefined" || !window.speechSynthesis) {
-      setError("Audio playback is not available in this browser.");
+      if (auto) onBlocked?.();
+      else setError("Audio playback is not available in this browser.");
       setState("idle");
       return;
     }
@@ -89,7 +90,7 @@ export function AudioPlayer({
     };
 
     speakNext();
-  }, [text, segments]);
+  }, [text, segments, onBlocked]);
 
   const play = useCallback(async (options: { auto?: boolean } = {}) => {
     setError(null);
@@ -194,7 +195,7 @@ export function AudioPlayer({
       }, remaining + 200);
     } catch (err) {
       if (controller.signal.aborted) return;
-      fallback();
+      fallback(options.auto);
     }
   }, [text, fallback, onPlay, onBlocked]);
 
