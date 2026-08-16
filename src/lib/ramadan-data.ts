@@ -1,4 +1,4 @@
-export type Phase = "pre" | "during" | "post";
+export type Phase = "during" | "post";
 
 export interface DayMessage {
   day: number;
@@ -25,13 +25,11 @@ export interface RetailerOffer {
 }
 
 export const PHASE_LABELS: Record<Phase, string> = {
-  pre: "Pre-Ramadan",
   during: "During Ramadan",
   post: "Post-Ramadan",
 };
 
 export const PHASE_DESCRIPTIONS: Record<Phase, string> = {
-  pre: "Information, videos, and early offers before Ramadan begins.",
   during: "Daily extended messages and the Ramadan journey map.",
   post: "Return to the Bu-ka homepage, products, and follow-up offers.",
 };
@@ -39,7 +37,7 @@ export const PHASE_DESCRIPTIONS: Record<Phase, string> = {
 export const DEFAULT_PHASE: Phase = "during";
 
 export function isValidPhase(value: string): value is Phase {
-  return value === "pre" || value === "during" || value === "post";
+  return value === "during" || value === "post";
 }
 
 export function getCurrentPhase(): Phase {
@@ -48,7 +46,7 @@ export function getCurrentPhase(): Phase {
   const ramadanStart = new Date("2027-02-10");
   const ramadanEnd = new Date("2027-03-11");
 
-  if (now < ramadanStart) return "pre";
+  if (now < ramadanStart) return "during";
   if (now > ramadanEnd) return "post";
   return "during";
 }

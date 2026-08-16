@@ -2,12 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
-import { PreRamadan } from "@/components/PreRamadan";
 import { PostRamadan } from "@/components/PostRamadan";
 import { DEFAULT_PHASE, isValidPhase, getCurrentPhase, PHASE_LABELS, PHASE_DESCRIPTIONS, type Phase } from "@/lib/ramadan-data";
 
 const searchSchema = z.object({
-  phase: z.enum(["pre", "during", "post"]).optional(),
+  phase: z.enum(["during", "post"]).optional(),
 });
 
 export const Route = createFileRoute("/ramadan")({
@@ -43,7 +42,6 @@ function RamadanPage() {
           <p className="mt-2 text-sm text-muted-foreground">{PHASE_DESCRIPTIONS[phase]}</p>
         </div>
 
-        {phase === "pre" && <PreRamadan />}
         {phase === "during" && <JourneyMap />}
         {phase === "post" && <PostRamadan />}
       </main>
