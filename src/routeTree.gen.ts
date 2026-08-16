@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as RamadanRouteImport } from './routes/ramadan'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 
 const RamadanRoute = RamadanRouteImport.update({
   id: '/ramadan',
@@ -28,34 +29,43 @@ const ApiTtsRoute = ApiTtsRouteImport.update({
   path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ramadan': typeof RamadanRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/tts': typeof ApiTtsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ramadan': typeof RamadanRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/tts': typeof ApiTtsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ramadan': typeof RamadanRoute
+  '/admin/login': typeof AdminLoginRoute
   '/api/tts': typeof ApiTtsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ramadan' | '/api/tts'
+  fullPaths: '/' | '/ramadan' | '/admin/login' | '/api/tts'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ramadan' | '/api/tts'
-  id: '__root__' | '/' | '/ramadan' | '/api/tts'
+  to: '/' | '/ramadan' | '/admin/login' | '/api/tts'
+  id: '__root__' | '/' | '/ramadan' | '/admin/login' | '/api/tts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   RamadanRoute: typeof RamadanRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   ApiTtsRoute: typeof ApiTtsRoute
 }
 
@@ -82,12 +92,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   RamadanRoute: RamadanRoute,
+  AdminLoginRoute: AdminLoginRoute,
   ApiTtsRoute: ApiTtsRoute,
 }
 export const routeTree = rootRouteImport
