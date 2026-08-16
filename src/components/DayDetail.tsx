@@ -107,9 +107,29 @@ export function DayDetail({
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
     .join("")}\n\n${PRAISE_VERSE}\n\nShared from Bu-ka Ramadan Journey`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-  const recitation = `${day.title}. ${day.message}\n\nToday's reading from the Quran: ${day.quranMessage}${extraVerses
-    .map((v) => ` ${v.english}`)
-    .join("")}\n\n${PRAISE_VERSE}`;
+  const arabicOpening =
+    "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh. Hayya ʿalal-khayr.";
+  const englishOpening =
+    "In the name of Allah, the Most Compassionate, the Most Merciful. Come, let us quiet our hearts and turn sincerely to Allah.";
+  const guidedPrayer = `O Allah, place ${day.title.toLowerCase()} within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
+  const closing =
+    "May Allah accept our intention, guide our steps, and draw us closer to Him. Ameen.";
+
+  const audioSegments: { lang: "ar" | "en"; text: string }[] = [
+    { lang: "ar", text: arabicOpening },
+    { lang: "en", text: englishOpening },
+    { lang: "en", text: guidedPrayer },
+    { lang: "en", text: day.message },
+    { lang: "en", text: "Today's reading from the Qur'an." },
+    ...readings.flatMap((r) => [
+      { lang: "ar" as const, text: r.arabic },
+      { lang: "en" as const, text: r.english },
+    ]),
+    { lang: "en", text: PRAISE_VERSE },
+    { lang: "en", text: closing },
+  ];
+
+  const recitation = audioSegments.map((s) => s.text).join("\n\n");
 
   async function handleShareImage(forceDownload = false) {
     setError(null);
@@ -356,8 +376,9 @@ export function DayDetail({
         <section className="rounded-3xl border border-night-border bg-white/[0.04] p-5 sm:p-6">
           <AudioPlayer
             text={recitation}
-            title={`Day ${day.day}: ${day.title}`}
-            caption="Tap play to hear the reflection and today's reading"
+            segments={audioSegments}
+            title={`Day ${day.day}: ${day.title} — Imam-led prayer`}
+            caption="Tap play for the opening invocation, guided prayer and Quran reading"
           />
           <hr aria-hidden="true" className="rule-gold my-5" />
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
