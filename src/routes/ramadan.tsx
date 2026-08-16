@@ -117,7 +117,27 @@ function RamadanPage() {
 
       <main className="mx-auto -mt-8 max-w-6xl px-4 pb-16 sm:pb-20">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-elegant sm:p-8">
-          {phase === "during" && <JourneyMap />}
+          {phase === "during" && (
+            <>
+              <JourneyMap
+                selectedDay={selectedDay}
+                currentDay={currentDay}
+                onSelectDay={goToDay}
+              />
+              {!closed && selectedMessage && (
+                <div className="mt-8">
+                  <DayDetail
+                    day={selectedMessage}
+                    onClose={() => setClosed(true)}
+                    onPrev={() => goToDay(selectedDay - 1)}
+                    onNext={() => goToDay(selectedDay + 1)}
+                    canPrev={selectedDay > 1}
+                    canNext={selectedDay < currentDay}
+                  />
+                </div>
+              )}
+            </>
+          )}
           {phase === "post" && <PostRamadan />}
         </div>
       </main>
