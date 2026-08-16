@@ -83,6 +83,24 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
       scansByQr[e.qr_campaign_id] = (scansByQr[e.qr_campaign_id] ?? 0) + 1;
   }
 
+  // Aggregate Ameen reactions. Visitor identifiers are never selected or returned.
+  const [{ count: ameenInRange }, { data: ameenRows }] = await Promise.all([
+    supabase
+      .from("content_reactions")
+      .select("id", { count: "exact", head: true })
+      .eq("reaction_type", "ameen")
+      .gte("created_at", rangeStart(range)),
+    supabase
+      .from("content_reactions")
+      .select("content_item_id")
+      .eq("reaction_type", "ameen")
+      .limit(100000),
+  ]);
+  const ameenByContent: Record<string, number> = {};
+  for (const r of ameenRows ?? []) {
+    ameenByContent[r.content_item_id] = (ameenByContent[r.content_item_id] ?? 0) + 1;
+  }
+
   const { data: qrCampaigns } = await supabase
     .from("qr_campaigns")
     .select("*")
@@ -153,7 +171,9 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
       audioPlays: totals["audio_play"] ?? 0,
       shares: totals["share"] ?? 0,
       downloads: totals["download"] ?? 0,
+      uniqueAmeen: ameenInRange ?? 0,
     },
+    ameenByContent,
     campaign,
     schedule,
     days: days ?? [],
