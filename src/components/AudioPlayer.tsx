@@ -30,6 +30,17 @@ export function AudioPlayer({
   const [error, setError] = useState<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  /** True while an attempt is in flight — prevents overlapping voices. */
+  const busyRef = useRef(false);
+  /** Ensures `onPlay` (analytics) fires only once real playback has begun. */
+  const announcedRef = useRef(false);
+
+  const announcePlaying = useCallback(() => {
+    setState("playing");
+    if (announcedRef.current) return;
+    announcedRef.current = true;
+    onPlay?.();
+  }, [onPlay]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -41,6 +52,7 @@ export function AudioPlayer({
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
+    busyRef.current = false;
     setState("idle");
   }, []);
 
@@ -69,6 +81,7 @@ export function AudioPlayer({
     const speakNext = () => {
       const part = queue[index];
       if (!part) {
+        busyRef.current = false;
         setState("idle");
         return;
       }
@@ -80,9 +93,10 @@ export function AudioPlayer({
       utterance.pitch = 0.7;
       const voice = isArabic ? (arabicVoice ?? englishVoice) : (englishVoice ?? arabicVoice);
       if (voice) utterance.voice = voice;
-      utterance.onstart = () => setState("playing");
+      utterance.onstart = () => announcePlaying();
       utterance.onend = () => window.setTimeout(speakNext, 350);
       utterance.onerror = () => {
+        busyRef.current = false;
         setState("idle");
         setError("Playback failed. Please try again.");
       };
@@ -90,9 +104,11 @@ export function AudioPlayer({
     };
 
     speakNext();
-  }, [text, segments, onBlocked]);
+  }, [text, segments, onBlocked, announcePlaying]);
 
   const play = useCallback(async (options: { auto?: boolean } = {}) => {
+    // One sequence at a time — no double playback or overlapping voices.
+    if (busyRef.current) return;
     setError(null);
 
     // Autoplay policy check: a suspended context means audible playback is blocked.
@@ -114,7 +130,7 @@ export function AudioPlayer({
       }
     }
 
-    onPlay?.();
+    busyRef.current = true;
     setState("loading");
 
     const controller = new AbortController();
@@ -159,7 +175,7 @@ export function AudioPlayer({
         source.start(playhead);
         playhead += buffer.duration;
         lastEnd = playhead;
-        setState("playing");
+        announcePlaying();
       };
 
       const parser = createParser({
@@ -188,16 +204,20 @@ export function AudioPlayer({
       const remaining = Math.max(0, (lastEnd - ctx.currentTime) * 1000);
       window.setTimeout(() => {
         if (ctxRef.current === ctx) {
+          busyRef.current = false;
           setState("idle");
           ctx.close().catch(() => {});
           ctxRef.current = null;
         }
       }, remaining + 200);
     } catch (err) {
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted) {
+        busyRef.current = false;
+        return;
+      }
       fallback(options.auto);
     }
-  }, [text, fallback, onPlay, onBlocked]);
+  }, [text, fallback, announcePlaying, onBlocked]);
 
   const started = useRef(false);
   useEffect(() => {
