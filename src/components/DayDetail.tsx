@@ -103,10 +103,31 @@ export function DayDetail({
     ...extraVerses,
   ];
   const intention = `Choose one small act of ${day.title.toLowerCase()} you will carry out with purpose today.`;
+  const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
-    .join("")}\n\n${PRAISE_VERSE}\n\nShared from Bu-ka Ramadan Journey`;
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    .join("")}\n\n${PRAISE_VERSE}\n\nShared from the Bu-Ka Ramadan Journey`;
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    `${shareTitle}\n\n${shareText}${pageUrl ? `\n\n${pageUrl}` : ""}`,
+  )}`;
+
+  async function handleShareText() {
+    setError(null);
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          ...(pageUrl ? { url: pageUrl } : {}),
+        });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  }
   const arabicOpening =
     "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh. Hayya ʿalal-khayr.";
   const englishOpening =
