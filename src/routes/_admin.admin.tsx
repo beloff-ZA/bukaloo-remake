@@ -550,11 +550,20 @@ function YearRound({
 }) {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<
-    "all" | "missing" | "draft" | "review" | "approved" | "published"
+    | "all"
+    | "missing"
+    | "draft"
+    | "review"
+    | "approved"
+    | "published"
+    | "needs_quran_source"
+    | "needs_religious_review"
   >("all");
   const [query, setQuery] = useState("");
   const [date, setDate] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [bulkStatus, setBulkStatus] = useState<"review" | "approved" | "published">("approved");
+  const [bulkMessage, setBulkMessage] = useState<string | null>(null);
 
   const create = useMutation({
     mutationFn: () => ensureYearRoundSlot({ data: { calendarKey: date } }),
@@ -566,8 +575,62 @@ function YearRound({
     if (q && !`${i.calendar_key ?? ""} ${i.title ?? ""}`.toLowerCase().includes(q)) return false;
     if (filter === "all") return true;
     if (filter === "missing") return !i.title;
+    if (filter === "needs_quran_source") return Boolean(i.needs_quran_source);
+    if (filter === "needs_religious_review") return Boolean(i.needs_religious_review);
     return i.status === filter;
   });
+
+  const bulk = useMutation({
+    mutationFn: () =>
+      bulkSetContentStatus({
+        data: { ids: filtered.map((i) => i.id), status: bulkStatus, confirm: true },
+      }),
+    onSuccess: (result) => {
+      setBulkMessage(result.message);
+      void queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+
+  function exportCsv() {
+    const header = [
+      "calendar_key",
+      "title",
+      "status",
+      "quran_reference",
+      "quran_source",
+      "needs_quran_source",
+      "needs_religious_review",
+      "reflection",
+      "guided_opening",
+      "closing_prayer",
+    ];
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = filtered.map((i) =>
+      [
+        i.calendar_key,
+        i.title,
+        i.status,
+        i.quran_reference,
+        i.quran_source,
+        i.needs_quran_source,
+        i.needs_religious_review,
+        i.reflection,
+        i.guided_opening,
+        i.closing_prayer,
+      ]
+        .map(esc)
+        .join(","),
+    );
+    const blob = new Blob([[header.join(","), ...rows].join("\n")], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bu-ka-daily-content-review.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
 
   const months = MONTH_NAMES.map((name, index) => ({
     name,
@@ -579,8 +642,9 @@ function YearRound({
     <section>
       <h2 className="text-sm font-semibold text-foreground">Year-round daily content</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        All 365 calendar slots exist as empty drafts. No Quran text or prayers are generated
-        automatically — every entry is written and reviewed by a person.
+        365 calendar slots. Reflections, guided openings and closing prayers are Bu-ka editorial
+        drafts — not Quran or hadith. Quran text and translations come from the recorded source and
+        must be verified before anything is approved for the public page.
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-6">
@@ -629,7 +693,18 @@ function YearRound({
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        {(["all", "missing", "draft", "review", "approved", "published"] as const).map((f) => (
+        {(
+          [
+            "all",
+            "missing",
+            "draft",
+            "review",
+            "approved",
+            "published",
+            "needs_quran_source",
+            "needs_religious_review",
+          ] as const
+        ).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
@@ -639,9 +714,46 @@ function YearRound({
                 : "border-accent/40 text-foreground/70 hover:bg-primary/5"
             }`}
           >
-            {f}
+            {f.replace(/_/g, " ")}
           </button>
         ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-accent/30 bg-card px-4 py-3">
+        <p className="text-xs text-muted-foreground">
+          {filtered.length} entries in view
+        </p>
+        <button
+          onClick={exportCsv}
+          className="rounded-lg border border-accent/40 px-3 py-1.5 text-xs text-foreground/80 transition hover:bg-primary/5"
+        >
+          Export CSV for review
+        </button>
+        <select
+          className={input}
+          value={bulkStatus}
+          onChange={(e) => setBulkStatus(e.target.value as typeof bulkStatus)}
+        >
+          <option value="review">review</option>
+          <option value="approved">approved</option>
+          <option value="published">published</option>
+        </select>
+        <button
+          onClick={() => {
+            if (
+              window.confirm(
+                `Set ${filtered.length} entries in this view to "${bulkStatus}"? Approved or published entries become publicly visible.`,
+              )
+            ) {
+              bulk.mutate();
+            }
+          }}
+          disabled={!filtered.length || bulk.isPending}
+          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+        >
+          Apply to view
+        </button>
+        {bulkMessage && <p className="text-xs text-primary">{bulkMessage}</p>}
       </div>
 
       {months.length === 0 ? (
@@ -672,6 +784,16 @@ function YearRound({
                   {i.id === activeDailyId && (
                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-primary">
                       {usingFallback ? "Serving as fallback" : "Active today"}
+                    </span>
+                  )}
+                  {i.needs_religious_review && (
+                    <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-amber-600">
+                      Review
+                    </span>
+                  )}
+                  {i.needs_quran_source && (
+                    <span className="rounded-full bg-destructive/15 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-destructive">
+                      No source
                     </span>
                   )}
                   <StatusBadge status={i.status} />
