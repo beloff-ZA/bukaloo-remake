@@ -58,7 +58,9 @@ export const Route = createFileRoute("/daily-prayers")({
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: "https://bu-ka.co.za/daily-prayers" },
     ],
+    links: [{ rel: "canonical", href: "https://bu-ka.co.za/daily-prayers" }],
   }),
   component: TodayPage,
 });
