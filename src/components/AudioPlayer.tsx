@@ -6,9 +6,10 @@ interface AudioPlayerProps {
   text: string;
   title: string;
   caption?: string;
+  segments?: { lang: "ar" | "en"; text: string }[];
 }
 
-export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
+export function AudioPlayer({ text, title, caption, segments }: AudioPlayerProps) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [error, setError] = useState<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -33,23 +34,46 @@ export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
       setState("idle");
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.82;
-    utterance.pitch = 0.7;
-    utterance.lang = "en";
-    const voices = window.speechSynthesis.getVoices();
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const voices = synth.getVoices();
     const arabicVoice =
-      voices.find((v) => /ar[-_]/i.test(v.lang) && /male|majed|maged|tarik/i.test(v.name)) ??
-      voices.find((v) => /ar[-_]/i.test(v.lang));
-    if (arabicVoice) utterance.voice = arabicVoice;
-    utterance.onstart = () => setState("playing");
-    utterance.onend = () => setState("idle");
-    utterance.onerror = () => {
-      setState("idle");
-      setError("Playback failed. Please try again.");
+      voices.find((v) => /^ar/i.test(v.lang) && /male|majed|maged|tarik|hamed/i.test(v.name)) ??
+      voices.find((v) => /^ar/i.test(v.lang));
+    const englishVoice =
+      voices.find(
+        (v) => /^en/i.test(v.lang) && /male|daniel|alex|fred|george|arthur|rishi/i.test(v.name),
+      ) ?? voices.find((v) => /^en/i.test(v.lang));
+
+    const parts = segments?.length ? segments : [{ lang: "en" as const, text }];
+    const queue = parts.filter((p) => p.text?.trim());
+
+    let index = 0;
+    const speakNext = () => {
+      const part = queue[index];
+      if (!part) {
+        setState("idle");
+        return;
+      }
+      index += 1;
+      const utterance = new SpeechSynthesisUtterance(part.text);
+      const isArabic = part.lang === "ar";
+      utterance.lang = isArabic ? "ar-SA" : "en-GB";
+      utterance.rate = isArabic ? 0.72 : 0.82;
+      utterance.pitch = 0.7;
+      const voice = isArabic ? (arabicVoice ?? englishVoice) : (englishVoice ?? arabicVoice);
+      if (voice) utterance.voice = voice;
+      utterance.onstart = () => setState("playing");
+      utterance.onend = () => window.setTimeout(speakNext, 350);
+      utterance.onerror = () => {
+        setState("idle");
+        setError("Playback failed. Please try again.");
+      };
+      synth.speak(utterance);
     };
-    window.speechSynthesis.speak(utterance);
-  }, [text]);
+
+    speakNext();
+  }, [text, segments]);
 
   const play = useCallback(async () => {
     setError(null);
@@ -161,10 +185,11 @@ export function AudioPlayer({ text, title, caption }: AudioPlayerProps) {
           <p className="truncate text-sm font-medium text-night-fg">{title}</p>
           <p className="text-xs text-night-muted">
             {state === "loading"
-              ? "Preparing the recitation..."
+              ? "Preparing today's prayer..."
               : state === "playing"
-                ? "Reciting the reflection and verse..."
-                : (caption ?? "Tap play to listen")}
+                ? "Imam-led prayer and Quran reading..."
+                : (caption ??
+                  "Tap play for the opening invocation, guided prayer and Quran reading")}
           </p>
         </div>
 
