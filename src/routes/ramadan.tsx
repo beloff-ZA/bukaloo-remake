@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
+import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
 import { Moon, Star } from "lucide-react";
 import {
@@ -12,11 +14,15 @@ import {
   PHASE_DESCRIPTIONS,
   PRAISE_VERSE,
   PRAISE_VERSE_ARABIC,
+  dayMessages,
   type Phase,
 } from "@/lib/ramadan-data";
+import { getCurrentDayNumber, TOTAL_DAYS } from "@/lib/ramadan-calendar";
 
 const searchSchema = z.object({
   phase: z.enum(["during", "post"]).optional(),
+  day: z.coerce.number().int().optional(),
+  demoDay: z.coerce.number().int().optional(),
 });
 
 export const Route = createFileRoute("/ramadan")({
@@ -37,8 +43,21 @@ export const Route = createFileRoute("/ramadan")({
 });
 
 function RamadanPage() {
-  const { phase: searchPhase } = Route.useSearch();
+  const { phase: searchPhase, day: searchDay, demoDay } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const [closed, setClosed] = useState(false);
   const phase: Phase = searchPhase && isValidPhase(searchPhase) ? searchPhase : getCurrentPhase();
+
+  const currentDay =
+    demoDay && demoDay >= 1 && demoDay <= TOTAL_DAYS ? demoDay : getCurrentDayNumber();
+  const selectedDay =
+    searchDay && searchDay >= 1 && searchDay <= currentDay ? searchDay : currentDay;
+  const selectedMessage = dayMessages.find((d) => d.day === selectedDay) ?? dayMessages[0];
+
+  function goToDay(day: number) {
+    setClosed(false);
+    void navigate({ search: (prev) => ({ ...prev, day }), replace: true });
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,7 +117,27 @@ function RamadanPage() {
 
       <main className="mx-auto -mt-8 max-w-6xl px-4 pb-16 sm:pb-20">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-elegant sm:p-8">
-          {phase === "during" && <JourneyMap />}
+          {phase === "during" && (
+            <>
+              <JourneyMap
+                selectedDay={selectedDay}
+                currentDay={currentDay}
+                onSelectDay={goToDay}
+              />
+              {!closed && selectedMessage && (
+                <div className="mt-8">
+                  <DayDetail
+                    day={selectedMessage}
+                    onClose={() => setClosed(true)}
+                    onPrev={() => goToDay(selectedDay - 1)}
+                    onNext={() => goToDay(selectedDay + 1)}
+                    canPrev={selectedDay > 1}
+                    canNext={selectedDay < currentDay}
+                  />
+                </div>
+              )}
+            </>
+          )}
           {phase === "post" && <PostRamadan />}
         </div>
       </main>
