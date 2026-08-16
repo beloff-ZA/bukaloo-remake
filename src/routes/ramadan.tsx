@@ -5,7 +5,8 @@ import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Moon, Lock } from "lucide-react";
+import { Moon, Lock, Sun } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import {
   PRAISE_VERSE,
   PRAISE_VERSE_ARABIC,
@@ -106,6 +107,14 @@ function RamadanPage() {
             <p className="mt-4 max-w-lg text-sm italic leading-relaxed text-night-muted sm:text-base">
               {PRAISE_VERSE}
             </p>
+
+            <Link
+              to="/today"
+              className="mt-8 inline-flex items-center gap-2 rounded-full border border-accent/45 px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
+            >
+              <Sun className="h-4 w-4" aria-hidden="true" />
+              Today&rsquo;s Daily Prayer
+            </Link>
           </div>
         </section>
 
