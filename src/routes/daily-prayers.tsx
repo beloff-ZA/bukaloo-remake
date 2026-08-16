@@ -36,7 +36,7 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
-export const Route = createFileRoute("/today")({
+export const Route = createFileRoute("/daily-prayers")({
   validateSearch: (search: Record<string, unknown>) => ({
     qr: typeof search["qr"] === "string" ? search["qr"].slice(0, 64) : undefined,
     d: typeof search["d"] === "string" ? search["d"].slice(0, 5) : undefined,

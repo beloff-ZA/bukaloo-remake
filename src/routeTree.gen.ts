@@ -9,24 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TodayRouteImport } from './routes/today'
 import { Route as RamadanRouteImport } from './routes/ramadan'
+import { Route as DailyPrayersRouteImport } from './routes/daily-prayers'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as QBukaDailyRouteImport } from './routes/q.buka-daily'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminAdminRouteImport } from './routes/_admin.admin'
 
-const TodayRoute = TodayRouteImport.update({
-  id: '/today',
-  path: '/today',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RamadanRoute = RamadanRouteImport.update({
   id: '/ramadan',
   path: '/ramadan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyPrayersRoute = DailyPrayersRouteImport.update({
+  id: '/daily-prayers',
+  path: '/daily-prayers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -36,11 +35,6 @@ const AdminRoute = AdminRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QBukaDailyRoute = QBukaDailyRouteImport.update({
-  id: '/q/buka-daily',
-  path: '/q/buka-daily',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTtsRoute = ApiTtsRouteImport.update({
@@ -66,95 +60,88 @@ const AdminAdminRoute = AdminAdminRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
-  '/today': typeof TodayRoute
   '/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/tts': typeof ApiTtsRoute
-  '/q/buka-daily': typeof QBukaDailyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
-  '/today': typeof TodayRoute
   '/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/tts': typeof ApiTtsRoute
-  '/q/buka-daily': typeof QBukaDailyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
+  '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
-  '/today': typeof TodayRoute
   '/_admin/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/tts': typeof ApiTtsRoute
-  '/q/buka-daily': typeof QBukaDailyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/daily-prayers'
     | '/ramadan'
-    | '/today'
     | '/admin'
     | '/admin/login'
     | '/admin/reset-password'
     | '/api/tts'
-    | '/q/buka-daily'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/daily-prayers'
     | '/ramadan'
-    | '/today'
     | '/admin'
     | '/admin/login'
     | '/admin/reset-password'
     | '/api/tts'
-    | '/q/buka-daily'
   id:
     | '__root__'
     | '/'
     | '/_admin'
+    | '/daily-prayers'
     | '/ramadan'
-    | '/today'
     | '/_admin/admin'
     | '/admin/login'
     | '/admin/reset-password'
     | '/api/tts'
-    | '/q/buka-daily'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  DailyPrayersRoute: typeof DailyPrayersRoute
   RamadanRoute: typeof RamadanRoute
-  TodayRoute: typeof TodayRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   ApiTtsRoute: typeof ApiTtsRoute
-  QBukaDailyRoute: typeof QBukaDailyRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/today': {
-      id: '/today'
-      path: '/today'
-      fullPath: '/today'
-      preLoaderRoute: typeof TodayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/ramadan': {
       id: '/ramadan'
       path: '/ramadan'
       fullPath: '/ramadan'
       preLoaderRoute: typeof RamadanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily-prayers': {
+      id: '/daily-prayers'
+      path: '/daily-prayers'
+      fullPath: '/daily-prayers'
+      preLoaderRoute: typeof DailyPrayersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_admin': {
@@ -169,13 +156,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/q/buka-daily': {
-      id: '/q/buka-daily'
-      path: '/q/buka-daily'
-      fullPath: '/q/buka-daily'
-      preLoaderRoute: typeof QBukaDailyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tts': {
@@ -222,12 +202,11 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  DailyPrayersRoute: DailyPrayersRoute,
   RamadanRoute: RamadanRoute,
-  TodayRoute: TodayRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
   ApiTtsRoute: ApiTtsRoute,
-  QBukaDailyRoute: QBukaDailyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
