@@ -246,6 +246,7 @@ export function DayDetail({
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-night-fg/90">{intention}</p>
                   </div>
+                  <ChevronRight aria-hidden="true" className="ml-auto h-4 w-4 shrink-0 text-accent/60" />
                 </div>
               </div>
 
@@ -260,6 +261,20 @@ export function DayDetail({
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-t from-[oklch(0.22_0.08_308_/_0.9)] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[oklch(0.22_0.08_308)] lg:via-[oklch(0.22_0.08_308_/_0.25)] lg:to-transparent"
                 />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+                >
+                  <path
+                    d="M0 100 L0 34 C0 14 8 2 22 2 C36 2 44 14 44 34 L44 100"
+                    fill="none"
+                    stroke="oklch(0.82 0.13 85 / 0.55)"
+                    strokeWidth="0.4"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
               </div>
             </div>
           </div>
