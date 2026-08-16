@@ -195,7 +195,32 @@ function TodayPage() {
           <h1 className="mt-4 font-display text-3xl leading-tight text-gold-engraved sm:text-5xl">
             Today&rsquo;s Verse &amp; Prayer
           </h1>
-          <p className="mt-3 text-sm text-night-muted">{payload.todayLabel}</p>
+          <p className="mt-3 text-sm text-night-muted">{payload.displayLabel}</p>
+          {payload.mode !== "ramadan" && (
+            <div className="mx-auto mt-5 w-full max-w-xs">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-gold-etched">
+                <span>
+                  Day {payload.dayOfYear} of {payload.totalDays}
+                </span>
+                <span className="tabular-nums text-night-muted">
+                  {Math.round((payload.dayOfYear / payload.totalDays) * 100)}%
+                </span>
+              </div>
+              <div
+                className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-label="Progress through the daily prayer journey"
+                aria-valuenow={payload.dayOfYear}
+                aria-valuemin={1}
+                aria-valuemax={payload.totalDays}
+              >
+                <span
+                  className="block h-full rounded-full bg-accent"
+                  style={{ width: `${(payload.dayOfYear / payload.totalDays) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
           <div className="mt-6">
             <Ornament />
           </div>
