@@ -134,13 +134,13 @@ export function DayDetail({
         </div>
 
         <div className="px-5 pb-10 pt-8 text-center sm:px-8 sm:pb-14">
-          <h3 className="text-3xl font-semibold tracking-tight text-gold-gradient sm:text-5xl">
+          <h3 className="font-display text-3xl font-semibold tracking-tight text-gold-engraved sm:text-5xl">
             {day.title}
           </h3>
           <p
             dir="rtl"
             lang="ar"
-            className="mt-5 text-xl leading-loose text-accent sm:text-2xl"
+            className="mt-5 text-xl leading-loose text-gold-engraved sm:text-2xl"
             style={{ fontFamily: ARABIC_FONT }}
           >
             {PRAISE_VERSE_ARABIC}
@@ -150,7 +150,7 @@ export function DayDetail({
             {PRAISE_VERSE}
           </p>
           {day.hasVoiceClip && (
-            <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-accent">
+            <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-etched">
               Imam voice recitation
             </span>
           )}
@@ -160,7 +160,7 @@ export function DayDetail({
       <div className="space-y-8 px-5 py-8 sm:px-8 sm:py-10">
         {/* Reflection */}
         <section className="mx-auto max-w-2xl text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-foreground/60">
             Today&apos;s reflection
           </p>
           <p className="mt-3 text-lg leading-relaxed text-foreground/90 sm:text-xl">{day.message}</p>
@@ -169,12 +169,13 @@ export function DayDetail({
         {/* Reading */}
         <section className="space-y-4">
           <div className="text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-foreground/60">
               Today&apos;s reading
             </p>
+            <hr aria-hidden="true" className="rule-gold mx-auto mt-2 w-40" />
           </div>
 
-          <div className="rounded-2xl border border-accent/40 bg-accent/10 p-5 text-center sm:p-7">
+          <div className="surface-inlay rounded-2xl border border-accent/40 bg-accent/10 p-5 text-center sm:p-7">
             <p
               dir="rtl"
               lang="ar"
@@ -194,7 +195,7 @@ export function DayDetail({
               {extraVerses.map((verse) => (
                 <div
                   key={verse.english}
-                  className="rounded-2xl border border-border bg-secondary/40 p-5 text-center"
+                  className="surface-inlay rounded-2xl border border-accent/25 bg-secondary/40 p-5 text-center"
                 >
                   <p
                     dir="rtl"

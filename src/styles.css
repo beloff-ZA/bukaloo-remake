@@ -61,6 +61,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-hover: var(--whatsapp-hover);
+  --font-display: "Fraunces", "Playfair Display", serif;
 }
 
 :root {
@@ -115,6 +116,24 @@
       oklch(0.42 0.09 330) 100%
     );
     --gradient-gold: linear-gradient(100deg, oklch(0.86 0.13 88), oklch(0.72 0.14 65));
+    --gold-bronze: oklch(0.58 0.11 62);
+    --gold-deep: oklch(0.7 0.14 72);
+    --gold-champagne: oklch(0.88 0.11 92);
+    --gold-highlight: oklch(0.97 0.05 98);
+    --gold-shadow: oklch(0.3 0.06 60 / 0.65);
+    --gradient-gold-engraved: linear-gradient(
+      104deg,
+      var(--gold-bronze) 0%,
+      var(--gold-deep) 18%,
+      var(--gold-champagne) 38%,
+      var(--gold-highlight) 50%,
+      var(--gold-champagne) 62%,
+      var(--gold-deep) 82%,
+      var(--gold-bronze) 100%
+    );
+    --shadow-engrave:
+      inset 0 1px 0 color-mix(in oklab, var(--gold-highlight) 35%, transparent),
+      inset 0 -1px 0 var(--gold-shadow);
     --shadow-elegant: 0 24px 60px -28px color-mix(in oklab, var(--primary) 55%, transparent);
   }
 }
@@ -127,6 +146,55 @@
   background-image: var(--gradient-gold);
   background-clip: text;
   color: transparent;
+}
+
+@utility text-gold-engraved {
+  background-image: var(--gradient-gold-engraved);
+  background-size: 220% 100%;
+  background-position: 18% 0;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 var(--gold-shadow))
+    drop-shadow(0 0 18px color-mix(in oklab, var(--gold-deep) 30%, transparent));
+  animation: gold-sweep 9s ease-in-out infinite;
+}
+
+@utility text-gold-etched {
+  color: var(--gold-champagne);
+  text-shadow:
+    0 1px 0 var(--gold-shadow),
+    0 0 14px color-mix(in oklab, var(--gold-deep) 22%, transparent);
+}
+
+@utility rule-gold {
+  height: 1px;
+  border: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--gold-champagne) 70%, transparent) 50%,
+    transparent
+  );
+}
+
+@utility surface-inlay {
+  box-shadow: var(--shadow-engrave);
+}
+
+@keyframes gold-sweep {
+  0%,
+  100% {
+    background-position: 18% 0;
+  }
+  50% {
+    background-position: 82% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-gold-engraved {
+    animation: none;
+  }
 }
 
 @utility shadow-elegant {

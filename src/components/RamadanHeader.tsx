@@ -13,7 +13,7 @@ export function RamadanHeader({ phase }: RamadanHeaderProps) {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to="/" className="flex items-center gap-3 transition-opacity hover:opacity-80">
           <BukaLogo className="h-10 w-auto" />
-          <span className="hidden text-xs font-medium uppercase tracking-[0.25em] text-foreground/80 sm:inline">
+          <span className="hidden text-xs font-semibold uppercase tracking-[0.25em] text-gold-etched sm:inline">
             QR Experience
           </span>
         </Link>

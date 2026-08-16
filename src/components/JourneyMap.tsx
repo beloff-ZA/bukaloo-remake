@@ -30,13 +30,16 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
 
   return (
     <div className="mx-auto w-full">
-      <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-border pb-3">
-        <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-muted-foreground">
-          The nights
-        </span>
-        <span className="text-[11px] tabular-nums text-muted-foreground">
-          Night {currentDay} / {total}
-        </span>
+      <div className="mb-4">
+        <div className="flex items-baseline justify-between gap-4 pb-2">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+            The nights
+          </span>
+          <span className="text-[11px] tabular-nums text-muted-foreground">
+            Night {currentDay} / {total}
+          </span>
+        </div>
+        <hr aria-hidden="true" className="rule-gold" />
       </div>
 
       <div
