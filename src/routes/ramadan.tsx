@@ -36,7 +36,8 @@ export const Route = createFileRoute("/ramadan")({
   loader: async () => {
     const schedule = await getSchedule();
     // Seasonal only: before the confirmed start, the Ramadan journey is not public.
-    if (schedule.phase === "pre") throw redirect({ to: "/today" });
+    if (schedule.phase === "pre")
+      throw redirect({ to: "/today", search: { qr: undefined, d: undefined } });
     return schedule;
   },
   head: () => ({
