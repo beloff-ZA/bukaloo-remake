@@ -21,6 +21,7 @@ export function JourneyMap() {
           <button
             key={day.day}
             type="button"
+            aria-label={`Day ${day.day}`}
             onClick={() => setSelectedDay(day)}
             className={`group flex flex-col items-center justify-center rounded-xl border p-2 transition hover:shadow-md sm:p-3 ${
               day.hasVoiceClip
