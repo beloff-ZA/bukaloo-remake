@@ -213,7 +213,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className={`-mx-2 overflow-x-auto px-2 pb-4 [scrollbar-width:thin] ${
+          className={`-mx-2 overflow-x-auto px-2 pb-4 hide-scrollbar ${
             cursor === "grabbing" ? "cursor-grabbing select-none" : "cursor-grab"
           }`}
           style={{ paddingTop: ARC_HEIGHT + 8, touchAction: "pan-y" }}
