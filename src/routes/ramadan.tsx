@@ -74,12 +74,12 @@ function RamadanPage() {
         />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-end lg:gap-16">
           <div>
-            <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.35em] text-accent/80">
+            <p className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.35em] text-gold-etched">
               <Moon className="h-4 w-4 -rotate-12 text-accent" />
               Bu-ka Ramadan
             </p>
 
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-gold-gradient sm:text-6xl">
+            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight text-gold-engraved sm:text-6xl">
               {PHASE_LABELS[phase]}
             </h1>
 
@@ -88,11 +88,15 @@ function RamadanPage() {
             </p>
           </div>
 
-          <div className="border-l-2 border-accent/40 pl-5 sm:pl-7">
+          <div className="relative pl-5 sm:pl-7">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-accent/70 to-transparent"
+            />
             <p
               dir="rtl"
               lang="ar"
-              className="text-2xl leading-loose text-accent sm:text-3xl"
+              className="text-2xl leading-loose text-gold-engraved sm:text-3xl"
               style={{ fontFamily: '"Amiri", "Noto Naskh Arabic", serif' }}
             >
               {PRAISE_VERSE_ARABIC}
