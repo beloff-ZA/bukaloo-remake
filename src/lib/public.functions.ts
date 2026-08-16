@@ -30,3 +30,24 @@ export const getSchedule = createServerFn({ method: "GET" }).handler(async () =>
   const { getPublicSchedule } = await import("./content.server");
   return getPublicSchedule();
 });
+
+const visitorInput = (input: { contentItemId: string; visitorId?: string | null }) => ({
+  contentItemId: String(input.contentItemId ?? "").slice(0, 64),
+  visitorId: typeof input.visitorId === "string" ? input.visitorId.slice(0, 64) : null,
+});
+
+/** Safe aggregate: total unique Ameens plus whether this browser already said Ameen. */
+export const getAmeen = createServerFn({ method: "POST" })
+  .inputValidator(visitorInput)
+  .handler(async ({ data }) => {
+    const { getAmeenState } = await import("./reactions.server");
+    return getAmeenState(data.contentItemId, data.visitorId);
+  });
+
+export const sayAmeen = createServerFn({ method: "POST" })
+  .inputValidator(visitorInput)
+  .handler(async ({ data }) => {
+    if (!data.visitorId) return { count: 0, reacted: false, alreadyReacted: false };
+    const { addAmeen } = await import("./reactions.server");
+    return addAmeen(data.contentItemId, data.visitorId);
+  });
