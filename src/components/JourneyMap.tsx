@@ -170,7 +170,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
           type="button"
           onClick={() => scrollBy(-1)}
           aria-label="Scroll days left"
-          className={`absolute left-1 top-1/2 z-20 -translate-y-1/2 rounded-full border border-night-border bg-night-panel p-2.5 text-accent shadow-lg backdrop-blur transition $${
+          className={`absolute left-1 top-1/2 z-20 -translate-y-1/2 rounded-full border border-night-border bg-night-panel p-2.5 text-accent shadow-lg backdrop-blur transition ${
             canScrollLeft ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
