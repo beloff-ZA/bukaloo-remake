@@ -47,3 +47,13 @@ export const ensureYearRoundSlot = createServerFn({ method: "POST" })
     const { createYearRoundSlot } = await import("./admin.server");
     return createYearRoundSlot(context.supabase, context.userId, data.calendarKey);
   });
+
+export const bulkSetContentStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: { ids: string[]; status: ContentStatus; confirm: boolean }) => input,
+  )
+  .handler(async ({ context, data }) => {
+    const { bulkUpdateStatus } = await import("./admin.server");
+    return bulkUpdateStatus(context.supabase, context.userId, data);
+  });
