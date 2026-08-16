@@ -149,13 +149,14 @@ function AdminDashboard() {
               ))}
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
               <Metric label="QR opens" value={data.metrics.qrOpens} />
               <Metric label="Unique visitors (est.)" value={data.metrics.estimatedUniqueVisitors} />
               <Metric label="Content views" value={data.metrics.contentViews} />
               <Metric label="Audio plays" value={data.metrics.audioPlays} />
               <Metric label="Shares" value={data.metrics.shares} />
               <Metric label="Downloads" value={data.metrics.downloads} />
+              <Metric label="Unique Ameen" value={data.metrics.uniqueAmeen} />
             </div>
 
             <p className="mt-4 text-[11px] text-muted-foreground">
@@ -194,6 +195,7 @@ function AdminDashboard() {
         {data && tab === "yearround" && (
           <YearRound
             items={data.yearRound}
+            ameenByContent={data.ameenByContent}
             activeDailyId={data.activeDailyId}
             counts={data.yearRoundCounts}
             todayKey={data.todayKey}
@@ -543,12 +545,14 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
 
 function YearRound({
   items,
+  ameenByContent,
   activeDailyId,
   counts,
   todayKey,
   usingFallback,
 }: {
   items: Dashboard["yearRound"];
+  ameenByContent: Dashboard["ameenByContent"];
   activeDailyId: string | null;
   counts: Dashboard["yearRoundCounts"];
   todayKey: string;
@@ -800,6 +804,11 @@ function YearRound({
                   {i.needs_quran_source && (
                     <span className="rounded-full bg-destructive/15 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-destructive">
                       No source
+                    </span>
+                  )}
+                  {(ameenByContent[i.id] ?? 0) > 0 && (
+                    <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-primary">
+                      {ameenByContent[i.id]} Ameen
                     </span>
                   )}
                   <StatusBadge status={i.status} />

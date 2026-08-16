@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { CalendarDays, ChevronDown, Download, Headphones, Instagram, Moon, Share2, Star } from "lucide-react";
+import { AmeenButton } from "@/components/AmeenButton";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { DailyJourney } from "@/components/DailyJourney";
 import { getToday } from "@/lib/public.functions";
@@ -450,6 +451,7 @@ function TodayPage() {
               <p className="mt-4 text-[17px] italic leading-[1.85] text-night-fg/85">
                 {content.closingPrayer}
               </p>
+              <AmeenButton contentItemId={content.id} />
             </section>
           )}
 
