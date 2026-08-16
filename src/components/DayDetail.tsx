@@ -7,7 +7,7 @@ import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
-import kaabaClose from "@/assets/kaaba-close.png.asset.json";
+import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
 
