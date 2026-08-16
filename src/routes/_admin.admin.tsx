@@ -171,6 +171,10 @@ function AdminDashboard() {
                 · {data.schedule.today} (Africa/Johannesburg)
               </p>
             </div>
+
+            <div className="mt-6">
+              <QrAccessCard active={data.qr.active} />
+            </div>
           </section>
         )}
 
