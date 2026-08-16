@@ -1,0 +1,49 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { AdminContentPatch, CampaignPatch, AnalyticsRange } from "./admin.server";
+
+export const getMyProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { loadProfile } = await import("./admin.server");
+    return loadProfile(context.supabase, context.userId);
+  });
+
+export const activateAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { activateProfile } = await import("./admin.server");
+    return activateProfile(context.supabase, context.userId);
+  });
+
+export const getDashboard = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { range: AnalyticsRange }) => input)
+  .handler(async ({ context, data }) => {
+    const { loadDashboard } = await import("./admin.server");
+    return loadDashboard(context.supabase, context.userId, data.range);
+  });
+
+export const saveCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: CampaignPatch) => input)
+  .handler(async ({ context, data }) => {
+    const { updateCampaign } = await import("./admin.server");
+    return updateCampaign(context.supabase, context.userId, data);
+  });
+
+export const saveContentItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: AdminContentPatch) => input)
+  .handler(async ({ context, data }) => {
+    const { updateContentItem } = await import("./admin.server");
+    return updateContentItem(context.supabase, context.userId, data);
+  });
+
+export const ensureYearRoundSlot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { calendarKey: string }) => input)
+  .handler(async ({ context, data }) => {
+    const { createYearRoundSlot } = await import("./admin.server");
+    return createYearRoundSlot(context.supabase, context.userId, data.calendarKey);
+  });

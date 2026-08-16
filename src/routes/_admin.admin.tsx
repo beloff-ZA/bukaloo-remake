@@ -1,0 +1,598 @@
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { BukaLogo } from "@/components/BukaLogo";
+import {
+  getDashboard,
+  saveCampaign,
+  saveContentItem,
+  ensureYearRoundSlot,
+} from "@/lib/admin.functions";
+import type { AnalyticsRange } from "@/lib/admin.server";
+
+export const Route = createFileRoute("/_admin/admin")({
+  head: () => ({
+    meta: [
+      { title: "Admin dashboard — Bu-ka" },
+      { name: "description", content: "Bu-ka content and analytics platform." },
+      { property: "og:title", content: "Admin dashboard — Bu-ka" },
+      { property: "og:description", content: "Bu-ka content and analytics platform." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AdminDashboard,
+});
+
+type Tab = "overview" | "campaign" | "content" | "yearround";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "campaign", label: "Ramadan campaign" },
+  { id: "content", label: "Content calendar" },
+  { id: "yearround", label: "Year-round" },
+];
+
+const RANGES: { id: AnalyticsRange; label: string }[] = [
+  { id: "today", label: "Today" },
+  { id: "7d", label: "7 days" },
+  { id: "30d", label: "30 days" },
+];
+
+const input =
+  "w-full rounded-lg border border-accent/40 bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
+const label = "text-[11px] font-medium uppercase tracking-[0.2em] text-foreground/70";
+const card = "rounded-2xl border border-accent/30 bg-card p-5 shadow-sm";
+
+function AdminDashboard() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [tab, setTab] = useState<Tab>("overview");
+  const [range, setRange] = useState<AnalyticsRange>("7d");
+
+  const dashboard = useQuery({
+    queryKey: ["admin-dashboard", range],
+    queryFn: () => getDashboard({ data: { range } }),
+    retry: false,
+  });
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/admin/login", replace: true });
+  }
+
+  if (dashboard.isError) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className={`${card} max-w-md text-center`}>
+          <h1 className="text-base font-semibold text-foreground">Access denied</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your account does not have an active Bu-ka admin, content or analyst profile.
+          </p>
+          <button onClick={signOut} className="mt-6 text-xs uppercase tracking-[0.2em] text-primary hover:underline">
+            Sign out
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const data = dashboard.data;
+
+  return (
+    <main className="min-h-screen bg-background">
+      <header className="border-b border-accent/30 bg-card">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+          <div className="flex items-center gap-3">
+            <BukaLogo className="h-10 w-auto max-w-[90px]" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary/70">
+              Admin
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-foreground/70">
+            {data?.profile && (
+              <span className="hidden sm:inline">
+                {data.profile.display_name ?? data.profile.email} · {data.profile.role}
+              </span>
+            )}
+            <button
+              onClick={signOut}
+              className="rounded-full border border-accent/40 px-3 py-1.5 text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              aria-current={tab === t.id}
+              className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs transition ${
+                tab === t.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-foreground/70 hover:bg-primary/5"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        {dashboard.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+
+        {data && tab === "overview" && (
+          <section>
+            <div className="flex flex-wrap items-center gap-2">
+              {RANGES.map((r) => (
+                <button
+                  key={r.id}
+                  onClick={() => setRange(r.id)}
+                  className={`rounded-full border px-3 py-1.5 text-xs transition ${
+                    range === r.id
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-accent/40 text-foreground/70 hover:bg-primary/5"
+                  }`}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <Metric label="QR opens" value={data.metrics.qrOpens} />
+              <Metric label="Unique visitors (est.)" value={data.metrics.estimatedUniqueVisitors} />
+              <Metric label="Content views" value={data.metrics.contentViews} />
+              <Metric label="Audio plays" value={data.metrics.audioPlays} />
+              <Metric label="Shares" value={data.metrics.shares} />
+              <Metric label="Downloads" value={data.metrics.downloads} />
+            </div>
+
+            <p className="mt-4 text-[11px] text-muted-foreground">
+              Unique visitor counts are estimated from anonymous device identifiers. No names,
+              emails or IP addresses are collected.
+            </p>
+
+            <div className={`${card} mt-8`}>
+              <h2 className="text-sm font-semibold text-foreground">Current public state</h2>
+              <p className="mt-2 text-sm text-foreground/80">
+                {data.schedule.phase === "during"
+                  ? `Ramadan day ${data.schedule.dayNumber} of ${data.schedule.length}`
+                  : data.schedule.phase === "pre"
+                    ? "Before Ramadan — year-round experience"
+                    : "After Ramadan — year-round experience"}{" "}
+                · {data.schedule.today} (Africa/Johannesburg)
+              </p>
+            </div>
+          </section>
+        )}
+
+        {data && tab === "campaign" && data.campaign && (
+          <CampaignControl campaign={data.campaign} scheduleLabel={data.schedule} />
+        )}
+
+        {data && tab === "content" && <ContentCalendar days={data.days} />}
+
+        {data && tab === "yearround" && <YearRound items={data.yearRound} />}
+      </div>
+    </main>
+  );
+}
+
+function Metric({ label: name, value }: { label: string; value: number }) {
+  return (
+    <div className={card}>
+      <p className="text-[10px] uppercase tracking-[0.18em] text-foreground/60">{name}</p>
+      <p className="mt-2 font-display text-2xl text-primary">{value.toLocaleString()}</p>
+    </div>
+  );
+}
+
+type Dashboard = Awaited<ReturnType<typeof getDashboard>>;
+
+function CampaignControl({
+  campaign,
+  scheduleLabel,
+}: {
+  campaign: NonNullable<Dashboard["campaign"]>;
+  scheduleLabel: Dashboard["schedule"];
+}) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({
+    expected_start_date: campaign.expected_start_date ?? "",
+    actual_start_date: campaign.actual_start_date ?? "",
+    actual_end_date: campaign.actual_end_date ?? "",
+    end_confirmed: campaign.end_confirmed,
+    ramadan_length: campaign.ramadan_length ?? 30,
+  });
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      saveCampaign({
+        data: {
+          id: campaign.id,
+          expected_start_date: form.expected_start_date || null,
+          actual_start_date: form.actual_start_date || null,
+          actual_end_date: form.actual_end_date || null,
+          end_confirmed: form.end_confirmed,
+          ramadan_length: Number(form.ramadan_length),
+        },
+      }),
+    onSuccess: (result) => {
+      setFeedback(result.message);
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+
+  return (
+    <section className={`${card} max-w-2xl`}>
+      <h2 className="text-sm font-semibold text-foreground">Ramadan campaign control</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Times are evaluated in {campaign.timezone}.
+      </p>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Field label="Expected start date">
+          <input
+            type="date"
+            className={input}
+            value={form.expected_start_date}
+            onChange={(e) => setForm({ ...form, expected_start_date: e.target.value })}
+          />
+        </Field>
+        <Field label="Actual confirmed start">
+          <input
+            type="date"
+            className={input}
+            value={form.actual_start_date}
+            onChange={(e) => setForm({ ...form, actual_start_date: e.target.value })}
+          />
+        </Field>
+        <Field label="Actual end date">
+          <input
+            type="date"
+            className={input}
+            value={form.actual_end_date}
+            onChange={(e) => setForm({ ...form, actual_end_date: e.target.value })}
+          />
+        </Field>
+        <Field label="Ramadan length">
+          <select
+            className={input}
+            value={form.ramadan_length}
+            onChange={(e) => setForm({ ...form, ramadan_length: Number(e.target.value) })}
+          >
+            <option value={29}>29 days</option>
+            <option value={30}>30 days</option>
+          </select>
+        </Field>
+      </div>
+
+      <label className="mt-5 flex items-center gap-2 text-sm text-foreground/80">
+        <input
+          type="checkbox"
+          checked={form.end_confirmed}
+          onChange={(e) => setForm({ ...form, end_confirmed: e.target.checked })}
+        />
+        End of Ramadan confirmed
+      </label>
+
+      <p className="mt-5 rounded-lg bg-primary/5 px-3 py-2 text-xs text-foreground/80">
+        Current calculated public state:{" "}
+        <strong>
+          {scheduleLabel.phase === "during"
+            ? `Day ${scheduleLabel.dayNumber} of ${scheduleLabel.length}`
+            : scheduleLabel.phase}
+        </strong>{" "}
+        on {scheduleLabel.today}
+      </p>
+
+      {feedback && (
+        <p role="status" className="mt-4 text-xs text-foreground/80">
+          {feedback}
+        </p>
+      )}
+
+      <button
+        onClick={() => mutation.mutate()}
+        disabled={mutation.isPending}
+        className="mt-6 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+      >
+        {mutation.isPending ? "Saving…" : "Save schedule"}
+      </button>
+    </section>
+  );
+}
+
+function Field({ label: name, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <span className={label}>{name}</span>
+      {children}
+    </div>
+  );
+}
+
+function ContentCalendar({ days }: { days: Dashboard["days"] }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  return (
+    <section>
+      <h2 className="text-sm font-semibold text-foreground">
+        Ramadan content calendar ({days.length} days)
+      </h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Admin preview shows every day, including future days. This does not unlock them publicly.
+      </p>
+      <div className="mt-5 space-y-2">
+        {days.map((day) => (
+          <div key={day.id} className="rounded-2xl border border-accent/30 bg-card">
+            <button
+              onClick={() => setOpenId(openId === day.id ? null : day.id)}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+            >
+              <span className="text-sm text-foreground">
+                <span className="text-primary/70">Day {day.day_number}</span> · {day.title}
+              </span>
+              <StatusBadge status={day.status} />
+            </button>
+            {openId === day.id && <ContentEditor item={day} />}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.15em] text-foreground/70">
+      {status}
+    </span>
+  );
+}
+
+function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({
+    reflection: item.reflection ?? "",
+    guided_opening: item.guided_opening ?? "",
+    closing_prayer: item.closing_prayer ?? "",
+    image_url: item.image_url ?? "",
+    audio_enabled: item.audio_enabled,
+    status: item.status,
+  });
+  const [quranUnlocked, setQuranUnlocked] = useState(false);
+  const [quran, setQuran] = useState({
+    quran_arabic: item.quran_arabic ?? "",
+    quran_translation: item.quran_translation ?? "",
+    quran_reference: item.quran_reference ?? "",
+  });
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      saveContentItem({
+        data: {
+          id: item.id,
+          reflection: form.reflection,
+          guided_opening: form.guided_opening || null,
+          closing_prayer: form.closing_prayer || null,
+          image_url: form.image_url || null,
+          audio_enabled: form.audio_enabled,
+          status: form.status,
+          ...(quranUnlocked
+            ? { ...quran, confirmQuranEdit: true }
+            : {}),
+        },
+      }),
+    onSuccess: (result) => {
+      setFeedback(result.message);
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+
+  return (
+    <div className="space-y-4 border-t border-accent/25 px-4 py-5">
+      <Field label="Reflection">
+        <textarea
+          rows={4}
+          className={input}
+          value={form.reflection}
+          onChange={(e) => setForm({ ...form, reflection: e.target.value })}
+        />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Guided opening">
+          <textarea
+            rows={2}
+            className={input}
+            value={form.guided_opening}
+            onChange={(e) => setForm({ ...form, guided_opening: e.target.value })}
+          />
+        </Field>
+        <Field label="Closing prayer">
+          <textarea
+            rows={2}
+            className={input}
+            value={form.closing_prayer}
+            onChange={(e) => setForm({ ...form, closing_prayer: e.target.value })}
+          />
+        </Field>
+        <Field label="Image URL">
+          <input
+            className={input}
+            value={form.image_url}
+            onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+          />
+        </Field>
+        <Field label="Status">
+          <select
+            className={input}
+            value={form.status}
+            onChange={(e) =>
+              setForm({ ...form, status: e.target.value as typeof form.status })
+            }
+          >
+            <option value="draft">Draft</option>
+            <option value="review">Review</option>
+            <option value="approved">Approved</option>
+            <option value="published">Published</option>
+          </select>
+        </Field>
+      </div>
+
+      <label className="flex items-center gap-2 text-sm text-foreground/80">
+        <input
+          type="checkbox"
+          checked={form.audio_enabled}
+          onChange={(e) => setForm({ ...form, audio_enabled: e.target.checked })}
+        />
+        Audio enabled
+      </label>
+
+      <div className="rounded-xl border border-accent/40 bg-primary/5 p-4">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-foreground/70">Quran text</p>
+        <p dir="rtl" lang="ar" className="mt-3 text-lg leading-loose text-primary" style={{ fontFamily: "Amiri, serif" }}>
+          {quran.quran_arabic}
+        </p>
+        <p className="mt-2 text-sm text-foreground/80">{quran.quran_translation}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{quran.quran_reference}</p>
+
+        {!quranUnlocked ? (
+          <button
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Quran text is sacred content. Editing it requires religious verification before publishing. Continue?",
+                )
+              ) {
+                setQuranUnlocked(true);
+              }
+            }}
+            className="mt-4 rounded-full border border-accent/50 px-3 py-1.5 text-xs text-primary transition hover:bg-primary/10"
+          >
+            Enable Quran editing
+          </button>
+        ) : (
+          <div className="mt-4 space-y-3">
+            <p className="text-xs text-destructive">
+              Warning: changes to Quran text must be verified before publishing.
+            </p>
+            <textarea
+              rows={2}
+              dir="rtl"
+              className={input}
+              value={quran.quran_arabic}
+              onChange={(e) => setQuran({ ...quran, quran_arabic: e.target.value })}
+            />
+            <textarea
+              rows={2}
+              className={input}
+              value={quran.quran_translation}
+              onChange={(e) => setQuran({ ...quran, quran_translation: e.target.value })}
+            />
+            <input
+              className={input}
+              value={quran.quran_reference}
+              onChange={(e) => setQuran({ ...quran, quran_reference: e.target.value })}
+            />
+          </div>
+        )}
+      </div>
+
+      {feedback && <p role="status" className="text-xs text-foreground/80">{feedback}</p>}
+
+      <button
+        onClick={() => mutation.mutate()}
+        disabled={mutation.isPending}
+        className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+      >
+        {mutation.isPending ? "Saving…" : "Save day"}
+      </button>
+    </div>
+  );
+}
+
+function YearRound({ items }: { items: Dashboard["yearRound"] }) {
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState<"all" | "missing" | "draft" | "review" | "approved">("all");
+  const [date, setDate] = useState("");
+
+  const create = useMutation({
+    mutationFn: () => ensureYearRoundSlot({ data: { calendarKey: date } }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] }),
+  });
+
+  const filtered = items.filter((i) => {
+    if (filter === "all") return true;
+    if (filter === "missing") return !i.title;
+    return i.status === filter;
+  });
+
+  return (
+    <section>
+      <h2 className="text-sm font-semibold text-foreground">Year-round daily content</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Slots are created on demand as empty drafts. No Quran text or prayers are generated
+        automatically — every entry is written and reviewed by a person.
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-end gap-3">
+        <Field label="Create a slot for">
+          <input type="date" className={input} value={date} onChange={(e) => setDate(e.target.value)} />
+        </Field>
+        <button
+          onClick={() => create.mutate()}
+          disabled={!date || create.isPending}
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+        >
+          Add draft slot
+        </button>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        {(["all", "missing", "draft", "review", "approved"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`rounded-full border px-3 py-1.5 text-xs capitalize transition ${
+              filter === f
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-accent/40 text-foreground/70 hover:bg-primary/5"
+            }`}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="mt-6 text-sm text-muted-foreground">No year-round slots yet.</p>
+      ) : (
+        <ul className="mt-5 space-y-2">
+          {filtered.map((i) => (
+            <li
+              key={i.id}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-card px-4 py-3"
+            >
+              <span className="text-sm text-foreground">
+                <span className="text-primary/70">{i.calendar_key}</span> ·{" "}
+                {i.title || <em className="text-muted-foreground">Empty draft</em>}
+              </span>
+              <StatusBadge status={i.status} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

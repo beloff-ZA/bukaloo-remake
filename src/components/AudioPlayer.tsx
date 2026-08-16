@@ -7,9 +7,10 @@ interface AudioPlayerProps {
   title: string;
   caption?: string;
   segments?: { lang: "ar" | "en"; text: string }[];
+  onPlay?: () => void;
 }
 
-export function AudioPlayer({ text, title, caption, segments }: AudioPlayerProps) {
+export function AudioPlayer({ text, title, caption, segments, onPlay }: AudioPlayerProps) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [error, setError] = useState<string | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -76,6 +77,7 @@ export function AudioPlayer({ text, title, caption, segments }: AudioPlayerProps
   }, [text, segments]);
 
   const play = useCallback(async () => {
+    onPlay?.();
     setError(null);
     setState("loading");
 
@@ -159,7 +161,7 @@ export function AudioPlayer({ text, title, caption, segments }: AudioPlayerProps
       if (controller.signal.aborted) return;
       fallback();
     }
-  }, [text, fallback]);
+  }, [text, fallback, onPlay]);
 
   const active = state !== "idle";
 
