@@ -1,59 +1,113 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { Lock } from "lucide-react";
-import { DayDetail } from "@/components/DayDetail";
-import { dayMessages, type DayMessage } from "@/lib/ramadan-data";
+import { MoonPhase } from "@/components/MoonPhase";
+import { dayMessages } from "@/lib/ramadan-data";
+import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 
-const UNLOCKED_DAY = 1;
+interface JourneyMapProps {
+  selectedDay: number;
+  currentDay: number;
+  onSelectDay: (day: number) => void;
+}
 
-export function JourneyMap() {
-  const [selectedDay, setSelectedDay] = useState<DayMessage | null>(null);
+const ARC_HEIGHT = 44;
+
+export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapProps) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = activeRef.current;
+    const scroller = scrollerRef.current;
+    if (!el || !scroller) return;
+    scroller.scrollTo({
+      left: el.offsetLeft - scroller.clientWidth / 2 + el.clientWidth / 2,
+      behavior: "smooth",
+    });
+  }, [selectedDay]);
+
+  const total = dayMessages.length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
-      <div className="mb-8 text-center">
+    <div className="mx-auto w-full">
+      <div className="mb-6 text-center">
         <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Ramadan Journey Map
+          The Moon&apos;s Journey
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Thirty days, thirty reflections. Open a day to read, listen and share.
+          Follow the crescent as it grows and fades across the thirty nights. Today&apos;s moon opens
+          on its own — past nights stay open to revisit.
         </p>
       </div>
 
-      <div className="grid grid-cols-5 gap-2 sm:grid-cols-6 md:grid-cols-10 md:gap-3">
-        {dayMessages.map((day) => {
-          const isLocked = day.day !== UNLOCKED_DAY;
-          return (
-            <button
-              key={day.day}
-              type="button"
-              aria-label={isLocked ? `Day ${day.day} locked` : `Day ${day.day}`}
-              disabled={isLocked}
-              onClick={() => !isLocked && setSelectedDay(day)}
-              className={`group relative flex aspect-square flex-col items-center justify-center rounded-2xl border p-2 transition duration-200 sm:p-3 ${
-                isLocked
-                  ? "cursor-not-allowed border-border/60 bg-muted/30 text-muted-foreground"
-                  : "border-accent/60 bg-accent/10 text-foreground shadow-sm hover:-translate-y-0.5 hover:border-accent hover:bg-accent/20 hover:shadow-elegant"
-              }`}
-            >
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Day</span>
-              <span className="text-lg font-semibold sm:text-xl">{day.day}</span>
-              {isLocked ? (
-                <Lock className="mt-1 h-3 w-3 text-muted-foreground" aria-hidden="true" />
-              ) : day.hasVoiceClip ? (
-                <span className="mt-1 text-[9px] font-medium uppercase tracking-wider text-primary">
-                  Voice
+      <div
+        ref={scrollerRef}
+        className="-mx-2 overflow-x-auto px-2 pb-4 [scrollbar-width:thin]"
+        style={{ paddingTop: ARC_HEIGHT + 8 }}
+      >
+        <div className="flex min-w-max items-end gap-2 sm:gap-3">
+          {dayMessages.map((day, index) => {
+            const isLocked = day.day > currentDay;
+            const isToday = day.day === currentDay;
+            const isSelected = day.day === selectedDay;
+            const lift = Math.sin((Math.PI * index) / (total - 1)) * ARC_HEIGHT;
+            const { name } = getMoonPhase(day.day);
+
+            return (
+              <button
+                key={day.day}
+                ref={isSelected ? activeRef : undefined}
+                type="button"
+                disabled={isLocked}
+                onClick={() => !isLocked && onSelectDay(day.day)}
+                title={`Day ${day.day} · ${name}${isLocked ? " · locked" : ""}`}
+                aria-label={
+                  isLocked
+                    ? `Day ${day.day}, ${name}, unlocks ${formatDayDate(day.day)}`
+                    : `Day ${day.day}, ${name}`
+                }
+                aria-current={isSelected ? "true" : undefined}
+                style={{ transform: `translateY(-${lift}px)` }}
+                className={`relative flex w-[58px] shrink-0 flex-col items-center gap-1 rounded-2xl border px-1.5 py-2 transition duration-200 sm:w-[66px] ${
+                  isLocked
+                    ? "cursor-not-allowed border-border/50 bg-muted/20 text-muted-foreground"
+                    : isSelected
+                      ? "border-accent bg-accent/20 text-accent-foreground shadow-elegant"
+                      : "border-accent/40 bg-accent/5 text-foreground hover:-translate-y-1 hover:border-accent hover:bg-accent/15"
+                }`}
+              >
+                <span className="text-[9px] uppercase tracking-widest text-muted-foreground">
+                  Day
                 </span>
-              ) : null}
-            </button>
-          );
-        })}
+                <span className="text-sm font-semibold leading-none">{day.day}</span>
+                <span
+                  className={`relative flex items-center justify-center ${
+                    isLocked ? "text-muted-foreground" : "text-accent"
+                  }`}
+                >
+                  {isToday && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 -m-1 animate-ping rounded-full border border-accent/70"
+                    />
+                  )}
+                  <MoonPhase day={day.day} size={30} dim={isLocked} />
+                </span>
+                {isLocked && <Lock className="h-3 w-3" aria-hidden="true" />}
+                {isToday && (
+                  <span className="text-[8px] font-semibold uppercase tracking-widest text-primary">
+                    Today
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {selectedDay && (
-        <div className="mt-8">
-          <DayDetail day={selectedDay} onClose={() => setSelectedDay(null)} />
-        </div>
-      )}
+      <p className="mt-1 text-center text-[11px] text-muted-foreground">
+        Swipe the sky to look back over the nights you have already fasted.
+      </p>
     </div>
   );
 }
