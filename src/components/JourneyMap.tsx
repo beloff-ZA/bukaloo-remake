@@ -32,10 +32,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
     <div className="mx-auto w-full">
       <div className="mb-4">
         <div className="flex items-baseline justify-between gap-4 pb-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
-            The nights
-          </span>
-          <span className="text-[11px] tabular-nums text-muted-foreground">
+          <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
             Night {currentDay} / {total}
           </span>
         </div>
