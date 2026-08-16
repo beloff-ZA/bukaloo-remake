@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { AdminContentPatch, CampaignPatch, AnalyticsRange } from "./admin.server";
+import type { Database } from "@/integrations/supabase/types";
+
+type ContentStatus = Database["public"]["Enums"]["content_status"];
 
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
