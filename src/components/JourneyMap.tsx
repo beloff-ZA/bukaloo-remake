@@ -51,7 +51,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay }: JourneyMapP
             const isToday = day.day === currentDay;
             const isSelected = day.day === selectedDay;
             const lift = Math.sin((Math.PI * index) / (total - 1)) * ARC_HEIGHT;
-            const liftPx = lift.toFixed(2);
+            const liftPx = Math.round(lift);
             const { name } = getMoonPhase(day.day);
 
             return (
