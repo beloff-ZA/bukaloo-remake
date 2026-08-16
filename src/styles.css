@@ -154,16 +154,27 @@
   background-position: 18% 0;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 0 var(--gold-shadow))
-    drop-shadow(0 0 18px color-mix(in oklab, var(--gold-deep) 30%, transparent));
+  /* chiselled: dark bevel cut above, catching light below */
+  filter: drop-shadow(0 -1px 0 color-mix(in oklab, var(--gold-shadow) 90%, black))
+    drop-shadow(0 1px 0 color-mix(in oklab, var(--gold-highlight) 60%, transparent))
+    drop-shadow(0 2px 1px color-mix(in oklab, var(--gold-shadow) 70%, transparent))
+    drop-shadow(0 0 22px color-mix(in oklab, var(--gold-deep) 26%, transparent));
   animation: gold-sweep 9s ease-in-out infinite;
 }
 
 @utility text-gold-etched {
-  color: var(--gold-champagne);
+  color: color-mix(in oklab, var(--gold-champagne) 88%, var(--gold-bronze));
   text-shadow:
-    0 1px 0 var(--gold-shadow),
-    0 0 14px color-mix(in oklab, var(--gold-deep) 22%, transparent);
+    0 -1px 0 color-mix(in oklab, var(--gold-shadow) 95%, black),
+    0 1px 0 color-mix(in oklab, var(--gold-highlight) 55%, transparent),
+    0 2px 2px color-mix(in oklab, var(--gold-shadow) 55%, transparent);
+}
+
+@utility text-engraved {
+  color: color-mix(in oklab, currentColor 100%, transparent);
+  text-shadow:
+    0 -1px 0 color-mix(in oklab, black 45%, transparent),
+    0 1px 0 color-mix(in oklab, white 55%, transparent);
 }
 
 @utility rule-gold {
