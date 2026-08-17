@@ -110,19 +110,20 @@ function RamadanPage() {
 
         <section className="relative mx-auto max-w-5xl px-5 pb-10 pt-14 sm:pt-20">
           {/* Decorative Cape sunset / Bo-Kaap horizon, kept soft and behind the copy. */}
-          <img
-            src={capeHorizon}
-            alt=""
+          <div
             aria-hidden="true"
-            width={1600}
-            height={533}
-            loading="lazy"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full select-none opacity-25"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[120px] select-none opacity-70 sm:h-[180px]"
             style={{
-              maskImage:
-                "linear-gradient(to top, transparent 0%, rgba(0,0,0,0.9) 30%, rgba(0,0,0,0.6) 70%, transparent 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to top, transparent 0%, rgba(0,0,0,0.9) 30%, rgba(0,0,0,0.6) 70%, transparent 100%)",
+              backgroundImage:
+                "linear-gradient(to top, oklch(0.86 0.13 88 / 0.34), oklch(0.62 0.16 330 / 0.22) 55%, transparent)",
+              maskImage: `url(${capeHorizon})`,
+              WebkitMaskImage: `url(${capeHorizon})`,
+              maskSize: "100% 100%",
+              WebkitMaskSize: "100% 100%",
+              maskRepeat: "no-repeat",
+              WebkitMaskRepeat: "no-repeat",
+              maskPosition: "bottom",
+              WebkitMaskPosition: "bottom",
             }}
           />
 
