@@ -24,8 +24,8 @@ const HEADLINES: Record<string, string> = {
 };
 
 const DESCRIPTIONS: Record<string, string> = {
-  pre: "Thirty nights of reflection, verses and voice-guided prayer.",
-  during: "Thirty nights of reflection, verses and voice-guided prayer.",
+  pre: "30 nights of reflection.",
+  during: "30 nights of reflection.",
   post: "Thank you for walking the thirty nights with Bu-Ka.",
 };
 
