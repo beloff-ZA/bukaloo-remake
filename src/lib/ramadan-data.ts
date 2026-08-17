@@ -15,21 +15,6 @@ export const PRAISE_VERSE =
 
 export const PRAISE_VERSE_ARABIC = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ";
 
-export interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: string;
-  tag?: string;
-}
-
-export interface RetailerOffer {
-  id: string;
-  retailer: string;
-  offer: string;
-  description: string;
-}
-
 export const PHASE_LABELS: Record<Phase, string> = {
   during: "During Ramadan",
   post: "Post-Ramadan",
@@ -37,7 +22,7 @@ export const PHASE_LABELS: Record<Phase, string> = {
 
 export const PHASE_DESCRIPTIONS: Record<Phase, string> = {
   during: "Daily extended messages and the Ramadan journey map.",
-  post: "Return to the Bu-ka homepage, products, and follow-up offers.",
+  post: "A closing Eid reflection to complete the journey.",
 };
 
 export const DEFAULT_PHASE: Phase = "during";
@@ -309,56 +294,5 @@ export const dayMessages: DayMessage[] = [
     quranMessage: "\"And that you should exalt the greatness of Allah for [the favor] by which He has guided you.\" – Quran 2:185",
     quranArabic: "وَلِتُكْمِلُوا الْعِدَّةَ وَلِتُكَبِّرُوا اللَّهَ عَلَىٰ مَا هَدَاكُمْ",
     hasVoiceClip: false,
-  },
-];
-
-export const products: Product[] = [
-  {
-    id: "ramadan-calendar",
-    name: "Bu-ka Ramadan Calendar",
-    description: "A beautifully crafted 30-day calendar filled with premium South African confectionery.",
-    price: "R 249.00",
-    tag: "Best seller",
-  },
-  {
-    id: "eid-gift-box",
-    name: "Eid Gift Box",
-    description: "A curated selection of treats perfect for sharing at Eid gatherings.",
-    price: "R 189.00",
-    tag: "Gift ready",
-  },
-  {
-    id: "family-share-tin",
-    name: "Family Share Tin",
-    description: "A generous tin of assorted sweets for the whole family to enjoy.",
-    price: "R 329.00",
-    tag: "Bulk value",
-  },
-  {
-    id: "chocolate-dates",
-    name: "Chocolate Dates",
-    description: "Plump dates coated in smooth, locally made chocolate.",
-    price: "R 99.00",
-  },
-];
-
-export const retailerOffers: RetailerOffer[] = [
-  {
-    id: "checkers",
-    retailer: "Checkers",
-    offer: "Early-bird Ramadan bundle",
-    description: "Pre-order the Bu-ka Ramadan Calendar and save 15% before stocks arrive in-store.",
-  },
-  {
-    id: "pnp",
-    retailer: "Pick n Pay",
-    offer: "Family Share Tin special",
-    description: "Buy two Family Share Tins and receive a complimentary Eid Gift Box while stocks last.",
-  },
-  {
-    id: "spar",
-    retailer: "SPAR",
-    offer: "In-store tasting event",
-    description: "Visit participating SPAR stores on select weekends for free samples and exclusive vouchers.",
   },
 ];
