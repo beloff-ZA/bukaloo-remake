@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createParser } from "eventsource-parser";
-import { Loader2, Pause, Play, Volume2 } from "lucide-react";
+import { Loader2, Pause, Play } from "lucide-react";
 
 interface AudioPlayerProps {
   text: string;
