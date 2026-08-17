@@ -274,6 +274,7 @@ export const dayMessages: DayMessage[] = [
     quranMessage: "\"Indeed, We sent the Qur'an down during the Night of Decree. And what can make you know what the Night of Decree is? The Night of Decree is better than a thousand months.\" – Quran 97:1-3",
     quranArabic: "إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ",
     hasVoiceClip: false,
+    flapMessage: "Laylatul Qadr is the night of power",
   },
   {
     day: 28,
@@ -298,5 +299,6 @@ export const dayMessages: DayMessage[] = [
     quranMessage: "\"And that you should exalt the greatness of Allah for [the favor] by which He has guided you.\" – Quran 2:185",
     quranArabic: "وَلِتُكْمِلُوا الْعِدَّةَ وَلِتُكَبِّرُوا اللَّهَ عَلَىٰ مَا هَدَاكُمْ",
     hasVoiceClip: false,
+    flapMessage: "Eid Mubarak! Have a blessed celebration",
   },
 ];
