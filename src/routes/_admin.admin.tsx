@@ -355,8 +355,8 @@ function ContentCalendar({ days }: { days: Dashboard["days"] }) {
       </p>
       <p className="mt-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-xs text-muted-foreground">
         Prototype test set: Days 1, 3, 27 and 30 use client-verified box-flap copy. Days 1 and 3 are
-        audio ready; Days 27 and 30 are content test only, audio pending. All other days await
-        client-reviewed alignment.
+        voice flow ready with approved clips pending. Days 27 and 30 are content test only, audio
+        pending. All other days await client-reviewed alignment.
       </p>
       <div className="mt-5 space-y-2">
         {days.map((day) => (
@@ -367,7 +367,7 @@ function ContentCalendar({ days }: { days: Dashboard["days"] }) {
             >
               <span className="min-w-0 text-sm text-foreground">
                 <span className="text-primary/70">Day {day.day_number}</span> · {day.title}
-                <PrototypeTag day={day.day_number} />
+                <PrototypeTag item={day} />
               </span>
               <StatusBadge status={day.status} />
             </button>
@@ -380,13 +380,14 @@ function ContentCalendar({ days }: { days: Dashboard["days"] }) {
 }
 
 /** Marks the current client-verified prototype test set and its audio readiness. */
-function PrototypeTag({ day }: { day: number | null }) {
-  const audioReady = day === 1 || day === 3;
-  const contentOnly = day === 27 || day === 30;
-  if (!audioReady && !contentOnly) return null;
+function PrototypeTag({ item }: { item: Dashboard["days"][number] }) {
+  const day = item.day_number;
+  if (day !== 1 && day !== 3 && day !== 27 && day !== 30) return null;
   return (
     <span className="ml-2 inline-block rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-foreground/80">
-      {audioReady ? "Prototype · Audio ready" : "Prototype · Content test only, audio pending"}
+      {day === 1 || day === 3
+        ? "Prototype · Voice flow ready · approved clip pending"
+        : "Prototype · Content test only · audio pending"}
     </span>
   );
 }
