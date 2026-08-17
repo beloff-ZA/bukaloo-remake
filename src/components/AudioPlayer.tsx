@@ -17,8 +17,8 @@ interface AudioPlayerProps {
 
 export function AudioPlayer({
   text,
-  title,
-  caption,
+  title: _title,
+  caption: _caption,
   onPlay,
   autoStart = false,
   onBlocked,
