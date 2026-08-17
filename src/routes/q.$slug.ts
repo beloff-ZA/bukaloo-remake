@@ -36,6 +36,18 @@ export const Route = createFileRoute("/q/$slug")({
           ? qr.destination_path
           : "/ramadan?day=1";
         const target = new URL(destination, url.origin);
+
+        // The permanent QR always opens the latest unlocked night, never a
+        // hard-coded day stored on the campaign.
+        if (target.pathname === "/ramadan") {
+          const { getPublicSchedule } = await import("@/lib/content.server");
+          const { currentUnlockedDay } = await import("@/lib/schedule");
+          const schedule = await getPublicSchedule();
+          const day = currentUnlockedDay(schedule);
+          if (day >= 1) target.searchParams.set("day", String(day));
+          else target.searchParams.delete("day");
+        }
+
         target.searchParams.set("qr", slug);
         return Response.redirect(target.toString(), 302);
       },
