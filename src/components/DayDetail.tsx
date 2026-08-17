@@ -262,9 +262,29 @@ export function DayDetail({
 
         <div className="px-5 pb-12 pt-24 text-center sm:px-8 sm:pb-16 sm:pt-40">
           <h3 className="font-display text-4xl font-semibold tracking-tight text-gold-engraved sm:text-6xl">
-            {day.title}
+            {stage?.title ?? day.title}
           </h3>
+          {stage?.subtitle && (
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.34em] text-gold-etched">
+              {stage.subtitle}
+            </p>
+          )}
           <Ornament />
+          {stage?.caption && (
+            <p className="mx-auto mt-5 max-w-xl font-display text-base italic leading-relaxed text-night-fg/85 sm:text-lg">
+              {stage.caption}
+            </p>
+          )}
+          {stage?.nameOfAllah && (
+            <div className="mt-7">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent/70">
+                Today's Name of Allah
+              </p>
+              <p className="mt-2 font-display text-lg text-gold-engraved sm:text-xl">
+                {stage.nameOfAllah}
+              </p>
+            </div>
+          )}
           {day.hasVoiceClip && (
             <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-etched">
               Voice-guided prayer
