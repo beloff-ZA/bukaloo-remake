@@ -202,6 +202,19 @@ export function AudioPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playSignal]);
 
+  // A new day (new script) must never keep the previous night's voice playing.
+  const lastText = useRef(text);
+  useEffect(() => {
+    if (lastText.current === text) return;
+    lastText.current = text;
+    announcedRef.current = false;
+    stop();
+    setError(null);
+  }, [text, stop]);
+
+  // Always stop audio when the player unmounts (day sheet closed).
+  useEffect(() => () => stop(), [stop]);
+
   const active = state !== "idle";
 
   return (
