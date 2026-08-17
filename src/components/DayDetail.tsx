@@ -116,7 +116,7 @@ export function DayDetail({
     { arabic: day.quranArabic, english: day.quranMessage },
     ...extraVerses,
   ];
-  const intention = `Choose one small act of ${day.title.toLowerCase()} you will carry out with purpose today.`;
+  const intention = `Carry the spirit of ${day.title} into one small, deliberate act today.`;
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
@@ -147,12 +147,19 @@ export function DayDetail({
     "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh.";
   const englishOpening =
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
-  const guidedPrayer = `O Allah, place ${day.title.toLowerCase()} within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
-  const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Help us live with ${day.title.toLowerCase()} today. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
+  const guidedPrayer = `O Allah, let the spirit of ${day.title} settle within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
+  const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
 
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
     { lang: "en", text: englishOpening },
+    // The box-door message is read first so listeners receive the same
+    // information as sighted readers, then the Extended Message page copy.
+    ...(day.flapMessage
+      ? [
+          { lang: "en" as const, text: `Today's box message: ${day.flapMessage}` },
+        ]
+      : []),
     { lang: "en", text: guidedPrayer },
     { lang: "en", text: day.message },
     { lang: "en", text: "Today's reading from the Qur'an." },
@@ -279,6 +286,18 @@ export function DayDetail({
       </header>
 
       <div className="space-y-10 px-5 py-10 sm:px-10 sm:py-14">
+        {/* Box-door (inside flap) message — short, client-verified copy. */}
+        {day.flapMessage && (
+          <section className="relative overflow-hidden rounded-[26px] border border-accent/40 bg-accent/[0.07] px-5 py-6 text-center sm:px-9 sm:py-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+              From your Ramadan box
+            </p>
+            <p className="mt-3 font-display text-xl leading-snug text-gold-engraved sm:text-2xl">
+              {day.flapMessage}
+            </p>
+          </section>
+        )}
+
         {/* Reflection — editorial split */}
         <section className="space-y-5">
           <SectionDivider label="Today's reflection" />
@@ -433,16 +452,28 @@ export function DayDetail({
 
         {/* Actions */}
         <section className="rounded-3xl border border-night-border bg-white/[0.04] p-5 sm:p-6">
-          <AudioPlayer
-            text={recitation}
-            segments={audioSegments}
-            title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
-            caption="Tap play for the opening invocation, guided prayer and Quran reading"
-            autoStart={autoStart}
-            playSignal={playSignal}
-            {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
-            onPlay={() => track("audio_play", { dayNumber: day.day })}
-          />
+          {day.hasVoiceClip ? (
+            <AudioPlayer
+              text={recitation}
+              segments={audioSegments}
+              title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
+              caption="Tap play for the opening, today's box message, the guided prayer and the Quran reading"
+              autoStart={autoStart}
+              playSignal={playSignal}
+              {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
+              onPlay={() => track("audio_play", { dayNumber: day.day })}
+            />
+          ) : (
+            <div className="rounded-2xl border border-night-border bg-white/[0.04] px-4 py-4 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+                Voice guidance
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-night-muted">
+                The approved recording for this night is not available yet. Please read today&rsquo;s
+                reflection, reading and Closing dua above.
+              </p>
+            </div>
+          )}
           <div className="mt-5 flex items-center justify-end gap-3">
             <button
               type="button"

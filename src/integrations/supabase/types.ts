@@ -135,6 +135,7 @@ export type Database = {
       content_items: {
         Row: {
           audio_enabled: boolean
+          audio_source_url: string | null
           calendar_key: string | null
           campaign_id: string | null
           closing_prayer: string | null
@@ -143,6 +144,7 @@ export type Database = {
           day_number: number | null
           editorial_draft: boolean
           extra_verses: Json
+          flap_message: string | null
           guided_opening: string | null
           id: string
           image_url: string | null
@@ -162,6 +164,7 @@ export type Database = {
         }
         Insert: {
           audio_enabled?: boolean
+          audio_source_url?: string | null
           calendar_key?: string | null
           campaign_id?: string | null
           closing_prayer?: string | null
@@ -170,6 +173,7 @@ export type Database = {
           day_number?: number | null
           editorial_draft?: boolean
           extra_verses?: Json
+          flap_message?: string | null
           guided_opening?: string | null
           id?: string
           image_url?: string | null
@@ -189,6 +193,7 @@ export type Database = {
         }
         Update: {
           audio_enabled?: boolean
+          audio_source_url?: string | null
           calendar_key?: string | null
           campaign_id?: string | null
           closing_prayer?: string | null
@@ -197,6 +202,7 @@ export type Database = {
           day_number?: number | null
           editorial_draft?: boolean
           extra_verses?: Json
+          flap_message?: string | null
           guided_opening?: string | null
           id?: string
           image_url?: string | null

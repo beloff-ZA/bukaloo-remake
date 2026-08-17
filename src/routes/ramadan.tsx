@@ -84,7 +84,7 @@ function RamadanPage() {
   const autoStartResolved = useRef(false);
   useEffect(() => {
     if (autoStartResolved.current) return;
-    if (!schedule.qrVerified || !selectedMessage) return;
+    if (!schedule.qrVerified || !selectedMessage || !selectedMessage.hasVoiceClip) return;
     autoStartResolved.current = true;
     const key = `buka.qrAudio.ramadan.${selectedMessage.day}`;
     if (sessionStorage.getItem(key)) return;

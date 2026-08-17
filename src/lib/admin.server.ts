@@ -21,6 +21,7 @@ export interface AdminContentPatch {
   reflection?: string | null;
   guided_opening?: string | null;
   closing_prayer?: string | null;
+  flap_message?: string | null;
   image_url?: string | null;
   audio_enabled?: boolean;
   status?: Database["public"]["Enums"]["content_status"];
@@ -336,6 +337,7 @@ export async function updateContentItem(
   if (patch.reflection !== undefined) update.reflection = patch.reflection;
   if (patch.guided_opening !== undefined) update.guided_opening = patch.guided_opening;
   if (patch.closing_prayer !== undefined) update.closing_prayer = patch.closing_prayer;
+  if (patch.flap_message !== undefined) update.flap_message = patch.flap_message;
   if (patch.image_url !== undefined) update.image_url = patch.image_url;
   if (patch.audio_enabled !== undefined) update.audio_enabled = patch.audio_enabled;
   if (patch.status !== undefined) update.status = patch.status;

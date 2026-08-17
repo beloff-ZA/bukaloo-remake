@@ -7,6 +7,8 @@ export interface DayMessage {
   quranMessage: string;
   quranArabic: string;
   hasVoiceClip: boolean;
+  /** Short box-door (inside flap) message. Only client-verified days have one. */
+  flapMessage?: string;
   extraVerses?: { arabic: string; english: string }[];
 }
 
@@ -45,11 +47,12 @@ export function getCurrentPhase(): Phase {
 export const dayMessages: DayMessage[] = [
   {
     day: 1,
-    title: "Intention",
+    title: "Iftar",
     message: "Today's theme is \"Intention\". Begin this month with a sincere heart, setting your intention to grow in faith, kindness, and gratitude. Small acts, when done with intention, carry great meaning.",
     quranMessage: "\"And they were not commanded except to worship Allah, [being] sincere to Him in religion.\" – Quran 98:5",
     quranArabic: "إِلَّا لِيَعْبُدُوا اللَّهَ مُخْلِصِينَ لَهُ الدِّينَ",
-    hasVoiceClip: false,
+    hasVoiceClip: true,
+    flapMessage: "Remember to help set the Iftar table",
     extraVerses: [
       {
         arabic: "يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
@@ -73,11 +76,12 @@ export const dayMessages: DayMessage[] = [
   },
   {
     day: 3,
-    title: "The Star of Intention",
+    title: "Niyyah",
     message: "Today's theme is \"The Star of Intention\". Let your actions today be guided by purpose and sincerity, shining brightly like a star in the night sky.",
     quranMessage: "\"Indeed, Allah loves those who act righteously.\" – Quran 9:4",
     quranArabic: "إِنَّ اللَّهَ يُحِبُّ الْمُتَّقِينَ",
     hasVoiceClip: true,
+    flapMessage: "Don't forget your Niyyah for fasting",
   },
   {
     day: 4,
@@ -265,11 +269,12 @@ export const dayMessages: DayMessage[] = [
   },
   {
     day: 27,
-    title: "Prayer",
+    title: "Laylatul Qadr",
     message: "Today's theme is \"Prayer\". In the stillness of the night, prayers ascend like light. Seek Laylatul Qadr in these last nights.",
     quranMessage: "\"Indeed, We sent the Qur'an down during the Night of Decree. And what can make you know what the Night of Decree is? The Night of Decree is better than a thousand months.\" – Quran 97:1-3",
     quranArabic: "إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ",
     hasVoiceClip: false,
+    flapMessage: "Laylatul Qadr is the night of power",
   },
   {
     day: 28,
@@ -289,10 +294,11 @@ export const dayMessages: DayMessage[] = [
   },
   {
     day: 30,
-    title: "Celebration",
+    title: "Eid",
     message: "Today's theme is \"Celebration\". Eid Mubarak! Celebrate the blessings of Ramadan with family, sweets, and thankfulness.",
     quranMessage: "\"And that you should exalt the greatness of Allah for [the favor] by which He has guided you.\" – Quran 2:185",
     quranArabic: "وَلِتُكْمِلُوا الْعِدَّةَ وَلِتُكَبِّرُوا اللَّهَ عَلَىٰ مَا هَدَاكُمْ",
     hasVoiceClip: false,
+    flapMessage: "Eid Mubarak! Have a blessed celebration",
   },
 ];
