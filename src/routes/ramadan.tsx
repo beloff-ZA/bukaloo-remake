@@ -77,17 +77,18 @@ function RamadanPage() {
   const selectedMessage =
     currentDay >= 1 ? dayMessages.find((d) => d.day === selectedDay) : undefined;
 
-  // Validated QR entry only: attempt the voice-guided sequence once per session.
+  // Attempt to start the voice-guided sequence automatically whenever a
+  // visitor lands on the page. Browsers may block audible autoplay; if so,
+  // a one-time tap-anywhere prompt lets them start playback without hunting
+  // for the play button.
   const autoStartResolved = useRef(false);
   useEffect(() => {
     if (autoStartResolved.current) return;
-    if (!schedule.qrVerified || !selectedMessage || !selectedMessage.hasVoiceClip) return;
+    if (!selectedMessage || !selectedMessage.hasVoiceClip) return;
     autoStartResolved.current = true;
-    const key = `buka.qrAudio.ramadan.${selectedMessage.day}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, "1");
     setAutoStart(true);
-  }, [schedule.qrVerified, selectedMessage]);
+  }, [selectedMessage]);
+
 
   function goToDay(day: number) {
     setClosed(false);
