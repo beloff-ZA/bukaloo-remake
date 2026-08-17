@@ -6,6 +6,7 @@ import type { DayMessage } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import { track } from "@/lib/analytics";
+import { getJourneyStage } from "@/lib/journey-stages";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
 import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
 import iftarCapeEvening from "@/assets/iftar-cape-evening.webp";
@@ -111,6 +112,7 @@ export function DayDetail({
   }, [day.day]);
 
   const extraVerses = day.extraVerses ?? [];
+  const stage = getJourneyStage(day.day);
   const readings = [
     { arabic: day.quranArabic, english: day.quranMessage },
     ...extraVerses,
@@ -261,9 +263,29 @@ export function DayDetail({
 
         <div className="px-5 pb-12 pt-24 text-center sm:px-8 sm:pb-16 sm:pt-40">
           <h3 className="font-display text-4xl font-semibold tracking-tight text-gold-engraved sm:text-6xl">
-            {day.title}
+            {stage?.title ?? day.title}
           </h3>
+          {stage?.subtitle && (
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.34em] text-gold-etched">
+              {stage.subtitle}
+            </p>
+          )}
           <Ornament />
+          {stage?.caption && (
+            <p className="mx-auto mt-5 max-w-xl font-display text-base italic leading-relaxed text-night-fg/85 sm:text-lg">
+              {stage.caption}
+            </p>
+          )}
+          {stage?.nameOfAllah && (
+            <div className="mt-7">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent/70">
+                Today's Name of Allah
+              </p>
+              <p className="mt-2 font-display text-lg text-gold-engraved sm:text-xl">
+                {stage.nameOfAllah}
+              </p>
+            </div>
+          )}
           {day.hasVoiceClip && (
             <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-etched">
               Voice-guided prayer
