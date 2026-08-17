@@ -51,10 +51,6 @@ export function DayDetail({
 
   const extraVerses = day.extraVerses ?? [];
   const stage = getJourneyStage(day.day);
-  const readings = [
-    { arabic: day.quranArabic, english: day.quranMessage },
-    ...extraVerses,
-  ];
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
@@ -81,42 +77,18 @@ export function DayDetail({
     }
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   }
-  const arabicOpening =
-    "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh.";
-  const englishOpening =
-    "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
   const stageName = stage?.title ?? day.title;
-  const guidedPrayer = `O Allah, let the spirit of ${stageName} settle within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
-  const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
 
+  // The voice reads only the visible day text: day number, stage title,
+  // subtitle, caption and the Name of Allah. No openings, readings or duas.
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
-    { lang: "ar", text: arabicOpening },
-    { lang: "en", text: englishOpening },
-    // Today's stage, its caption and the Name of Allah, so listeners receive
-    // the same framing as sighted readers.
-    {
-      lang: "en" as const,
-      text: `Day ${day.day} of Ramadan. ${stageName}${stage?.subtitle ? ` — ${stage.subtitle}` : ""}.`,
-    },
+    { lang: "en", text: `Day ${day.day}.` },
+    { lang: "en", text: stageName },
+    ...(stage?.subtitle ? [{ lang: "en" as const, text: stage.subtitle }] : []),
     ...(stage?.caption ? [{ lang: "en" as const, text: stage.caption }] : []),
     ...(stage?.nameOfAllah
-      ? [{ lang: "en" as const, text: `Today's name of Allah: ${stage.nameOfAllah}.` }]
+      ? [{ lang: "en" as const, text: `Today's Name of Allah: ${stage.nameOfAllah}.` }]
       : []),
-    // The box-door message is read first so listeners receive the same
-    // information as sighted readers, then the Extended Message page copy.
-    ...(day.flapMessage
-      ? [
-          { lang: "en" as const, text: `Today's box message: ${day.flapMessage}` },
-        ]
-      : []),
-    { lang: "en", text: guidedPrayer },
-    { lang: "en", text: day.message },
-    { lang: "en", text: "Today's reading from the Qur'an." },
-    ...readings.flatMap((r) => [
-      { lang: "ar" as const, text: r.arabic },
-      { lang: "en" as const, text: r.english },
-    ]),
-    { lang: "en", text: closingPrayer },
   ];
 
   const recitation = audioSegments.map((s) => s.text).join("\n\n");
