@@ -154,23 +154,6 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
 
   return (
     <div className="mx-auto w-full">
-      {showHint && (
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-full border border-night-border bg-white/[0.04] px-4 py-2">
-          <p className="text-[11px] leading-relaxed text-night-muted">
-            <span className="font-medium text-gold-etched">Drag</span> or tap the nights to explore
-            the journey.
-          </p>
-          <button
-            type="button"
-            onClick={dismissHint}
-            aria-label="Dismiss hint"
-            className="shrink-0 rounded-full p-1 text-night-muted transition hover:text-night-fg"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
       <div className="mb-2 flex items-baseline justify-end px-2">
         <span className="text-[11px] tabular-nums tracking-[0.2em] text-night-muted">
           {String(currentDay).padStart(2, "0")} / {total}
