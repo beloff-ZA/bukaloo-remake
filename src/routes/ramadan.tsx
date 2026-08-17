@@ -105,6 +105,26 @@ function RamadanPage() {
     setLockedNotice("This day will unlock during Ramadan");
   }
 
+  // Browsers block audible autoplay until the visitor interacts. After a QR
+  // entry is blocked, start the voice on the very first tap anywhere on the
+  // page so the reading begins without hunting for the play button.
+  useEffect(() => {
+    if (!showTapPrompt) return;
+    const start = () => {
+      setShowTapPrompt(false);
+      setPlaySignal((v) => v + 1);
+    };
+    const opts = { once: true, capture: true } as const;
+    window.addEventListener("pointerdown", start, opts);
+    window.addEventListener("keydown", start, opts);
+    window.addEventListener("touchstart", start, opts);
+    return () => {
+      window.removeEventListener("pointerdown", start, true);
+      window.removeEventListener("keydown", start, true);
+      window.removeEventListener("touchstart", start, true);
+    };
+  }, [showTapPrompt]);
+
   return (
     <div className="relative min-h-screen bg-night-deep text-night-fg">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[70vh] starfield opacity-70" />
@@ -154,17 +174,19 @@ function RamadanPage() {
           {phase !== "post" && (
             <div className="space-y-8 sm:space-y-10">
               {showTapPrompt && selectedMessage && (
+                <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:static sm:px-0 sm:pb-0">
                 <button
                   type="button"
                   onClick={() => {
                     setShowTapPrompt(false);
                     setPlaySignal((v) => v + 1);
                   }}
-                  className="flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 px-4 py-4 text-sm font-medium text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/60 bg-night-deep/95 px-4 py-4 text-sm font-medium text-accent shadow-lg backdrop-blur transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:bg-accent/10"
                 >
                   <Headphones className="h-5 w-5" aria-hidden="true" />
                   Tap to listen to today&rsquo;s verse &amp; prayer
                 </button>
+                </div>
               )}
               <div className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
                 <JourneyMap
