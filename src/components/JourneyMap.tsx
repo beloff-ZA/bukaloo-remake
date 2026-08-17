@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Lock, ChevronLeft, ChevronRight, X, icons as lucideIcons, Moon } from "lucide-react";
+import { Lock, ChevronLeft, ChevronRight, icons as lucideIcons, Moon } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
 import { getJourneyStage } from "@/lib/journey-stages";
 
@@ -12,24 +12,14 @@ interface JourneyMapProps {
 }
 
 const ARC_HEIGHT = 44;
-const HINT_KEY = "buka-ramadan-hint-dismissed";
-
 export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }: JourneyMapProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const [showHint, setShowHint] = useState(false);
   const [cursor, setCursor] = useState<"grab" | "grabbing">("grab");
   const drag = useRef({ isDragging: false, startX: 0, startScrollLeft: 0, hasMoved: false });
   const lastVibratedDay = useRef<number | null>(null);
-
-  // Hint: only show on the client after checking localStorage to avoid SSR mismatch.
-  useEffect(() => {
-    if (localStorage.getItem(HINT_KEY) !== "true") {
-      setShowHint(true);
-    }
-  }, []);
 
   // Scroll the selected day into the centre of the rail.
   useEffect(() => {
@@ -145,32 +135,10 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
     scroller.scrollBy({ left: direction * (scroller.clientWidth * 0.75), behavior: "smooth" });
   };
 
-  const dismissHint = () => {
-    setShowHint(false);
-    localStorage.setItem(HINT_KEY, "true");
-  };
-
   const total = dayMessages.length;
 
   return (
     <div className="mx-auto w-full">
-      {showHint && (
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-full border border-night-border bg-white/[0.04] px-4 py-2">
-          <p className="text-[11px] leading-relaxed text-night-muted">
-            <span className="font-medium text-gold-etched">Drag</span> or tap the nights to explore
-            the journey.
-          </p>
-          <button
-            type="button"
-            onClick={dismissHint}
-            aria-label="Dismiss hint"
-            className="shrink-0 rounded-full p-1 text-night-muted transition hover:text-night-fg"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
       <div className="mb-2 flex items-baseline justify-end px-2">
         <span className="text-[11px] tabular-nums tracking-[0.2em] text-night-muted">
           {String(currentDay).padStart(2, "0")} / {total}
