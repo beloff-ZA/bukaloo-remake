@@ -148,12 +148,23 @@ export function DayDetail({
     "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh.";
   const englishOpening =
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
-  const guidedPrayer = `O Allah, let the spirit of ${day.title} settle within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
+  const stageName = stage?.title ?? day.title;
+  const guidedPrayer = `O Allah, let the spirit of ${stageName} settle within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
   const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
 
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
     { lang: "en", text: englishOpening },
+    // Today's stage, its caption and the Name of Allah, so listeners receive
+    // the same framing as sighted readers.
+    {
+      lang: "en" as const,
+      text: `Day ${day.day} of Ramadan. ${stageName}${stage?.subtitle ? ` — ${stage.subtitle}` : ""}.`,
+    },
+    ...(stage?.caption ? [{ lang: "en" as const, text: stage.caption }] : []),
+    ...(stage?.nameOfAllah
+      ? [{ lang: "en" as const, text: `Today's name of Allah: ${stage.nameOfAllah}.` }]
+      : []),
     // The box-door message is read first so listeners receive the same
     // information as sighted readers, then the Extended Message page copy.
     ...(day.flapMessage
@@ -475,8 +486,8 @@ export function DayDetail({
           {day.hasVoiceClip ? (
             <AudioPlayer
               text={recitation}
-              title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
-              caption="Tap play for the opening, today's box message, the guided prayer and the Quran reading. Automated guided voice — the approved recording is still pending."
+              title={`Day ${day.day}: ${stageName} — Voice dua & reading`}
+              caption="Tap play for the opening, today's stage, the Quran reading and the Closing dua. Automated guided voice — the approved recording is still pending."
               autoStart={autoStart}
               playSignal={playSignal}
               {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
