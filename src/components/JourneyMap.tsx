@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Lock, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { MoonPhase } from "@/components/MoonPhase";
+import { Lock, ChevronLeft, ChevronRight, X, icons as lucideIcons, Moon } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
-import { getMoonPhase } from "@/lib/ramadan-calendar";
+import { getJourneyStage } from "@/lib/journey-stages";
 
 interface JourneyMapProps {
   selectedDay: number;
@@ -241,7 +240,8 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
               const isSelected = day.day === selectedDay;
               const lift = Math.sin((Math.PI * index) / (total - 1)) * ARC_HEIGHT;
               const liftPx = Math.round(lift);
-              const { name } = getMoonPhase(day.day);
+              const stage = getJourneyStage(day.day);
+              const name = stage?.title ?? `Day ${day.day}`;
 
               return (
                 <button
@@ -261,7 +261,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
                   }
                   aria-current={isSelected ? "true" : undefined}
                   style={{ transform: `translateY(-${liftPx}px)` }}
-                  className={`relative flex w-[56px] shrink-0 flex-col items-center gap-1.5 rounded-full border px-1.5 py-3 transition duration-300 active:scale-95 sm:w-[64px] ${
+                  className={`relative flex w-[64px] shrink-0 flex-col items-center gap-1.5 rounded-3xl border px-1.5 py-3 transition duration-300 active:scale-95 sm:w-[76px] ${
                     isLocked
                       ? isNextToOpen
                         ? "cursor-not-allowed border-accent/40 bg-accent/[0.07] text-night-muted opacity-90"
@@ -274,7 +274,7 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
                   {/* Subtle nod to the gold-edged numbered doors on the Bu-Ka pack. */}
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute inset-[3px] rounded-full border ${
+                    className={`pointer-events-none absolute inset-[3px] rounded-[1.3rem] border ${
                       isLocked ? "border-white/5" : "border-accent/20"
                     }`}
                   />
@@ -295,10 +295,27 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
                         className="absolute inset-0 -m-1 animate-ping rounded-full border border-accent/70"
                       />
                     )}
-                    <MoonPhase day={day.day} size={32} dim={isLocked} />
+                    {(() => {
+                      const Icon =
+                        (stage && (lucideIcons as Record<string, typeof Moon>)[stage.icon]) || Moon;
+                      return (
+                        <Icon
+                          aria-hidden="true"
+                          strokeWidth={1.4}
+                          className={`h-7 w-7 ${isLocked ? "opacity-60" : ""}`}
+                        />
+                      );
+                    })()}
                   </span>
                   <span className="font-display text-sm font-semibold leading-none tabular-nums">
                     {day.day}
+                  </span>
+                  <span
+                    className={`line-clamp-2 min-h-[1.9em] px-0.5 text-center text-[8px] font-medium uppercase leading-[1.15] tracking-[0.04em] ${
+                      isLocked ? "text-night-muted/70" : "text-gold-etched"
+                    }`}
+                  >
+                    {name}
                   </span>
                   {isLocked ? (
                     <Lock className="h-3 w-3" aria-hidden="true" />
