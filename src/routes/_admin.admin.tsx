@@ -380,13 +380,14 @@ function ContentCalendar({ days }: { days: Dashboard["days"] }) {
 }
 
 /** Marks the current client-verified prototype test set and its audio readiness. */
-function PrototypeTag({ day }: { day: number | null }) {
-  const audioReady = day === 1 || day === 3;
-  const contentOnly = day === 27 || day === 30;
-  if (!audioReady && !contentOnly) return null;
+function PrototypeTag({ item }: { item: Dashboard["days"][number] }) {
+  const day = item.day_number;
+  if (day !== 1 && day !== 3 && day !== 27 && day !== 30) return null;
   return (
     <span className="ml-2 inline-block rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-foreground/80">
-      {audioReady ? "Prototype · Audio ready" : "Prototype · Content test only, audio pending"}
+      {day === 1 || day === 3
+        ? "Prototype · Voice flow ready · approved clip pending"
+        : "Prototype · Content test only · audio pending"}
     </span>
   );
 }
