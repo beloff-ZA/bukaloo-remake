@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Moon, Lock, Sun } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Headphones, Moon, Lock } from "lucide-react";
 import {
   PRAISE_VERSE,
   PRAISE_VERSE_ARABIC,
@@ -17,6 +16,7 @@ import { track } from "@/lib/analytics";
 
 const searchSchema = z.object({
   day: z.coerce.number().int().optional(),
+  qr: z.string().max(64).optional(),
 });
 
 const HEADLINES: Record<string, string> = {
@@ -28,13 +28,14 @@ const HEADLINES: Record<string, string> = {
 const DESCRIPTIONS: Record<string, string> = {
   pre: "The Ramadan Journey will open when Ramadan is confirmed.",
   during: "Thirty nights of reflection, verses and voice-guided prayer.",
-  post: "Return to Bu-Ka Daily Prayers & Verses for a new reading each day.",
+  post: "Thank you for walking the thirty nights with Bu-Ka.",
 };
 
 export const Route = createFileRoute("/ramadan")({
   validateSearch: searchSchema,
-  loader: async () => {
-    const schedule = await getSchedule();
+  loaderDeps: ({ search }) => ({ qr: search.qr }),
+  loader: async ({ deps }) => {
+    const schedule = await getSchedule({ data: { qr: deps.qr } });
     // Before the confirmed start the path is viewable but every day stays locked;
     // the server-resolved schedule is the only thing that unlocks content.
     return schedule;
@@ -49,7 +50,9 @@ export const Route = createFileRoute("/ramadan")({
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Bu-ka Ramadan QR Experience" },
       { name: "twitter:description", content: "The Bu-ka Ramadan journey — 30 nights of reflection, verses and voice-guided prayer." },
+      { property: "og:url", content: "https://bu-ka.co.za/ramadan?day=1" },
     ],
+    links: [{ rel: "canonical", href: "https://bu-ka.co.za/ramadan" }],
   }),
   component: RamadanPage,
 });
@@ -60,6 +63,9 @@ function RamadanPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const [closed, setClosed] = useState(false);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [autoStart, setAutoStart] = useState(false);
+  const [showTapPrompt, setShowTapPrompt] = useState(false);
+  const [playSignal, setPlaySignal] = useState(0);
 
   useEffect(() => {
     track("page_view", { key: "ramadan" });
@@ -72,6 +78,18 @@ function RamadanPage() {
     searchDay && searchDay >= 1 && searchDay <= currentDay ? searchDay : currentDay;
   const selectedMessage =
     currentDay >= 1 ? dayMessages.find((d) => d.day === selectedDay) : undefined;
+
+  // Validated QR entry only: attempt the voice-guided sequence once per session.
+  const autoStartResolved = useRef(false);
+  useEffect(() => {
+    if (autoStartResolved.current) return;
+    if (!schedule.qrVerified || !selectedMessage) return;
+    autoStartResolved.current = true;
+    const key = `buka.qrAudio.ramadan.${selectedMessage.day}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    setAutoStart(true);
+  }, [schedule.qrVerified, selectedMessage]);
 
   function goToDay(day: number) {
     setClosed(false);
@@ -118,20 +136,25 @@ function RamadanPage() {
               {PRAISE_VERSE}
             </p>
 
-            <Link
-              to="/daily-prayers"
-              search={{ qr: undefined, d: undefined }}
-              className="mt-8 inline-flex items-center gap-2 rounded-full border border-accent/45 px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] text-accent transition hover:bg-accent/10"
-            >
-              <Sun className="h-4 w-4" aria-hidden="true" />
-              Today&rsquo;s Daily Prayers &amp; Verses
-            </Link>
           </div>
         </section>
 
         <main className="mx-auto max-w-5xl px-4 pb-20 sm:px-5 sm:pb-28">
           {phase !== "post" && (
             <div className="space-y-8 sm:space-y-10">
+              {showTapPrompt && selectedMessage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTapPrompt(false);
+                    setPlaySignal((v) => v + 1);
+                  }}
+                  className="flex w-full items-center justify-center gap-3 rounded-2xl border border-accent/50 bg-accent/10 px-4 py-4 text-sm font-medium text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <Headphones className="h-5 w-5" aria-hidden="true" />
+                  Tap to listen to today&rsquo;s verse &amp; prayer
+                </button>
+              )}
               {phase === "pre" && (
                 <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-3xl border border-night-border bg-white/[0.04] px-5 py-5 text-left sm:px-7">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -140,15 +163,15 @@ function RamadanPage() {
                       Journey locked
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-night-muted">
-                      The Ramadan Journey will open when Ramadan is confirmed. Each night unlocks in
-                      turn, one day at a time.
+                      Day 1 will unlock when Ramadan begins. Each night then opens in turn, one day
+                      at a time.
                     </p>
                   </div>
                 </div>
               )}
               <div className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
                 <JourneyMap
-                  selectedDay={selectedDay}
+                  selectedDay={phase === "pre" ? 1 : selectedDay}
                   currentDay={currentDay}
                   onSelectDay={goToDay}
                   onLockedDay={handleLockedDay}
@@ -171,6 +194,9 @@ function RamadanPage() {
                   onNext={() => goToDay(selectedDay + 1)}
                   canPrev={selectedDay > 1}
                   canNext={selectedDay < currentDay}
+                  autoStart={autoStart}
+                  playSignal={playSignal}
+                  onAudioBlocked={() => setShowTapPrompt(true)}
                 />
               )}
             </div>
