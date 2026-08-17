@@ -405,6 +405,7 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
     reflection: item.reflection ?? "",
     guided_opening: item.guided_opening ?? "",
     closing_prayer: item.closing_prayer ?? "",
+    flap_message: item.flap_message ?? "",
     image_url: item.image_url ?? "",
     audio_enabled: item.audio_enabled,
     status: item.status,
@@ -425,6 +426,7 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
           reflection: form.reflection,
           guided_opening: form.guided_opening || null,
           closing_prayer: form.closing_prayer || null,
+          flap_message: form.flap_message || null,
           image_url: form.image_url || null,
           audio_enabled: form.audio_enabled,
           status: form.status,
@@ -441,6 +443,14 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
 
   return (
     <div className="space-y-4 border-t border-accent/25 px-4 py-5">
+      <Field label="Box flap message (short door copy)">
+        <input
+          className={input}
+          placeholder="Pending client-reviewed copy"
+          value={form.flap_message}
+          onChange={(e) => setForm({ ...form, flap_message: e.target.value })}
+        />
+      </Field>
       <Field label="Reflection">
         <textarea
           rows={4}
