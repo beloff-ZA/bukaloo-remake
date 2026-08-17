@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TodayRouteImport } from './routes/today'
 import { Route as RamadanRouteImport } from './routes/ramadan'
+import { Route as DevDay1HarnessRouteImport } from './routes/dev-day1-harness'
 import { Route as DailyPrayersRouteImport } from './routes/daily-prayers'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -28,6 +29,11 @@ const TodayRoute = TodayRouteImport.update({
 const RamadanRoute = RamadanRouteImport.update({
   id: '/ramadan',
   path: '/ramadan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevDay1HarnessRoute = DevDay1HarnessRouteImport.update({
+  id: '/dev-day1-harness',
+  path: '/dev-day1-harness',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DailyPrayersRoute = DailyPrayersRouteImport.update({
@@ -73,6 +79,7 @@ const AdminAdminRoute = AdminAdminRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/daily-prayers': typeof DailyPrayersRoute
+  '/dev-day1-harness': typeof DevDay1HarnessRoute
   '/ramadan': typeof RamadanRoute
   '/today': typeof TodayRoute
   '/admin': typeof AdminAdminRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/daily-prayers': typeof DailyPrayersRoute
+  '/dev-day1-harness': typeof DevDay1HarnessRoute
   '/ramadan': typeof RamadanRoute
   '/today': typeof TodayRoute
   '/admin': typeof AdminAdminRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
   '/daily-prayers': typeof DailyPrayersRoute
+  '/dev-day1-harness': typeof DevDay1HarnessRoute
   '/ramadan': typeof RamadanRoute
   '/today': typeof TodayRoute
   '/_admin/admin': typeof AdminAdminRoute
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/daily-prayers'
+    | '/dev-day1-harness'
     | '/ramadan'
     | '/today'
     | '/admin'
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/daily-prayers'
+    | '/dev-day1-harness'
     | '/ramadan'
     | '/today'
     | '/admin'
@@ -133,6 +144,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_admin'
     | '/daily-prayers'
+    | '/dev-day1-harness'
     | '/ramadan'
     | '/today'
     | '/_admin/admin'
@@ -146,6 +158,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   DailyPrayersRoute: typeof DailyPrayersRoute
+  DevDay1HarnessRoute: typeof DevDay1HarnessRoute
   RamadanRoute: typeof RamadanRoute
   TodayRoute: typeof TodayRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/ramadan'
       fullPath: '/ramadan'
       preLoaderRoute: typeof RamadanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev-day1-harness': {
+      id: '/dev-day1-harness'
+      path: '/dev-day1-harness'
+      fullPath: '/dev-day1-harness'
+      preLoaderRoute: typeof DevDay1HarnessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/daily-prayers': {
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   DailyPrayersRoute: DailyPrayersRoute,
+  DevDay1HarnessRoute: DevDay1HarnessRoute,
   RamadanRoute: RamadanRoute,
   TodayRoute: TodayRoute,
   AdminLoginRoute: AdminLoginRoute,
