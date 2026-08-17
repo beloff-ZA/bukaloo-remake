@@ -8,6 +8,7 @@ import { PostRamadan } from "@/components/PostRamadan";
 import { Headphones, Moon } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
 import { getSchedule } from "@/lib/public.functions";
+import { currentUnlockedDay } from "@/lib/schedule";
 import { track } from "@/lib/analytics";
 import capeHorizon from "@/assets/cape-horizon.webp";
 
@@ -15,12 +16,6 @@ const searchSchema = z.object({
   day: z.coerce.number().int().optional(),
   qr: z.string().max(64).optional(),
 });
-
-/**
- * Preview simulation: unlock the first N nights for review without touching the
- * production schedule in the database. Set to 0 to follow the live schedule only.
- */
-const SIMULATION_UNLOCKED_DAYS = 10;
 
 const HEADLINES: Record<string, string> = {
   pre: "My Special Ramadan Journey",
@@ -75,10 +70,8 @@ function RamadanPage() {
   }, []);
 
   const phase = schedule.phase;
-  // Only days already reached by the confirmed schedule are unlocked. 0 = all locked.
-  const scheduleDay = phase === "during" ? (schedule.dayNumber ?? 0) : 0;
-  // Simulation only widens the preview window; it never changes the stored schedule.
-  const currentDay = phase === "post" ? 0 : Math.max(scheduleDay, SIMULATION_UNLOCKED_DAYS);
+  // Shared with the QR redirect so both resolve the same "latest night".
+  const currentDay = currentUnlockedDay(schedule);
   const selectedDay =
     searchDay && searchDay >= 1 && searchDay <= currentDay ? searchDay : currentDay;
   const selectedMessage =

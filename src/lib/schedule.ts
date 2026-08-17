@@ -1,5 +1,24 @@
 export const CAMPAIGN_TIMEZONE = "Africa/Johannesburg";
 
+/**
+ * Preview simulation: unlock the first N nights for review without touching the
+ * production schedule in the database. Set to 0 to follow the live schedule only.
+ * Shared by the public page and the QR redirect so both agree on "latest night".
+ */
+export const SIMULATION_UNLOCKED_DAYS = 10;
+
+/** Latest Ramadan night currently unlocked (0 when nothing is open). */
+export function currentUnlockedDay(schedule: {
+  phase: PublicPhase;
+  dayNumber: number | null;
+  length?: number;
+}): number {
+  if (schedule.phase === "post") return 0;
+  const max = schedule.length && schedule.length > 0 ? schedule.length : 30;
+  const live = schedule.phase === "during" ? (schedule.dayNumber ?? 0) : 0;
+  return Math.min(Math.max(live, SIMULATION_UNLOCKED_DAYS), max);
+}
+
 export type PublicPhase = "pre" | "during" | "post";
 
 export interface CampaignSchedule {
