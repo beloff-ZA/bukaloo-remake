@@ -26,10 +26,19 @@ export const getToday = createServerFn({ method: "GET" })
     return { ...payload, approvedKeys, qrVerified: Boolean(qrCampaign) };
   });
 
-export const getSchedule = createServerFn({ method: "GET" }).handler(async () => {
-  const { getPublicSchedule } = await import("./content.server");
-  return getPublicSchedule();
-});
+export const getSchedule = createServerFn({ method: "GET" })
+  .inputValidator((input: { qr?: string } | undefined) => ({
+    qr: typeof input?.qr === "string" ? input.qr.slice(0, 64) : undefined,
+  }))
+  .handler(async ({ data }) => {
+    const { getPublicSchedule, resolveQrSlug } = await import("./content.server");
+    const [schedule, qrCampaign] = await Promise.all([
+      getPublicSchedule(),
+      data.qr ? resolveQrSlug(data.qr) : Promise.resolve(null),
+    ]);
+    // Autoplay is only ever offered for a server-validated, active QR campaign.
+    return { ...schedule, qrVerified: Boolean(qrCampaign) };
+  });
 
 const visitorInput = (input: { contentItemId: string; visitorId?: string | null }) => ({
   contentItemId: String(input.contentItemId ?? "").slice(0, 64),

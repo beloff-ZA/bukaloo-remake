@@ -12,7 +12,7 @@ export const Route = createFileRoute("/q/$slug")({
         const slug = String(params.slug ?? "").slice(0, 64);
 
         if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(slug)) {
-          return Response.redirect(new URL("/daily-prayers", url.origin).toString(), 302);
+          return Response.redirect(new URL("/ramadan?day=1", url.origin).toString(), 302);
         }
 
         const { resolveQrSlug } = await import("@/lib/content.server");
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/q/$slug")({
 
         // Unknown or inactive slug: no analytics written, safe redirect home.
         if (!qr) {
-          return Response.redirect(new URL("/daily-prayers", url.origin).toString(), 302);
+          return Response.redirect(new URL("/ramadan?day=1", url.origin).toString(), 302);
         }
 
         const { recordEvent } = await import("@/lib/analytics.server");
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/q/$slug")({
 
         const destination = qr.destination_path?.startsWith("/")
           ? qr.destination_path
-          : "/daily-prayers";
+          : "/ramadan?day=1";
         const target = new URL(destination, url.origin);
         target.searchParams.set("qr", slug);
         return Response.redirect(target.toString(), 302);
