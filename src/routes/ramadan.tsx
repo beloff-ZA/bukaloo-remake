@@ -5,7 +5,7 @@ import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Headphones, Moon } from "lucide-react";
+import { Headphones } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
 import { getSchedule } from "@/lib/public.functions";
 import { currentUnlockedDay } from "@/lib/schedule";
@@ -147,11 +147,6 @@ function RamadanPage() {
           />
 
           <div className="relative z-10 flex flex-col items-center text-center">
-            <span className="flex items-center gap-2 rounded-full border border-night-border px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.42em] text-gold-etched">
-              <Moon className="h-3.5 w-3.5 -rotate-12 text-accent" />
-              Bu-ka Ramadan
-            </span>
-
             <h1 className="mt-7 font-display text-[2.6rem] font-semibold leading-[0.95] tracking-tight text-gold-engraved sm:text-7xl">
               {HEADLINES[phase]}
             </h1>
