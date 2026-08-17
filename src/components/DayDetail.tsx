@@ -8,10 +8,6 @@ import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image"
 import { track } from "@/lib/analytics";
 import { getJourneyStage } from "@/lib/journey-stages";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
-import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
-import iftarCapeEvening from "@/assets/iftar-cape-evening.webp";
-
-const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
 
 interface DayDetailProps {
   day: DayMessage;
@@ -33,62 +29,6 @@ function Ornament() {
       <Star className="h-3 w-3 text-accent" />
       <span className="h-px w-16 bg-gradient-to-l from-transparent to-accent/60" />
     </div>
-  );
-}
-
-function SectionDivider({ label }: { label: string }) {
-  return (
-    <div className="flex items-center gap-3 sm:gap-5">
-      <span aria-hidden="true" className="rule-gold hidden flex-1 sm:block" />
-      <span aria-hidden="true" className="text-accent/70">
-        ◇
-      </span>
-      <h4 className="text-[10px] font-semibold uppercase tracking-[0.34em] text-gold-etched sm:text-[11px]">
-        {label}
-      </h4>
-      <span aria-hidden="true" className="text-accent/70">
-        ◇
-      </span>
-      <span aria-hidden="true" className="rule-gold hidden flex-1 sm:block" />
-    </div>
-  );
-}
-
-function NumberBadge({ n }: { n: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-accent/45 bg-accent/10 text-sm font-semibold tabular-nums text-gold-etched sm:h-11 sm:w-11"
-      style={{ clipPath: "polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)" }}
-    >
-      {String(n).padStart(2, "0")}
-    </span>
-  );
-}
-
-function CornerDetail({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute h-16 w-16 geo-ornament opacity-40 ${className}`}
-    />
-  );
-}
-
-/** Highlights the day's theme word and a few reflective keywords in gold. */
-function highlightTheme(text: string, theme: string) {
-  const words = [theme, "faith", "gratitude", "mercy", "patience", "kindness", "forgiveness"]
-    .filter(Boolean)
-    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const re = new RegExp(`(${words.join("|")})`, "gi");
-  return text.split(re).map((part, i) =>
-    words.some((w) => new RegExp(`^${w}$`, "i").test(part)) ? (
-      <strong key={i} className="font-semibold text-gold-etched">
-        {part}
-      </strong>
-    ) : (
-      <span key={i}>{part}</span>
-    ),
   );
 }
 
@@ -117,7 +57,6 @@ export function DayDetail({
     { arabic: day.quranArabic, english: day.quranMessage },
     ...extraVerses,
   ];
-  const intention = `Carry the spirit of ${day.title} into one small, deliberate act today.`;
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
