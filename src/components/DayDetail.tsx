@@ -19,6 +19,10 @@ interface DayDetailProps {
   onNext?: () => void;
   canPrev?: boolean;
   canNext?: boolean;
+  /** QR entry: attempt the voice-guided sequence immediately. */
+  autoStart?: boolean;
+  playSignal?: number;
+  onAudioBlocked?: () => void;
 }
 
 function Ornament() {
@@ -94,6 +98,9 @@ export function DayDetail({
   onNext,
   canPrev = false,
   canNext = false,
+  autoStart = false,
+  playSignal = 0,
+  onAudioBlocked,
 }: DayDetailProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -410,6 +417,9 @@ export function DayDetail({
             segments={audioSegments}
             title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
             caption="Tap play for the opening invocation, guided prayer and Quran reading"
+            autoStart={autoStart}
+            playSignal={playSignal}
+            {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
             onPlay={() => track("audio_play", { dayNumber: day.day })}
           />
           <div className="mt-5 flex items-center justify-end gap-3">
