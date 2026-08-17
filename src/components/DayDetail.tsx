@@ -452,16 +452,28 @@ export function DayDetail({
 
         {/* Actions */}
         <section className="rounded-3xl border border-night-border bg-white/[0.04] p-5 sm:p-6">
-          <AudioPlayer
-            text={recitation}
-            segments={audioSegments}
-            title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
-            caption="Tap play for the opening invocation, guided prayer and Quran reading"
-            autoStart={autoStart}
-            playSignal={playSignal}
-            {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
-            onPlay={() => track("audio_play", { dayNumber: day.day })}
-          />
+          {day.hasVoiceClip ? (
+            <AudioPlayer
+              text={recitation}
+              segments={audioSegments}
+              title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
+              caption="Tap play for the opening, today's box message, the guided prayer and the Quran reading"
+              autoStart={autoStart}
+              playSignal={playSignal}
+              {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
+              onPlay={() => track("audio_play", { dayNumber: day.day })}
+            />
+          ) : (
+            <div className="rounded-2xl border border-night-border bg-white/[0.04] px-4 py-4 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+                Voice guidance
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-night-muted">
+                The approved recording for this night is not available yet. Please read today&rsquo;s
+                reflection, reading and Closing dua above.
+              </p>
+            </div>
+          )}
           <div className="mt-5 flex items-center justify-end gap-3">
             <button
               type="button"
