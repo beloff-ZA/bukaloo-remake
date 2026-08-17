@@ -220,7 +220,7 @@ export function DayDetail({
         )}
 
         {/* Actions */}
-        <section className="rounded-3xl border border-night-border bg-white/[0.04] p-5 sm:p-6">
+        <section className="flex flex-col items-center gap-6">
           {day.hasVoiceClip ? (
             <AudioPlayer
               text={recitation}
@@ -242,7 +242,7 @@ export function DayDetail({
               </p>
             </div>
           )}
-          <div className="mt-5 flex items-center justify-end gap-3">
+          <div className="flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleShareText}
@@ -269,7 +269,7 @@ export function DayDetail({
             </button>
           </div>
           {error && (
-            <p role="alert" className="mt-3 text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
