@@ -486,8 +486,8 @@ export function DayDetail({
           {day.hasVoiceClip ? (
             <AudioPlayer
               text={recitation}
-              title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
-              caption="Tap play for the opening, today's box message, the guided prayer and the Quran reading. Automated guided voice — the approved recording is still pending."
+              title={`Day ${day.day}: ${stageName} — Voice dua & reading`}
+              caption="Tap play for the opening, today's stage, the Quran reading and the Closing dua. Automated guided voice — the approved recording is still pending."
               autoStart={autoStart}
               playSignal={playSignal}
               {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}
