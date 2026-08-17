@@ -3,7 +3,6 @@ import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
 import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
-import { PRAISE_VERSE, PRAISE_VERSE_ARABIC } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import { track } from "@/lib/analytics";
@@ -120,7 +119,7 @@ export function DayDetail({
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
-    .join("")}\n\n${PRAISE_VERSE}\n\nShared from the Bu-Ka Ramadan Journey`;
+    .join("")}\n\nShared from the Bu-Ka Ramadan Journey`;
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
     `${shareTitle}\n\n${shareText}${pageUrl ? `\n\n${pageUrl}` : ""}`,
@@ -167,7 +166,6 @@ export function DayDetail({
       { lang: "ar" as const, text: r.arabic },
       { lang: "en" as const, text: r.english },
     ]),
-    { lang: "en", text: PRAISE_VERSE },
     { lang: "en", text: closingPrayer },
   ];
 
@@ -265,18 +263,7 @@ export function DayDetail({
           <h3 className="font-display text-4xl font-semibold tracking-tight text-gold-engraved sm:text-6xl">
             {day.title}
           </h3>
-          <p
-            dir="rtl"
-            lang="ar"
-            className="mt-5 text-xl leading-loose text-gold-engraved sm:text-2xl"
-            style={{ fontFamily: ARABIC_FONT }}
-          >
-            {PRAISE_VERSE_ARABIC}
-          </p>
           <Ornament />
-          <p className="mx-auto max-w-xl text-sm italic leading-relaxed text-night-muted">
-            {PRAISE_VERSE}
-          </p>
           {day.hasVoiceClip && (
             <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-etched">
               Voice-guided prayer
