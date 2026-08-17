@@ -6,6 +6,7 @@ import type { DayMessage } from "@/lib/ramadan-data";
 import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import { track } from "@/lib/analytics";
+import { getJourneyStage } from "@/lib/journey-stages";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
 import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
 import iftarCapeEvening from "@/assets/iftar-cape-evening.webp";
