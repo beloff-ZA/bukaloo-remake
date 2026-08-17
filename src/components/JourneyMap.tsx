@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Lock, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Lock, ChevronLeft, ChevronRight, X, icons as lucideIcons, Moon } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
 import { getJourneyStage } from "@/lib/journey-stages";
 
@@ -295,14 +295,17 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
                         className="absolute inset-0 -m-1 animate-ping rounded-full border border-accent/70"
                       />
                     )}
-                    <span
-                      aria-hidden="true"
-                      className={`grid h-8 w-8 place-items-center text-[22px] leading-none ${
-                        isLocked ? "opacity-40 grayscale" : ""
-                      }`}
-                    >
-                      {stage?.icon ?? "🌙"}
-                    </span>
+                    {(() => {
+                      const Icon =
+                        (stage && (lucideIcons as Record<string, typeof Moon>)[stage.icon]) || Moon;
+                      return (
+                        <Icon
+                          aria-hidden="true"
+                          strokeWidth={1.4}
+                          className={`h-7 w-7 ${isLocked ? "opacity-60" : ""}`}
+                        />
+                      );
+                    })()}
                   </span>
                   <span className="font-display text-sm font-semibold leading-none tabular-nums">
                     {day.day}
