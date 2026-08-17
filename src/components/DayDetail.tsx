@@ -3,7 +3,6 @@ import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
 import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
-import { formatDayDate, getMoonPhase } from "@/lib/ramadan-calendar";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
 import { track } from "@/lib/analytics";
 import { getJourneyStage } from "@/lib/journey-stages";
@@ -45,7 +44,6 @@ export function DayDetail({
 }: DayDetailProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const moon = getMoonPhase(day.day);
 
   useEffect(() => {
     track("content_view", { dayNumber: day.day });
@@ -174,9 +172,6 @@ export function DayDetail({
               <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent/80">
                 Day {day.day}
               </p>
-              <p className="text-xs text-primary-foreground/70">
-                {moon.name} · {formatDayDate(day.day)}
-              </p>
             </div>
           </div>
 
@@ -236,11 +231,6 @@ export function DayDetail({
               </p>
             </div>
           )}
-          {day.hasVoiceClip && (
-            <span className="mt-5 inline-block rounded-full border border-accent/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-etched">
-              Voice-guided prayer
-            </span>
-          )}
         </div>
       </header>
 
@@ -262,8 +252,8 @@ export function DayDetail({
           {day.hasVoiceClip ? (
             <AudioPlayer
               text={recitation}
-              title={`Day ${day.day}: ${stageName} — Voice dua & reading`}
-              caption="Tap play for the opening, today's stage, the Quran reading and the Closing dua. Automated guided voice — the approved recording is still pending."
+              title=""
+              caption=""
               autoStart={autoStart}
               playSignal={playSignal}
               {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}

@@ -18,8 +18,8 @@ const searchSchema = z.object({
 });
 
 const HEADLINES: Record<string, string> = {
-  pre: "My Special Ramadan Journey",
-  during: "My Special Ramadan Journey",
+  pre: "My Ramadan Journey",
+  during: "My Ramadan Journey",
   post: "Post-Ramadan",
 };
 

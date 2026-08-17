@@ -235,17 +235,13 @@ export function AudioPlayer({
           )}
         </button>
 
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-night-fg">{title}</p>
-          <p className="text-xs text-night-muted">
-            {state === "loading"
-              ? "Preparing today's prayer..."
-              : state === "playing"
-                ? "Voice-guided prayer and Quran reading..."
-                : (caption ??
-                  "Tap play for the opening invocation, guided prayer and Quran reading")}
-          </p>
-        </div>
+        {(title || caption) && (
+          <div className="min-w-0 flex-1">
+            {title && <p className="truncate text-sm font-medium text-night-fg">{title}</p>}
+            {caption && <p className="text-xs text-night-muted">{caption}</p>}
+          </div>
+        )}
+        {!title && !caption && <div className="flex-1" />}
 
         <Volume2 className="hidden h-5 w-5 text-night-muted sm:block" />
       </div>
