@@ -367,7 +367,7 @@ function ContentCalendar({ days }: { days: Dashboard["days"] }) {
             >
               <span className="min-w-0 text-sm text-foreground">
                 <span className="text-primary/70">Day {day.day_number}</span> · {day.title}
-                <PrototypeTag day={day.day_number} />
+                <PrototypeTag item={day} />
               </span>
               <StatusBadge status={day.status} />
             </button>
