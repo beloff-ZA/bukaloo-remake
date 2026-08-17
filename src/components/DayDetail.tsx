@@ -286,6 +286,18 @@ export function DayDetail({
       </header>
 
       <div className="space-y-10 px-5 py-10 sm:px-10 sm:py-14">
+        {/* Box-door (inside flap) message — short, client-verified copy. */}
+        {day.flapMessage && (
+          <section className="relative overflow-hidden rounded-[26px] border border-accent/40 bg-accent/[0.07] px-5 py-6 text-center sm:px-9 sm:py-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+              From your Ramadan box
+            </p>
+            <p className="mt-3 font-display text-xl leading-snug text-gold-engraved sm:text-2xl">
+              {day.flapMessage}
+            </p>
+          </section>
+        )}
+
         {/* Reflection — editorial split */}
         <section className="space-y-5">
           <SectionDivider label="Today's reflection" />
