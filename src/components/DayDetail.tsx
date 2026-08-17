@@ -112,6 +112,7 @@ export function DayDetail({
   }, [day.day]);
 
   const extraVerses = day.extraVerses ?? [];
+  const stage = getJourneyStage(day.day);
   const readings = [
     { arabic: day.quranArabic, english: day.quranMessage },
     ...extraVerses,
