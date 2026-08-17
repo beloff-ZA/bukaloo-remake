@@ -110,7 +110,7 @@ function RamadanPage() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[70vh] starfield opacity-70" />
 
       <div className="relative">
-        <RamadanHeader phase={phase} dayNumber={schedule.dayNumber} />
+        <RamadanHeader phase={phase} dayNumber={currentDay || schedule.dayNumber} />
 
         <section className="relative mx-auto max-w-5xl px-5 pb-10 pt-14 sm:pt-20">
           {/* Decorative Cape sunset / Bo-Kaap horizon, kept soft and behind the copy. */}
