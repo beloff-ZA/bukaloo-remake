@@ -5,12 +5,8 @@ import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Headphones, Moon, Lock } from "lucide-react";
-import {
-  PRAISE_VERSE,
-  PRAISE_VERSE_ARABIC,
-  dayMessages,
-} from "@/lib/ramadan-data";
+import { Headphones, Moon } from "lucide-react";
+import { dayMessages } from "@/lib/ramadan-data";
 import { getSchedule } from "@/lib/public.functions";
 import { track } from "@/lib/analytics";
 import capeHorizon from "@/assets/cape-horizon.webp";
@@ -20,14 +16,20 @@ const searchSchema = z.object({
   qr: z.string().max(64).optional(),
 });
 
+/**
+ * Preview simulation: unlock the first N nights for review without touching the
+ * production schedule in the database. Set to 0 to follow the live schedule only.
+ */
+const SIMULATION_UNLOCKED_DAYS = 10;
+
 const HEADLINES: Record<string, string> = {
-  pre: "The special Ramadan Journey",
-  during: "The special Ramadan Journey",
+  pre: "My Special Ramadan Journey",
+  during: "My Special Ramadan Journey",
   post: "Post-Ramadan",
 };
 
 const DESCRIPTIONS: Record<string, string> = {
-  pre: "The Ramadan Journey will open when Ramadan is confirmed.",
+  pre: "Thirty nights of reflection, verses and voice-guided prayer.",
   during: "Thirty nights of reflection, verses and voice-guided prayer.",
   post: "Thank you for walking the thirty nights with Bu-Ka.",
 };
@@ -74,7 +76,9 @@ function RamadanPage() {
 
   const phase = schedule.phase;
   // Only days already reached by the confirmed schedule are unlocked. 0 = all locked.
-  const currentDay = phase === "during" ? (schedule.dayNumber ?? 0) : 0;
+  const scheduleDay = phase === "during" ? (schedule.dayNumber ?? 0) : 0;
+  // Simulation only widens the preview window; it never changes the stored schedule.
+  const currentDay = phase === "post" ? 0 : Math.max(scheduleDay, SIMULATION_UNLOCKED_DAYS);
   const selectedDay =
     searchDay && searchDay >= 1 && searchDay <= currentDay ? searchDay : currentDay;
   const selectedMessage =
@@ -143,18 +147,6 @@ function RamadanPage() {
 
             <hr aria-hidden="true" className="rule-gold my-9 w-full max-w-md" />
 
-            <p
-              dir="rtl"
-              lang="ar"
-              className="text-2xl leading-loose text-gold-engraved sm:text-4xl"
-              style={{ fontFamily: '"Amiri", "Noto Naskh Arabic", serif' }}
-            >
-              {PRAISE_VERSE_ARABIC}
-            </p>
-            <p className="mt-4 max-w-lg text-sm italic leading-relaxed text-night-muted sm:text-base">
-              {PRAISE_VERSE}
-            </p>
-
           </div>
         </section>
 
@@ -174,23 +166,9 @@ function RamadanPage() {
                   Tap to listen to today&rsquo;s verse &amp; prayer
                 </button>
               )}
-              {phase === "pre" && (
-                <div className="mx-auto flex max-w-2xl items-start gap-3 rounded-3xl border border-night-border bg-white/[0.04] px-5 py-5 text-left sm:px-7">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.28em] text-gold-etched">
-                      Journey locked
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-night-muted">
-                      Day 1 will unlock when Ramadan begins. Each night then opens in turn, one day
-                      at a time.
-                    </p>
-                  </div>
-                </div>
-              )}
               <div className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
                 <JourneyMap
-                  selectedDay={phase === "pre" ? 1 : selectedDay}
+                  selectedDay={selectedDay}
                   currentDay={currentDay}
                   onSelectDay={goToDay}
                   onLockedDay={handleLockedDay}
