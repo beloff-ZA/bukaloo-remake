@@ -116,7 +116,7 @@ export function DayDetail({
     { arabic: day.quranArabic, english: day.quranMessage },
     ...extraVerses,
   ];
-  const intention = `Choose one small act of ${day.title.toLowerCase()} you will carry out with purpose today.`;
+  const intention = `Carry the spirit of ${day.title} into one small, deliberate act today.`;
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
@@ -147,12 +147,19 @@ export function DayDetail({
     "Bismillāhir-Raḥmānir-Raḥīm. Assalāmu ʿalaykum wa raḥmatullāhi wa barakātuh.";
   const englishOpening =
     "In the name of Allah, the Most Compassionate, the Most Merciful. Let us quiet our hearts and turn sincerely to Allah.";
-  const guidedPrayer = `O Allah, place ${day.title.toLowerCase()} within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
-  const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Help us live with ${day.title.toLowerCase()} today. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
+  const guidedPrayer = `O Allah, let the spirit of ${day.title} settle within our hearts. Guide us to live this intention sincerely in our words, choices, and actions.`;
+  const closingPrayer = `O Allah, let the words we have heard settle within our hearts. Guide our words, choices, and actions toward what pleases You. Forgive our shortcomings, accept our worship and our fasting, and draw us closer to You. Ameen.`;
 
   const audioSegments: { lang: "ar" | "en"; text: string }[] = [
     { lang: "ar", text: arabicOpening },
     { lang: "en", text: englishOpening },
+    // The box-door message is read first so listeners receive the same
+    // information as sighted readers, then the Extended Message page copy.
+    ...(day.flapMessage
+      ? [
+          { lang: "en" as const, text: `Today's box message: ${day.flapMessage}` },
+        ]
+      : []),
     { lang: "en", text: guidedPrayer },
     { lang: "en", text: day.message },
     { lang: "en", text: "Today's reading from the Qur'an." },
