@@ -236,6 +236,8 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
             {dayMessages.map((day, index) => {
               const isLocked = day.day > currentDay;
               const isToday = day.day === currentDay;
+              // Before Ramadan opens, Day 1 is still locked but signposted as first.
+              const isNextToOpen = currentDay === 0 && day.day === 1;
               const isSelected = day.day === selectedDay;
               const lift = Math.sin((Math.PI * index) / (total - 1)) * ARC_HEIGHT;
               const liftPx = Math.round(lift);
@@ -252,14 +254,18 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
                   title={`Day ${day.day} · ${name}${isLocked ? " · locked" : ""}`}
                   aria-label={
                     isLocked
-                      ? `Day ${day.day}, ${name}, locked. This day will unlock during Ramadan.`
+                      ? isNextToOpen
+                        ? `Day ${day.day}, ${name}, locked. This is the first night and will unlock when Ramadan begins.`
+                        : `Day ${day.day}, ${name}, locked. This day will unlock during Ramadan.`
                       : `Day ${day.day}, ${name}`
                   }
                   aria-current={isSelected ? "true" : undefined}
                   style={{ transform: `translateY(-${liftPx}px)` }}
                   className={`relative flex w-[56px] shrink-0 flex-col items-center gap-1.5 rounded-full border px-1.5 py-3 transition duration-300 active:scale-95 sm:w-[64px] ${
                     isLocked
-                      ? "cursor-not-allowed border-white/5 bg-white/[0.03] text-night-muted opacity-60"
+                      ? isNextToOpen
+                        ? "cursor-not-allowed border-accent/40 bg-accent/[0.07] text-night-muted opacity-90"
+                        : "cursor-not-allowed border-white/5 bg-white/[0.03] text-night-muted opacity-60"
                       : isSelected
                         ? "border-accent/70 bg-accent/15 text-night-fg shadow-[0_0_30px_-6px_oklch(0.86_0.13_88_/_0.5)]"
                         : "border-night-border bg-white/[0.04] text-night-fg hover:-translate-y-1 hover:border-accent/60 hover:bg-accent/10"

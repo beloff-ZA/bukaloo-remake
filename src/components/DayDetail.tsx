@@ -450,14 +450,24 @@ export function DayDetail({
           </figcaption>
         </figure>
 
+        {/* Closing dua */}
+        <section className="space-y-4">
+          <SectionDivider label="Closing dua" />
+          <div className="relative overflow-hidden rounded-[26px] border border-accent/30 bg-white/[0.04] px-5 py-7 text-center sm:px-10 sm:py-9">
+            <CornerDetail className="left-0 top-0" />
+            <p className="relative z-10 mx-auto max-w-2xl text-sm leading-relaxed text-night-fg/90 sm:text-base">
+              {closingPrayer}
+            </p>
+          </div>
+        </section>
+
         {/* Actions */}
         <section className="rounded-3xl border border-night-border bg-white/[0.04] p-5 sm:p-6">
           {day.hasVoiceClip ? (
             <AudioPlayer
               text={recitation}
-              segments={audioSegments}
               title={`Day ${day.day}: ${day.title} — Voice-guided prayer`}
-              caption="Tap play for the opening, today's box message, the guided prayer and the Quran reading"
+              caption="Tap play for the opening, today's box message, the guided prayer and the Quran reading. Automated guided voice — the approved recording is still pending."
               autoStart={autoStart}
               playSignal={playSignal}
               {...(onAudioBlocked ? { onBlocked: onAudioBlocked } : {})}

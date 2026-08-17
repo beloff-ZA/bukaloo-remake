@@ -6,7 +6,6 @@ interface AudioPlayerProps {
   text: string;
   title: string;
   caption?: string;
-  segments?: { lang: "ar" | "en"; text: string }[];
   onPlay?: () => void;
   /** Attempt one audible autoplay on mount (QR entry only). */
   autoStart?: boolean;
@@ -20,7 +19,6 @@ export function AudioPlayer({
   text,
   title,
   caption,
-  segments,
   onPlay,
   autoStart = false,
   onBlocked,
@@ -49,63 +47,23 @@ export function AudioPlayer({
       ctxRef.current.close().catch(() => {});
       ctxRef.current = null;
     }
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
     busyRef.current = false;
     setState("idle");
   }, []);
 
+  /**
+   * No device speech-synthesis substitute: an unapproved local voice must never
+   * stand in for the guided reading. Fail visibly with a one-tap retry instead.
+   */
   const fallback = useCallback((auto = false) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) {
-      if (auto) onBlocked?.();
-      else setError("Audio playback is not available in this browser.");
-      busyRef.current = false;
-      setState("idle");
+    busyRef.current = false;
+    setState("idle");
+    if (auto) {
+      onBlocked?.();
       return;
     }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const voices = synth.getVoices();
-    const arabicVoice =
-      voices.find((v) => /^ar/i.test(v.lang) && /male|majed|maged|tarik|hamed/i.test(v.name)) ??
-      voices.find((v) => /^ar/i.test(v.lang));
-    const englishVoice =
-      voices.find(
-        (v) => /^en/i.test(v.lang) && /male|daniel|alex|fred|george|arthur|rishi/i.test(v.name),
-      ) ?? voices.find((v) => /^en/i.test(v.lang));
-
-    const parts = segments?.length ? segments : [{ lang: "en" as const, text }];
-    const queue = parts.filter((p) => p.text?.trim());
-
-    let index = 0;
-    const speakNext = () => {
-      const part = queue[index];
-      if (!part) {
-        busyRef.current = false;
-        setState("idle");
-        return;
-      }
-      index += 1;
-      const utterance = new SpeechSynthesisUtterance(part.text);
-      const isArabic = part.lang === "ar";
-      utterance.lang = isArabic ? "ar-SA" : "en-GB";
-      utterance.rate = isArabic ? 0.72 : 0.82;
-      utterance.pitch = 0.7;
-      const voice = isArabic ? (arabicVoice ?? englishVoice) : (englishVoice ?? arabicVoice);
-      if (voice) utterance.voice = voice;
-      utterance.onstart = () => announcePlaying();
-      utterance.onend = () => window.setTimeout(speakNext, 350);
-      utterance.onerror = () => {
-        busyRef.current = false;
-        setState("idle");
-        setError("Playback failed. Please try again.");
-      };
-      synth.speak(utterance);
-    };
-
-    speakNext();
-  }, [text, segments, onBlocked, announcePlaying]);
+    setError("Voice guidance is unavailable right now — the approved recording is pending. Tap play to try again.");
+  }, [onBlocked]);
 
   const play = useCallback(async (options: { auto?: boolean } = {}) => {
     // One sequence at a time — no double playback or overlapping voices.
