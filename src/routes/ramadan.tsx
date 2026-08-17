@@ -13,6 +13,7 @@ import {
 } from "@/lib/ramadan-data";
 import { getSchedule } from "@/lib/public.functions";
 import { track } from "@/lib/analytics";
+import capeHorizon from "@/assets/cape-horizon.webp";
 
 const searchSchema = z.object({
   day: z.coerce.number().int().optional(),
@@ -108,7 +109,25 @@ function RamadanPage() {
         <RamadanHeader phase={phase} dayNumber={schedule.dayNumber} />
 
         <section className="relative mx-auto max-w-5xl px-5 pb-10 pt-14 sm:pt-20">
-          <div className="flex flex-col items-center text-center">
+          {/* Decorative Cape sunset / Bo-Kaap horizon, kept soft and behind the copy. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[120px] select-none opacity-70 sm:h-[180px]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to top, oklch(0.86 0.13 88 / 0.34), oklch(0.62 0.16 330 / 0.22) 55%, transparent)",
+              maskImage: `url(${capeHorizon})`,
+              WebkitMaskImage: `url(${capeHorizon})`,
+              maskSize: "100% 100%",
+              WebkitMaskSize: "100% 100%",
+              maskRepeat: "no-repeat",
+              WebkitMaskRepeat: "no-repeat",
+              maskPosition: "bottom",
+              WebkitMaskPosition: "bottom",
+            }}
+          />
+
+          <div className="relative z-10 flex flex-col items-center text-center">
             <span className="flex items-center gap-2 rounded-full border border-night-border px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.42em] text-gold-etched">
               <Moon className="h-3.5 w-3.5 -rotate-12 text-accent" />
               Bu-ka Ramadan

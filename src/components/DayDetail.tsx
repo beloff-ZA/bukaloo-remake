@@ -9,6 +9,7 @@ import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image"
 import { track } from "@/lib/analytics";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
 import kaabaNight from "@/assets/kaaba-night.jpg.asset.json";
+import iftarCapeEvening from "@/assets/iftar-cape-evening.webp";
 
 const ARABIC_FONT = '"Amiri", "Noto Naskh Arabic", serif';
 
@@ -339,6 +340,26 @@ export function DayDetail({
         </section>
 
         {/* Reading */}
+
+        {/* Cape-evening iftar panel — editorial support for the unlocked day. */}
+        <figure className="relative overflow-hidden rounded-[26px] border border-night-border">
+          <img
+            src={iftarCapeEvening}
+            alt="A family sharing iftar on a Cape Town rooftop at twilight, with Bo-Kaap houses, lanterns and a crescent moon"
+            width={1400}
+            height={788}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[oklch(0.19_0.08_308_/_0.92)] via-[oklch(0.19_0.08_308_/_0.25)] to-transparent"
+          />
+          <figcaption className="absolute inset-x-0 bottom-0 px-5 pb-5 text-[11px] uppercase tracking-[0.28em] text-gold-etched sm:px-8">
+            Shared reflection at iftar
+          </figcaption>
+        </figure>
+
         <section className="space-y-4 sm:space-y-5">
           <SectionDivider label="Today's reading" />
 
