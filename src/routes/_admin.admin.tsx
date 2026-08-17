@@ -35,7 +35,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "campaign", label: "Ramadan campaign" },
   { id: "content", label: "Content calendar" },
-  { id: "yearround", label: "Year-round" },
+  { id: "yearround", label: "Year-round (archive)" },
 ];
 
 const RANGES: { id: AnalyticsRange; label: string }[] = [
@@ -844,7 +844,7 @@ function QrCampaigns({ campaigns }: { campaigns: QrCampaignRow[] }) {
     product: "",
     retailer: "",
     batch: "",
-    destination_path: "/daily-prayers",
+    destination_path: "/ramadan?day=1",
     is_primary: false,
   };
   const current = editing && editing !== "new" ? editing : null;
@@ -965,7 +965,7 @@ function QrCampaigns({ campaigns }: { campaigns: QrCampaignRow[] }) {
                 className={input}
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                placeholder="daily-prayers"
+                placeholder="ramadan-day-1"
               />
             </div>
             <div>

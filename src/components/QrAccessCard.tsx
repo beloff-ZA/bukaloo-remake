@@ -3,7 +3,7 @@ import { Copy, Download, ExternalLink, Check } from "lucide-react";
 import QRCode from "qrcode";
 
 
-export function QrAccessCard({ active, slug = "daily-prayers" }: { active: boolean; slug?: string }) {
+export function QrAccessCard({ active, slug = "ramadan-day-1" }: { active: boolean; slug?: string }) {
   const [origin, setOrigin] = useState("");
   const [svg, setSvg] = useState("");
   const [png, setPng] = useState("");

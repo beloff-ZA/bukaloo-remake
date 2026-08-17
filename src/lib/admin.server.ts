@@ -184,8 +184,8 @@ export async function loadDashboard(supabase: Client, userId: string, range: Ana
     /** True when the public page is showing a fallback rather than today's own entry. */
     usingFallback: !exactDaily && Boolean(activeDaily),
     qr: {
-      slug: primaryQr?.slug ?? "daily-prayers",
-      path: `/q/${primaryQr?.slug ?? "daily-prayers"}`,
+      slug: primaryQr?.slug ?? "ramadan-day-1",
+      path: `/q/${primaryQr?.slug ?? "ramadan-day-1"}`,
       active: primaryQr?.active ?? true,
     },
     qrCampaigns: qrList,
@@ -221,7 +221,7 @@ export async function upsertQrCampaign(supabase: Client, userId: string, patch: 
   if (!patch.name.trim()) return { ok: false as const, message: "Give the campaign a name." };
   const destination = patch.destination_path.startsWith("/")
     ? patch.destination_path.trim()
-    : "/daily-prayers";
+    : "/ramadan?day=1";
 
   const { data: clash } = await supabase
     .from("qr_campaigns")
