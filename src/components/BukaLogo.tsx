@@ -25,17 +25,27 @@ export function BukaLogo({ className }: { className?: string }) {
         ry="110"
         fill="url(#buka-purple)"
         stroke="url(#buka-gold)"
-        strokeWidth="5"
+        strokeWidth="6"
       />
       <ellipse
         cx="200"
         cy="120"
-        rx="183"
-        ry="98"
+        rx="186"
+        ry="101"
         fill="none"
         stroke="url(#buka-gold)"
-        strokeWidth="1.5"
-        opacity="0.7"
+        strokeWidth="2"
+        opacity="0.85"
+      />
+      <ellipse
+        cx="200"
+        cy="120"
+        rx="176"
+        ry="92"
+        fill="none"
+        stroke="url(#buka-gold)"
+        strokeWidth="1"
+        opacity="0.45"
       />
       <text
         x="200"

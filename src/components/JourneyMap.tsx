@@ -265,6 +265,19 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
                         : "border-night-border bg-white/[0.04] text-night-fg hover:-translate-y-1 hover:border-accent/60 hover:bg-accent/10"
                   }`}
                 >
+                  {/* Subtle nod to the gold-edged numbered doors on the Bu-Ka pack. */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-[3px] rounded-full border ${
+                      isLocked ? "border-white/5" : "border-accent/20"
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute left-1/2 top-[2px] h-[3px] w-4 -translate-x-1/2 rounded-full ${
+                      isLocked ? "bg-white/10" : "bg-accent/40"
+                    }`}
+                  />
                   <span
                     className={`relative flex items-center justify-center ${
                       isLocked ? "text-night-muted" : "text-accent"

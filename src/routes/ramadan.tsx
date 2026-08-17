@@ -13,6 +13,7 @@ import {
 } from "@/lib/ramadan-data";
 import { getSchedule } from "@/lib/public.functions";
 import { track } from "@/lib/analytics";
+import capeHorizon from "@/assets/cape-horizon.webp";
 
 const searchSchema = z.object({
   day: z.coerce.number().int().optional(),
@@ -108,7 +109,24 @@ function RamadanPage() {
         <RamadanHeader phase={phase} dayNumber={schedule.dayNumber} />
 
         <section className="relative mx-auto max-w-5xl px-5 pb-10 pt-14 sm:pt-20">
-          <div className="flex flex-col items-center text-center">
+          {/* Decorative Cape sunset / Bo-Kaap horizon, kept soft and behind the copy. */}
+          <img
+            src={capeHorizon}
+            alt=""
+            aria-hidden="true"
+            width={1600}
+            height={533}
+            loading="lazy"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full select-none opacity-25"
+            style={{
+              maskImage:
+                "linear-gradient(to top, transparent 0%, rgba(0,0,0,0.9) 30%, rgba(0,0,0,0.6) 70%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to top, transparent 0%, rgba(0,0,0,0.9) 30%, rgba(0,0,0,0.6) 70%, transparent 100%)",
+            }}
+          />
+
+          <div className="relative z-10 flex flex-col items-center text-center">
             <span className="flex items-center gap-2 rounded-full border border-night-border px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.42em] text-gold-etched">
               <Moon className="h-3.5 w-3.5 -rotate-12 text-accent" />
               Bu-ka Ramadan
