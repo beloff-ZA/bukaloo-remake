@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Lock, ChevronLeft, ChevronRight, X, icons as lucideIcons, Moon } from "lucide-react";
+import { Lock, ChevronLeft, ChevronRight, icons as lucideIcons, Moon } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
 import { getJourneyStage } from "@/lib/journey-stages";
 
@@ -12,24 +12,14 @@ interface JourneyMapProps {
 }
 
 const ARC_HEIGHT = 44;
-const HINT_KEY = "buka-ramadan-hint-dismissed";
-
 export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }: JourneyMapProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const [showHint, setShowHint] = useState(false);
   const [cursor, setCursor] = useState<"grab" | "grabbing">("grab");
   const drag = useRef({ isDragging: false, startX: 0, startScrollLeft: 0, hasMoved: false });
   const lastVibratedDay = useRef<number | null>(null);
-
-  // Hint: only show on the client after checking localStorage to avoid SSR mismatch.
-  useEffect(() => {
-    if (localStorage.getItem(HINT_KEY) !== "true") {
-      setShowHint(true);
-    }
-  }, []);
 
   // Scroll the selected day into the centre of the rail.
   useEffect(() => {
@@ -143,11 +133,6 @@ export function JourneyMap({ selectedDay, currentDay, onSelectDay, onLockedDay }
     const scroller = scrollerRef.current;
     if (!scroller) return;
     scroller.scrollBy({ left: direction * (scroller.clientWidth * 0.75), behavior: "smooth" });
-  };
-
-  const dismissHint = () => {
-    setShowHint(false);
-    localStorage.setItem(HINT_KEY, "true");
   };
 
   const total = dayMessages.length;
