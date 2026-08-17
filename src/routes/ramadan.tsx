@@ -5,7 +5,7 @@ import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
 import { DayDetail } from "@/components/DayDetail";
 import { PostRamadan } from "@/components/PostRamadan";
-import { Headphones, Moon } from "lucide-react";
+import { Headphones } from "lucide-react";
 import { dayMessages } from "@/lib/ramadan-data";
 import { getSchedule } from "@/lib/public.functions";
 import { currentUnlockedDay } from "@/lib/schedule";
