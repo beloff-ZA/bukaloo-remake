@@ -218,35 +218,23 @@ export function AudioPlayer({
   const active = state !== "idle";
 
   return (
-    <div className="w-full rounded-2xl border border-night-border bg-white/[0.04] p-4">
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => (active ? stop() : void play())}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground transition hover:opacity-90"
-          aria-label={active ? "Stop recitation" : "Play recitation"}
-        >
-          {state === "loading" ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : state === "playing" ? (
-            <Pause className="h-5 w-5" />
-          ) : (
-            <Play className="h-5 w-5 pl-0.5" />
-          )}
-        </button>
-
-        {(title || caption) && (
-          <div className="min-w-0 flex-1">
-            {title && <p className="truncate text-sm font-medium text-night-fg">{title}</p>}
-            {caption && <p className="text-xs text-night-muted">{caption}</p>}
-          </div>
+    <div className="flex w-full flex-col items-center justify-center gap-3">
+      <button
+        type="button"
+        onClick={() => (active ? stop() : void play())}
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        aria-label={active ? "Stop recitation" : "Play recitation"}
+      >
+        {state === "loading" ? (
+          <Loader2 className="h-6 w-6 animate-spin" />
+        ) : state === "playing" ? (
+          <Pause className="h-6 w-6" />
+        ) : (
+          <Play className="h-6 w-6 pl-0.5" />
         )}
-        {!title && !caption && <div className="flex-1" />}
+      </button>
 
-        <Volume2 className="hidden h-5 w-5 text-night-muted sm:block" />
-      </div>
-
-      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }
