@@ -8,7 +8,7 @@ interface RamadanHeaderProps {
 }
 
 const STATUS: Record<PublicPhase, string> = {
-  pre: "Journey locked",
+  pre: "Ramadan Journey",
   during: "Ramadan live",
   post: "Ramadan complete",
 };
@@ -25,7 +25,7 @@ export function RamadanHeader({ phase, dayNumber }: RamadanHeaderProps) {
           aria-live="polite"
           className="rounded-full border border-night-border bg-white/[0.05] px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-night-muted sm:px-4 sm:text-xs"
         >
-          {phase === "during" && dayNumber ? `Day ${dayNumber} of the fast` : STATUS[phase]}
+          {phase !== "post" && dayNumber ? `Day ${dayNumber} of the fast` : STATUS[phase]}
         </span>
       </div>
     </header>
