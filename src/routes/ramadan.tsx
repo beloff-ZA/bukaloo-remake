@@ -15,6 +15,7 @@ import capeHorizon from "@/assets/cape-horizon.webp";
 const searchSchema = z.object({
   day: z.coerce.number().int().optional(),
   qr: z.string().max(64).optional(),
+  source: z.string().max(16).optional(),
 });
 
 const HEADLINES: Record<string, string> = {
@@ -24,8 +25,8 @@ const HEADLINES: Record<string, string> = {
 };
 
 const DESCRIPTIONS: Record<string, string> = {
-  pre: "30 nights of reflection.",
-  during: "30 nights of reflection.",
+  pre: "30 Days of Reflection",
+  during: "30 Days of Reflection",
   post: "Thank you for walking the thirty nights with Bu-Ka.",
 };
 
