@@ -408,6 +408,7 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
     closing_prayer: item.closing_prayer ?? "",
     flap_message: item.flap_message ?? "",
     image_url: item.image_url ?? "",
+    youtube_url: item.youtube_url ?? "",
     audio_enabled: item.audio_enabled,
     status: item.status,
   });
@@ -429,6 +430,7 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
           closing_prayer: form.closing_prayer || null,
           flap_message: form.flap_message || null,
           image_url: form.image_url || null,
+          youtube_url: form.youtube_url || null,
           audio_enabled: form.audio_enabled,
           status: form.status,
           ...(quranUnlocked
@@ -482,6 +484,14 @@ function ContentEditor({ item }: { item: Dashboard["days"][number] }) {
             className={input}
             value={form.image_url}
             onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+          />
+        </Field>
+        <Field label="YouTube clip URL (watch, Shorts or youtu.be)">
+          <input
+            className={input}
+            placeholder="Clip link pending"
+            value={form.youtube_url}
+            onChange={(e) => setForm({ ...form, youtube_url: e.target.value })}
           />
         </Field>
         <Field label="Status">
