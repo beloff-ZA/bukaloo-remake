@@ -1,13 +1,16 @@
-# Roadmap
+# Bu-ka Rebuild — Roadmap
 
 ## Done
-- QR auto-routing from the admin-set start date; subtitle "30 Days of Reflection".
-- YouTube clips: Day 1 + Day 2 confirmed links; Days 3–30 pending. Share = direct YouTube link only.
-- Moon-sighting activation control (admin-only, confirmation step, audit fields, clip readiness).
-- Production reset to pre-Ramadan: actual start cleared, expected 2027-02-08.
+- QR auto-routing to current Ramadan day (server-driven, configurable start date)
+- Subtitle "30 Days of Reflection"; removed "BU-KA RAMADAN" label
+- YouTube clip demo: per-day admin links, IFrame player, Play Again / Continue / Share (YouTube link only), demo mode gated to staff
+- Day 1 + Day 2 confirmed clips set; Days 3–30 pending
+- Schedule reset to pre-start (actual_start_date cleared); admin moon-sighting control
+- Interim password-reset fix: default reset email disabled, neutral Bu-ka message on sign-in page, reset redirect pinned to https://bu-ka.co.za/admin/reset-password
 
-## Open / waiting on client
-- Days 3–30 clip links.
-- Download/Save content + format.
-- Possible "Ramadan Begins" pre-day (Trevor/Shireen deciding).
-- Admin accounts for Shireen, Greg, Nikita — need their sign-in emails and roles.
+## Open
+- [ ] Branded Bu-ka password-reset emails — blocked on verified bu-ka.co.za sender domain (DNS records at client's provider), then scaffold branded templates and re-enable reset using RESET_REDIRECT_URL
+- [ ] Days 3–30 clip links — waiting on client
+- [ ] Download/Save content & format — awaiting client agreement
+- [ ] Possible extra "Ramadan Begins" day — awaiting Trevor/Shireen decision
+- [ ] 3 pre-existing security linter findings (SECURITY DEFINER functions) — not yet addressed
