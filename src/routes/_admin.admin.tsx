@@ -13,6 +13,7 @@ import {
   saveQrCampaign,
 } from "@/lib/admin.functions";
 import type { AnalyticsRange } from "@/lib/admin.server";
+import { addDays } from "@/lib/schedule";
 
 export const Route = createFileRoute("/_admin/admin")({
   head: () => ({
@@ -187,7 +188,17 @@ function AdminDashboard() {
         )}
 
         {data && tab === "campaign" && data.campaign && (
-          <CampaignControl campaign={data.campaign} scheduleLabel={data.schedule} />
+          <div className="space-y-6">
+            <MoonSightingControl
+              campaign={data.campaign}
+              schedule={data.schedule}
+              isAdmin={data.profile.role === "admin"}
+              clipsReady={data.days.filter((d) => d.youtube_url).length}
+            />
+            {data.profile.role === "admin" && (
+              <CampaignControl campaign={data.campaign} scheduleLabel={data.schedule} />
+            )}
+          </div>
         )}
 
         {data && tab === "content" && <ContentCalendar days={data.days} />}
@@ -217,6 +228,192 @@ function Metric({ label: name, value }: { label: string; value: number }) {
 }
 
 type Dashboard = Awaited<ReturnType<typeof getDashboard>>;
+
+function formatLongDate(iso: string) {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-ZA", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function MoonSightingControl({
+  campaign,
+  schedule,
+  isAdmin,
+  clipsReady,
+}: {
+  campaign: NonNullable<Dashboard["campaign"]>;
+  schedule: Dashboard["schedule"];
+  isAdmin: boolean;
+  clipsReady: number;
+}) {
+  const queryClient = useQueryClient();
+  const [startDate, setStartDate] = useState("");
+  const [length, setLength] = useState<number>(campaign.ramadan_length ?? 30);
+  const [confirming, setConfirming] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const activated = Boolean(campaign.actual_start_date);
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      saveCampaign({
+        data: {
+          id: campaign.id,
+          expected_start_date: campaign.expected_start_date,
+          actual_start_date: startDate,
+          actual_end_date: null,
+          end_confirmed: false,
+          ramadan_length: length,
+        },
+      }),
+    onSuccess: (result) => {
+      setFeedback(result.message);
+      setConfirming(false);
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+
+  const status = !activated
+    ? "Not activated — Ramadan is in the pre-start state"
+    : schedule.phase === "pre"
+      ? "Activated — waiting for midnight (Day 1 not yet live)"
+      : schedule.phase === "during"
+        ? `Day ${schedule.dayNumber} of ${schedule.length} live`
+        : "Ramadan complete";
+
+  return (
+    <section className={`${card} max-w-2xl`} aria-label="Moon sighted — activate Ramadan schedule">
+      <h2 className="text-sm font-semibold text-foreground">
+        Moon sighted — activate Ramadan schedule
+      </h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Timezone: <strong>Africa/Johannesburg</strong>. If the moon is sighted on the evening
+        before, choose the following calendar date as Day 1.
+      </p>
+
+      <div className="mt-5 space-y-1 rounded-lg bg-primary/5 px-3 py-3 text-sm text-foreground/85">
+        <p>
+          Status: <strong data-testid="schedule-status">{status}</strong>
+        </p>
+        {activated && campaign.actual_start_date && (
+          <p>
+            Selected Day 1: <strong>{formatLongDate(campaign.actual_start_date)}</strong> ·
+            final day {schedule.endDate ? formatLongDate(schedule.endDate) : "—"}
+          </p>
+        )}
+        {campaign.schedule_activated_at && (
+          <p className="text-xs text-foreground/70">
+            Activated by {campaign.schedule_activated_by_email ?? "unknown"} on{" "}
+            {new Date(campaign.schedule_activated_at).toLocaleString("en-ZA", {
+              timeZone: "Africa/Johannesburg",
+            })}{" "}
+            (SAST)
+          </p>
+        )}
+        {campaign.expected_start_date && !activated && (
+          <p className="text-xs text-foreground/70">
+            Expected (non-binding): {formatLongDate(campaign.expected_start_date)}
+          </p>
+        )}
+        <p>
+          Clip readiness: <strong data-testid="clip-readiness">{clipsReady} of 30</strong> clips
+          linked
+        </p>
+      </div>
+
+      {!isAdmin ? (
+        <p className="mt-5 text-xs text-muted-foreground">
+          Only active administrators can activate or change the Ramadan schedule.
+        </p>
+      ) : (
+        <>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Field label="First fasting calendar date (required)">
+              <input
+                type="date"
+                required
+                aria-label="First fasting calendar date"
+                className={input}
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setConfirming(false);
+                }}
+              />
+            </Field>
+            <Field label="Ramadan length">
+              <select
+                className={input}
+                value={length}
+                onChange={(e) => setLength(Number(e.target.value))}
+              >
+                <option value={29}>29 days</option>
+                <option value={30}>30 days</option>
+              </select>
+            </Field>
+          </div>
+
+          {startDate && (
+            <div className="mt-5 rounded-lg border border-accent/30 px-3 py-3 text-sm text-foreground/85">
+              <p>
+                Day 1 will go live at <strong>00:00 Africa/Johannesburg</strong> on{" "}
+                <strong>{formatLongDate(startDate)}</strong>.
+              </p>
+              <ul className="mt-2 space-y-0.5 text-xs">
+                <li>Day 1 — {formatLongDate(startDate)}</li>
+                <li>Day 2 — {formatLongDate(addDays(startDate, 1))}</li>
+                <li>
+                  Day {length} (final) — {formatLongDate(addDays(startDate, length - 1))}
+                </li>
+              </ul>
+            </div>
+          )}
+
+          {feedback && (
+            <p role="status" className="mt-4 text-xs text-foreground/80">
+              {feedback}
+            </p>
+          )}
+
+          {!confirming ? (
+            <button
+              disabled={!startDate}
+              onClick={() => setConfirming(true)}
+              className="mt-6 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+            >
+              {activated ? "Change Day 1 date…" : "Moon sighted — activate schedule…"}
+            </button>
+          ) : (
+            <div className="mt-6 rounded-lg border border-primary/40 p-3">
+              <p className="text-sm text-foreground">
+                Confirm: start Ramadan with Day 1 on {formatLongDate(startDate)} ({length} days)?
+                This changes the live public schedule.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={() => mutation.mutate()}
+                  disabled={mutation.isPending}
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+                >
+                  {mutation.isPending ? "Activating…" : "Yes, activate"}
+                </button>
+                <button
+                  onClick={() => setConfirming(false)}
+                  className="rounded-lg border border-accent/40 px-4 py-2 text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 function CampaignControl({
   campaign,
