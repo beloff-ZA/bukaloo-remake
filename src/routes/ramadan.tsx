@@ -16,6 +16,8 @@ const searchSchema = z.object({
   day: z.coerce.number().int().optional(),
   qr: z.string().max(64).optional(),
   source: z.string().max(16).optional(),
+  /** Admin demo preview: view any of the 30 days without changing live unlocks. */
+  demo: z.coerce.number().optional(),
 });
 
 const HEADLINES: Record<string, string> = {
