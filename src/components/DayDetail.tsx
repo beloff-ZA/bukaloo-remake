@@ -270,6 +270,30 @@ export function DayDetail({
             </p>
           )}
         </section>
+
+        {/* Daily video clip (admin-managed YouTube link per day) */}
+        <section aria-label={`Day ${day.day} video`} className="flex flex-col items-center gap-4">
+          <div className="flex items-center gap-2 text-gold-etched">
+            <Video className="h-4 w-4" aria-hidden="true" />
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
+              Today&rsquo;s clip
+            </p>
+          </div>
+          {videoId ? (
+            <YouTubePlayer
+              videoId={videoId}
+              day={day.day}
+              title={stage?.title ?? day.title}
+              onContinue={() => onContinueToJourney?.()}
+            />
+          ) : (
+            <div className="w-full max-w-xl rounded-2xl border border-night-border bg-white/[0.04] px-4 py-6 text-center">
+              <p className="text-sm leading-relaxed text-night-muted">
+                Clip link pending — today&rsquo;s video will appear here once it is added.
+              </p>
+            </div>
+          )}
+        </section>
       </div>
     </article>
   );
