@@ -1,18 +1,18 @@
 # Roadmap
 
-## In progress
-- [ ] Preview-only YouTube video demo (Trevor's Friday email workflow)
-  - [ ] Nullable `youtube_url` on `content_items` (30 Ramadan days)
-  - [ ] Admin day editor: YouTube URL field (watch / Shorts / youtu.be accepted, normalized to video ID)
-  - [ ] Seed Day 1 draft clip: https://youtube.com/shorts/CJ3TjN3LImI (draft/demo, not approved)
-  - [ ] Days 2–30: empty, "Clip link pending" state
-  - [ ] YouTube IFrame Player API component: ready/ended/error states, no loop, tap-to-play fallback
-  - [ ] After first completed playback: Play Again / Continue to the Ramadan Journey / Share
-  - [ ] Share: Web Share API with copy-link fallback (Bu-Ka page/clip link)
-  - [ ] Per-browser/per-day completion marker (no surprise autoplay on refresh; replay always allowed)
-  - [ ] Admin preview/demo mode to view any of the 30 days without changing live unlock rules
-  - [ ] Verify routes + mobile/desktop states, build/lint checks, report credits
-
 ## Done
-- [x] QR `/q/ramadan` auto-routes to current calculated day (sim start 8 Aug 2026)
-- [x] Subtitle "30 Days of Reflection", removed "BU-KA RAMADAN" label
+- QR auto-routing: /q/ramadan resolves the current day from the admin-set start date (8 Aug 2026), source=qr, analytics logged.
+- Subtitle "30 Days of Reflection"; "BU-KA RAMADAN" label removed.
+- YouTube clip demo (preview only, not published):
+  - `content_items.youtube_url` (nullable) + Day 1 seeded with Trevor's draft Shorts link; Days 2–30 pending.
+  - `src/lib/youtube.ts` — watch/Shorts/youtu.be URL → video ID.
+  - `src/components/YouTubePlayer.tsx` — IFrame API, no loop, tap-to-play, ended → Play Again / Continue to the Ramadan Journey / Share (Web Share + copy fallback), per-browser/per-day completion marker, error state.
+  - DayDetail "Today's clip" section; "Clip link pending" state.
+  - Admin: YouTube clip URL field in the day editor (validated), demo preview day selector (?demo=1) that never touches live unlocks.
+  - Analytics events: video_play, video_complete, video_replay.
+
+## Open / waiting on client
+- Days 2–30 clip links — blocked until Trevor/Shireen supply them.
+- Day 1 clip is a draft/demo, not client-approved final content.
+- Share currently shares the Bu-Ka day link; Trevor asked it to share the YouTube link with extended message once that functionality is agreed.
+- Download/Save content + format still to be agreed with the client.
