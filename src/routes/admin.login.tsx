@@ -24,8 +24,6 @@ export const Route = createFileRoute("/admin/login")({
   component: AdminLogin,
 });
 
-type Mode = "signin" | "forgot";
-
 const fieldClass =
   "w-full rounded-lg border border-accent/40 bg-background px-3 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30";
 const labelClass =
@@ -33,47 +31,32 @@ const labelClass =
 
 function AdminLogin() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const normalizedEmail = email.trim().toLowerCase();
-
-  async function finishSignedIn() {
-    const result = await activateAdmin();
-    if (!result.ok) {
-      await supabase.auth.signOut();
-      setError("This account does not have Bu-ka administrator access.");
-      return;
-    }
-    await navigate({ to: "/admin" });
-  }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
-    setNotice(null);
     setBusy(true);
 
     try {
-      if (mode === "forgot") {
-        const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-          redirectTo: `${window.location.origin}/admin/reset-password`,
-        });
-        if (resetError) throw resetError;
-        setNotice("If that address has an account, a password reset link is on its way.");
-        return;
-      }
-
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
       });
       if (signInError) throw signInError;
-      await finishSignedIn();
+
+      const result = await activateAdmin();
+      if (!result.ok) {
+        await supabase.auth.signOut();
+        setError("This account does not have Bu-ka administrator access.");
+        return;
+      }
+      await navigate({ to: "/admin" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -95,7 +78,7 @@ function AdminLogin() {
         <div className="flex flex-col items-center text-center">
           <BukaLogo className="w-full max-w-[180px]" />
           <h1 className="mt-8 text-lg font-semibold tracking-tight text-foreground">
-            {mode === "forgot" ? "Reset your password" : "Administrator sign in"}
+            Administrator sign in
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Access the Bu-ka content and analytics platform.
@@ -118,31 +101,24 @@ function AdminLogin() {
             />
           </div>
 
-          {mode !== "forgot" && (
-            <div className="space-y-1.5 text-left">
-              <label htmlFor="admin-password" className={labelClass}>
-                Password
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={fieldClass}
-              />
-            </div>
-          )}
+          <div className="space-y-1.5 text-left">
+            <label htmlFor="admin-password" className={labelClass}>
+              Password
+            </label>
+            <input
+              id="admin-password"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={fieldClass}
+            />
+          </div>
 
           {error && (
             <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {error}
-            </p>
-          )}
-          {notice && (
-            <p role="status" className="rounded-lg bg-primary/5 px-3 py-2 text-xs text-foreground/80">
-              {notice}
             </p>
           )}
 
@@ -151,26 +127,13 @@ function AdminLogin() {
             disabled={busy}
             className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-60"
           >
-            {busy
-              ? "Please wait…"
-              : mode === "forgot"
-                ? "Send reset link"
-                : "Sign in"}
+            {busy ? "Please wait…" : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-x-3 gap-y-2 text-[11px] tracking-wide text-foreground/60">
-          {mode !== "signin" && (
-            <button type="button" className="text-primary hover:underline" onClick={() => setMode("signin")}>
-              Back to sign in
-            </button>
-          )}
-          {mode === "signin" && (
-            <button type="button" className="text-primary hover:underline" onClick={() => setMode("forgot")}>
-              Forgot password
-            </button>
-          )}
-        </div>
+        <p className="mt-6 text-center text-[11px] leading-relaxed tracking-wide text-foreground/60">
+          Password resets are managed by Bu-ka. Please contact your Bu-ka administrator.
+        </p>
       </section>
     </main>
   );
