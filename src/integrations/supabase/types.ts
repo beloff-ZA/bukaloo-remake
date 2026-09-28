@@ -94,6 +94,9 @@ export type Database = {
           id: string
           name: string
           ramadan_length: number | null
+          schedule_activated_at: string | null
+          schedule_activated_by: string | null
+          schedule_activated_by_email: string | null
           slug: string
           status: string
           timezone: string
@@ -109,6 +112,9 @@ export type Database = {
           id?: string
           name: string
           ramadan_length?: number | null
+          schedule_activated_at?: string | null
+          schedule_activated_by?: string | null
+          schedule_activated_by_email?: string | null
           slug: string
           status?: string
           timezone?: string
@@ -124,6 +130,9 @@ export type Database = {
           id?: string
           name?: string
           ramadan_length?: number | null
+          schedule_activated_at?: string | null
+          schedule_activated_by?: string | null
+          schedule_activated_by_email?: string | null
           slug?: string
           status?: string
           timezone?: string
