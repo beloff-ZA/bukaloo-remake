@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
-import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X } from "lucide-react";
+import { YouTubePlayer } from "@/components/YouTubePlayer";
+import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X, Video } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
+import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
 import { getJourneyStage } from "@/lib/journey-stages";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
@@ -19,6 +21,10 @@ interface DayDetailProps {
   autoStart?: boolean;
   playSignal?: number;
   onAudioBlocked?: () => void;
+  /** Raw YouTube URL for this day's clip, from the admin-managed schedule. */
+  youtubeUrl?: string | null;
+  /** Scroll the journey map back into view (Continue to the Ramadan Journey). */
+  onContinueToJourney?: () => void;
 }
 
 function Ornament() {
