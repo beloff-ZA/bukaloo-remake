@@ -167,7 +167,7 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
   const showActions = status === "ended";
 
   return (
-    <section aria-label={`Day ${day} video clip`} className="flex flex-col items-center gap-5">
+    <section aria-label={`Day ${day} video clip`} className="flex w-full flex-col items-center gap-5">
       <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-black/60">
         <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
           {/* The IFrame API replaces this host div with the player iframe. */}
