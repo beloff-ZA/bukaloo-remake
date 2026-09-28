@@ -286,7 +286,16 @@ export async function upsertQrCampaign(supabase: Client, userId: string, patch: 
 }
 
 export async function updateCampaign(supabase: Client, userId: string, patch: CampaignPatch) {
-  await requireProfile(supabase, userId);
+  const profile = await requireProfile(supabase, userId);
+  if (profile.role !== "admin") {
+    return {
+      ok: false as const,
+      message: "Only active administrators can activate or change the Ramadan schedule.",
+    };
+  }
+  if (patch.actual_start_date !== null && !/^\d{4}-\d{2}-\d{2}$/.test(patch.actual_start_date)) {
+    return { ok: false as const, message: "Enter a valid first fasting date." };
+  }
 
   if (patch.ramadan_length !== null && ![29, 30].includes(patch.ramadan_length)) {
     return { ok: false as const, message: "Ramadan length must be 29 or 30 days." };
@@ -302,18 +311,36 @@ export async function updateCampaign(supabase: Client, userId: string, patch: Ca
     return { ok: false as const, message: "The end date cannot be before the start date." };
   }
 
-  const { error } = await supabase
+  const { data: existing } = await supabase
     .from("campaigns")
-    .update({
-      expected_start_date: patch.expected_start_date,
-      actual_start_date: patch.actual_start_date,
-      actual_end_date: patch.actual_end_date,
-      end_confirmed: patch.end_confirmed,
-      ramadan_length: patch.ramadan_length,
-    })
-    .eq("id", patch.id);
+    .select("actual_start_date")
+    .eq("id", patch.id)
+    .maybeSingle();
+  if (!existing) return { ok: false as const, message: "Campaign not found." };
+
+  const update: Database["public"]["Tables"]["campaigns"]["Update"] = {
+    expected_start_date: patch.expected_start_date,
+    actual_start_date: patch.actual_start_date,
+    actual_end_date: patch.actual_end_date,
+    end_confirmed: patch.end_confirmed,
+    ramadan_length: patch.ramadan_length,
+  };
+  if (existing.actual_start_date !== patch.actual_start_date) {
+    update.schedule_activated_at = patch.actual_start_date ? new Date().toISOString() : null;
+    update.schedule_activated_by = patch.actual_start_date ? userId : null;
+    update.schedule_activated_by_email = patch.actual_start_date ? profile.email : null;
+  }
+
+  const { data: saved, error } = await supabase
+    .from("campaigns")
+    .update(update)
+    .eq("id", patch.id)
+    .select("id");
 
   if (error) return { ok: false as const, message: error.message };
+  if (!saved?.length) {
+    return { ok: false as const, message: "Schedule not saved — administrator access required." };
+  }
   return { ok: true as const, message: "Campaign schedule saved." };
 }
 
