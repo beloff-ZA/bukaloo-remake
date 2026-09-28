@@ -161,6 +161,7 @@ export type Database = {
           title: string
           topic_category: string | null
           updated_at: string
+          youtube_url: string | null
         }
         Insert: {
           audio_enabled?: boolean
@@ -190,6 +191,7 @@ export type Database = {
           title?: string
           topic_category?: string | null
           updated_at?: string
+          youtube_url?: string | null
         }
         Update: {
           audio_enabled?: boolean
@@ -219,6 +221,7 @@ export type Database = {
           title?: string
           topic_category?: string | null
           updated_at?: string
+          youtube_url?: string | null
         }
         Relationships: [
           {
