@@ -31,13 +31,16 @@ export const getSchedule = createServerFn({ method: "GET" })
     qr: typeof input?.qr === "string" ? input.qr.slice(0, 64) : undefined,
   }))
   .handler(async ({ data }) => {
-    const { getPublicSchedule, resolveQrSlug } = await import("./content.server");
-    const [schedule, qrCampaign] = await Promise.all([
+    const { getPublicSchedule, resolveQrSlug, getRamadanClipUrls } = await import(
+      "./content.server"
+    );
+    const [schedule, qrCampaign, clipUrls] = await Promise.all([
       getPublicSchedule(),
       data.qr ? resolveQrSlug(data.qr) : Promise.resolve(null),
+      getRamadanClipUrls(),
     ]);
     // Autoplay is only ever offered for a server-validated, active QR campaign.
-    return { ...schedule, qrVerified: Boolean(qrCampaign) };
+    return { ...schedule, qrVerified: Boolean(qrCampaign), clipUrls };
   });
 
 const visitorInput = (input: { contentItemId: string; visitorId?: string | null }) => ({
