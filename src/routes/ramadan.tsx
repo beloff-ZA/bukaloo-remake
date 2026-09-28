@@ -60,8 +60,9 @@ export const Route = createFileRoute("/ramadan")({
 
 function RamadanPage() {
   const schedule = Route.useLoaderData();
-  const { day: searchDay } = Route.useSearch();
+  const { day: searchDay, demo } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
+  const journeyRef = useRef<HTMLDivElement>(null);
   const [closed, setClosed] = useState(false);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const [autoStart, setAutoStart] = useState(false);
@@ -74,11 +75,16 @@ function RamadanPage() {
 
   const phase = schedule.phase;
   // Shared with the QR redirect so both resolve the same "latest night".
-  const currentDay = currentUnlockedDay(schedule);
+  const liveDay = currentUnlockedDay(schedule);
+  // Admin demo preview (?demo=1) lets staff view any of the 30 days without
+  // touching the live campaign schedule or unlocking production content.
+  const demoMode = demo === 1;
+  const currentDay = demoMode ? 30 : liveDay;
   const selectedDay =
     searchDay && searchDay >= 1 && searchDay <= currentDay ? searchDay : currentDay;
   const selectedMessage =
     currentDay >= 1 ? dayMessages.find((d) => d.day === selectedDay) : undefined;
+  const clipUrls = (schedule as { clipUrls?: Record<number, string> }).clipUrls ?? {};
 
   // Attempt to start the voice-guided sequence automatically whenever a
   // visitor lands on the page. Browsers may block audible autoplay; if so,
