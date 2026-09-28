@@ -59,6 +59,7 @@ export function DayDetail({
 
   const extraVerses = day.extraVerses ?? [];
   const stage = getJourneyStage(day.day);
+  const videoId = parseYouTubeId(youtubeUrl);
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
