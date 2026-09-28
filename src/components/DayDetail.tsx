@@ -47,6 +47,8 @@ export function DayDetail({
   autoStart = false,
   playSignal = 0,
   onAudioBlocked,
+  youtubeUrl = null,
+  onContinueToJourney,
 }: DayDetailProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
