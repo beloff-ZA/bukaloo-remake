@@ -186,7 +186,7 @@ function RamadanPage() {
                 </button>
                 </div>
               )}
-              <div className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
+              <div ref={journeyRef} className="panel-night rounded-3xl px-3 py-4 sm:px-6 sm:py-6">
                 <JourneyMap
                   selectedDay={selectedDay}
                   currentDay={currentDay}
@@ -214,6 +214,10 @@ function RamadanPage() {
                   autoStart={autoStart}
                   playSignal={playSignal}
                   onAudioBlocked={() => setShowTapPrompt(true)}
+                  youtubeUrl={clipUrls[selectedDay] ?? null}
+                  onContinueToJourney={() =>
+                    journeyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
                 />
               )}
             </div>
