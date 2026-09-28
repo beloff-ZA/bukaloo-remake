@@ -73,12 +73,12 @@ function RamadanPage() {
     track("page_view", { key: "ramadan" });
   }, []);
 
-  const phase = schedule.phase;
-  // Shared with the QR redirect so both resolve the same "latest night".
-  const liveDay = currentUnlockedDay(schedule);
   // Admin demo preview (?demo=1) lets staff view any of the 30 days without
   // touching the live campaign schedule or unlocking production content.
   const demoMode = demo === 1;
+  const phase = demoMode ? "during" : schedule.phase;
+  // Shared with the QR redirect so both resolve the same "latest night".
+  const liveDay = currentUnlockedDay(schedule);
   const currentDay = demoMode ? 30 : liveDay;
   const selectedDay =
     searchDay && searchDay >= 1 && searchDay <= currentDay ? searchDay : currentDay;
