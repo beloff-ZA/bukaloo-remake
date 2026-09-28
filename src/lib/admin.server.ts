@@ -23,6 +23,7 @@ export interface AdminContentPatch {
   closing_prayer?: string | null;
   flap_message?: string | null;
   image_url?: string | null;
+  youtube_url?: string | null;
   audio_enabled?: boolean;
   status?: Database["public"]["Enums"]["content_status"];
   title?: string;
@@ -332,6 +333,16 @@ export async function updateContentItem(
     return { ok: false as const, message: "Quran text changes require explicit confirmation." };
   }
 
+  if (patch.youtube_url !== undefined && patch.youtube_url !== null && patch.youtube_url.trim()) {
+    const { parseYouTubeId } = await import("./youtube");
+    if (!parseYouTubeId(patch.youtube_url)) {
+      return {
+        ok: false as const,
+        message: "That doesn't look like a YouTube link. Use a watch, Shorts or youtu.be URL.",
+      };
+    }
+  }
+
   const update: Database["public"]["Tables"]["content_items"]["Update"] = {};
   if (patch.title !== undefined) update.title = patch.title;
   if (patch.reflection !== undefined) update.reflection = patch.reflection;
@@ -339,6 +350,9 @@ export async function updateContentItem(
   if (patch.closing_prayer !== undefined) update.closing_prayer = patch.closing_prayer;
   if (patch.flap_message !== undefined) update.flap_message = patch.flap_message;
   if (patch.image_url !== undefined) update.image_url = patch.image_url;
+  if (patch.youtube_url !== undefined) {
+    update.youtube_url = patch.youtube_url?.trim() ? patch.youtube_url.trim() : null;
+  }
   if (patch.audio_enabled !== undefined) update.audio_enabled = patch.audio_enabled;
   if (patch.status !== undefined) update.status = patch.status;
   if (patch.quran_arabic !== undefined) update.quran_arabic = patch.quran_arabic;
