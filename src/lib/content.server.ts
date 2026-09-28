@@ -225,6 +225,35 @@ export async function resolveQrSlug(slug: string) {
     .maybeSingle();
   return data;
 }
+/**
+ * Public per-day YouTube clip links for the Ramadan journey.
+ * Returns a map of day number -> raw YouTube URL (null when no clip is set).
+ * Only the URL is exposed; it is client-provided public video content.
+ */
+export async function getRamadanClipUrls(): Promise<Record<number, string>> {
+  const supabaseAdmin = await getAdminClient();
+  const { data: campaign } = await supabaseAdmin
+    .from("campaigns")
+    .select("id")
+    .eq("type", "ramadan")
+    .eq("status", "active")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (!campaign) return {};
+  const { data } = await supabaseAdmin
+    .from("content_items")
+    .select("day_number, youtube_url")
+    .eq("campaign_id", campaign.id)
+    .eq("content_type", "ramadan_day")
+    .not("youtube_url", "is", null);
+  const map: Record<number, string> = {};
+  for (const row of data ?? []) {
+    if (row.day_number && row.youtube_url) map[row.day_number] = row.youtube_url;
+  }
+  return map;
+}
+
 /** Public schedule resolved from the active Ramadan campaign only. */
 export async function getPublicSchedule(): Promise<ResolvedSchedule> {
   const supabaseAdmin = await getAdminClient();

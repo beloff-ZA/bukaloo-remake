@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { MoonPhase } from "@/components/MoonPhase";
-import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X } from "lucide-react";
+import { YouTubePlayer } from "@/components/YouTubePlayer";
+import { ChevronLeft, ChevronRight, Download, Loader2, Share2, Star, X, Video } from "lucide-react";
 import type { DayMessage } from "@/lib/ramadan-data";
 import { canShareFiles, downloadBlob, renderShareCard } from "@/lib/share-image";
+import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
 import { getJourneyStage } from "@/lib/journey-stages";
 import day1Hero from "@/assets/day1-hero.png.asset.json";
@@ -19,6 +21,10 @@ interface DayDetailProps {
   autoStart?: boolean;
   playSignal?: number;
   onAudioBlocked?: () => void;
+  /** Raw YouTube URL for this day's clip, from the admin-managed schedule. */
+  youtubeUrl?: string | null;
+  /** Scroll the journey map back into view (Continue to the Ramadan Journey). */
+  onContinueToJourney?: () => void;
 }
 
 function Ornament() {
@@ -41,6 +47,8 @@ export function DayDetail({
   autoStart = false,
   playSignal = 0,
   onAudioBlocked,
+  youtubeUrl = null,
+  onContinueToJourney,
 }: DayDetailProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +59,7 @@ export function DayDetail({
 
   const extraVerses = day.extraVerses ?? [];
   const stage = getJourneyStage(day.day);
+  const videoId = parseYouTubeId(youtubeUrl);
   const shareTitle = `Bu-Ka Ramadan — Day ${day.day}: ${day.title}`;
   const shareText = `Day ${day.day} – ${day.title}\n\n${day.message}\n\n${day.quranArabic}\n\n${day.quranMessage}${extraVerses
     .map((v) => `\n\n${v.arabic}\n\n${v.english}`)
@@ -260,6 +269,30 @@ export function DayDetail({
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
+          )}
+        </section>
+
+        {/* Daily video clip (admin-managed YouTube link per day) */}
+        <section aria-label={`Day ${day.day} video`} className="flex flex-col items-center gap-4">
+          <div className="flex items-center gap-2 text-gold-etched">
+            <Video className="h-4 w-4" aria-hidden="true" />
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
+              Today&rsquo;s clip
+            </p>
+          </div>
+          {videoId ? (
+            <YouTubePlayer
+              videoId={videoId}
+              day={day.day}
+              title={stage?.title ?? day.title}
+              onContinue={() => onContinueToJourney?.()}
+            />
+          ) : (
+            <div className="w-full max-w-xl rounded-2xl border border-night-border bg-white/[0.04] px-4 py-6 text-center">
+              <p className="text-sm leading-relaxed text-night-muted">
+                Clip link pending — today&rsquo;s video will appear here once it is added.
+              </p>
+            </div>
           )}
         </section>
       </div>
