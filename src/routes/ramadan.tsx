@@ -73,9 +73,24 @@ function RamadanPage() {
     track("page_view", { key: "ramadan" });
   }, []);
 
-  // Admin demo preview (?demo=1) lets staff view any of the 30 days without
-  // touching the live campaign schedule or unlocking production content.
-  const demoMode = demo === 1;
+  // Admin demo preview (?demo=1) lets signed-in active staff view any of the
+  // 30 days. Public visitors adding ?demo=1 get the normal unlock rules.
+  const [isStaff, setIsStaff] = useState(false);
+  useEffect(() => {
+    if (demo !== 1) return;
+    let cancelled = false;
+    (async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data } = await supabase.rpc("is_active_staff", { _user_id: u.user.id });
+      if (!cancelled) setIsStaff(data === true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [demo]);
+  const demoMode = demo === 1 && isStaff;
   const phase = demoMode ? "during" : schedule.phase;
   // Shared with the QR redirect so both resolve the same "latest night".
   const liveDay = currentUnlockedDay(schedule);
