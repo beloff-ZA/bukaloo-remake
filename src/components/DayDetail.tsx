@@ -57,7 +57,6 @@ export function DayDetail({
     track("content_view", { dayNumber: day.day });
   }, [day.day]);
 
-  const extraVerses = day.extraVerses ?? [];
   const stage = getJourneyStage(day.day);
   const videoId = parseYouTubeId(youtubeUrl);
   // Share sends only the day's direct YouTube link — never the long
@@ -236,15 +235,21 @@ export function DayDetail({
             </div>
           )}
           <div className="flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={handleShareText}
-              title="Share today's reading"
-              aria-label="Share today's reading"
-              className="group inline-flex h-12 w-12 items-center justify-center rounded-full border border-accent/50 bg-white/[0.05] text-accent transition hover:border-accent hover:bg-accent/15 hover:shadow-[0_0_20px_-8px_oklch(0.82_0.13_85_/_0.45)] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Share2 className="h-5 w-5 transition group-hover:scale-105" />
-            </button>
+            {clipShareUrl ? (
+              <button
+                type="button"
+                onClick={handleShareClip}
+                title="Share today's video link"
+                aria-label="Share today's video link"
+                className="group inline-flex h-12 w-12 items-center justify-center rounded-full border border-accent/50 bg-white/[0.05] text-accent transition hover:border-accent hover:bg-accent/15 hover:shadow-[0_0_20px_-8px_oklch(0.82_0.13_85_/_0.45)] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <Share2 className="h-5 w-5 transition group-hover:scale-105" />
+              </button>
+            ) : (
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-night-muted">
+                Clip link pending
+              </p>
+            )}
             <button
               type="button"
               onClick={() => handleShareImage(true)}
