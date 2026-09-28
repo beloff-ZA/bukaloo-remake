@@ -358,6 +358,29 @@ function ContentCalendar({ days }: { days: Dashboard["days"] }) {
         voice flow ready with approved clips pending. Days 27 and 30 are content test only, audio
         pending. All other days await client-reviewed alignment.
       </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2">
+        <span className="text-xs text-muted-foreground">Demo preview (does not change the live schedule):</span>
+        <select
+          className="rounded-lg border border-accent/40 bg-card px-2 py-1 text-xs text-foreground"
+          defaultValue=""
+          onChange={(e) => {
+            const day = Number(e.target.value);
+            if (day >= 1) {
+              window.open(`/ramadan?day=${day}&demo=1`, "_blank", "noopener");
+            }
+          }}
+        >
+          <option value="" disabled>
+            Preview a day…
+          </option>
+          {days.map((d) => (
+            <option key={d.id} value={d.day_number ?? 0}>
+              Day {d.day_number} — {d.title}
+              {d.youtube_url ? " · clip set" : " · clip pending"}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="mt-5 space-y-2">
         {days.map((day) => (
           <div key={day.id} className="rounded-2xl border border-accent/30 bg-card">
