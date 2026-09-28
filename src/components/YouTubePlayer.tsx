@@ -145,11 +145,11 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
 
   async function handleShare() {
     track("share", { dayNumber: day, key: `clip-${day}` });
-    const url = `${window.location.origin}/ramadan?day=${day}`;
-    const text = `Bu-Ka Ramadan — Day ${day}: ${title}`;
+    // Share only the day's direct YouTube link — never the page text payload.
+    const url = `https://youtu.be/${videoId}`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: text, text, url });
+        await navigator.share({ url });
         return;
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
