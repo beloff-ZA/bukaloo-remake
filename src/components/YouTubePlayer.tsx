@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2 } from "lucide-react";
-import { youTubeEmbedUrl } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
 
 declare global {
@@ -31,22 +30,51 @@ interface YTPlayerInstance {
   destroy: () => void;
 }
 
+/** How long to wait for the YouTube IFrame API before showing a retry. */
+export const YT_API_TIMEOUT_MS = 10000;
+
 let apiPromise: Promise<void> | null = null;
 
-function loadYouTubeApi(): Promise<void> {
+/**
+ * Loads the YouTube IFrame API once. A blocked/failed script or a timeout
+ * rejects and clears the cache so a later tap can retry cleanly.
+ */
+export function loadYouTubeApi(timeoutMs = YT_API_TIMEOUT_MS): Promise<void> {
+  if (typeof window !== "undefined" && window.YT?.Player) return Promise.resolve();
   if (apiPromise) return apiPromise;
-  apiPromise = new Promise((resolve) => {
-    if (window.YT?.Player) return resolve();
+  const p = new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const done = (err?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) reject(err);
+      else resolve();
+    };
     const prev = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       prev?.();
-      resolve();
+      done();
     };
+    const timer = setTimeout(() => done(new Error("YouTube API timed out")), timeoutMs);
+    document.querySelectorAll('script[data-yt-api="1"]').forEach((s) => s.remove());
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
+    tag.async = true;
+    tag.dataset.ytApi = "1";
+    tag.onerror = () => done(new Error("YouTube API failed to load"));
     document.head.appendChild(tag);
   });
-  return apiPromise;
+  apiPromise = p;
+  p.catch(() => {
+    if (apiPromise === p) apiPromise = null;
+  });
+  return p;
+}
+
+/** Test-only: reset the module-level loader cache. */
+export function __resetYouTubeApiForTests() {
+  apiPromise = null;
 }
 
 type PlayerStatus = "idle" | "loading" | "ready" | "playing" | "ended" | "error";
@@ -57,13 +85,29 @@ interface YouTubePlayerProps {
   title: string;
   /** Called when the visitor chooses to return to the journey for this day. */
   onContinue: () => void;
+  /** Override for the Continue button label. */
+  continueLabel?: string;
 }
 
 const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
 
-export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayerProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
+/**
+ * Keyed wrapper: any change of day or video remounts the player, so status,
+ * completion, copied state, the YT instance and its host element all reset.
+ */
+export function YouTubePlayer(props: YouTubePlayerProps) {
+  return <YouTubePlayerInner key={`${props.day}:${props.videoId}`} {...props} />;
+}
+
+function YouTubePlayerInner({
+  videoId,
+  day,
+  onContinue,
+  continueLabel = "Continue to the Ramadan Journey",
+}: YouTubePlayerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
+  const mountedRef = useRef(true);
   const [status, setStatus] = useState<PlayerStatus>("idle");
   const [completed, setCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -79,13 +123,19 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
   }, [day]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      playerRef.current?.destroy();
+      mountedRef.current = false;
+      try {
+        playerRef.current?.destroy();
+      } catch {
+        /* already gone */
+      }
       playerRef.current = null;
     };
-  }, [videoId]);
+  }, []);
 
-  async function mountPlayer(autoplay: boolean) {
+  async function mountPlayer() {
     if (playerRef.current) {
       playerRef.current.seekTo(0, true);
       playerRef.current.playVideo();
@@ -95,52 +145,72 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
     try {
       await loadYouTubeApi();
     } catch {
-      setStatus("error");
+      if (mountedRef.current) setStatus("error");
       return;
     }
-    const host = hostRef.current;
-    if (!host || !window.YT?.Player) {
-      setStatus("error");
+    const container = containerRef.current;
+    if (!mountedRef.current || !container || !window.YT?.Player) {
+      if (mountedRef.current) setStatus("error");
       return;
     }
-    playerRef.current = new window.YT.Player(host, {
-      videoId,
-      playerVars: {
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1,
-        autoplay: autoplay ? 1 : 0,
-        loop: 0,
-        origin: window.location.origin,
-      },
-      events: {
-        onReady: () => setStatus((s) => (s === "loading" ? "ready" : s)),
-        onStateChange: (e) => {
-          if (e.data === 1) setStatus("playing");
-          else if (e.data === 0) {
-            setStatus("ended");
-            setCompleted(true);
-            try {
-              window.localStorage.setItem(completionKey(day), "1");
-            } catch {
-              /* storage unavailable */
-            }
-            track("video_complete", { dayNumber: day, key: `clip-${day}` });
-          }
+    // The API replaces its host node with an iframe, so give it a fresh
+    // node React doesn't own — safe across retries and remounts.
+    container.replaceChildren();
+    const host = document.createElement("div");
+    host.className = "h-full w-full";
+    container.appendChild(host);
+    try {
+      playerRef.current = new window.YT.Player(host, {
+        videoId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          autoplay: 1,
+          loop: 0,
+          origin: window.location.origin,
         },
-        onError: () => setStatus("error"),
-      },
-    });
+        events: {
+          onReady: () => setStatus((s) => (s === "loading" ? "ready" : s)),
+          onStateChange: (e) => {
+            if (e.data === 1) setStatus("playing");
+            else if (e.data === 0) {
+              setStatus("ended");
+              setCompleted(true);
+              try {
+                window.localStorage.setItem(completionKey(day), "1");
+              } catch {
+                /* storage unavailable */
+              }
+              track("video_complete", { dayNumber: day, key: `clip-${day}` });
+            }
+          },
+          onError: () => {
+            try {
+              playerRef.current?.destroy();
+            } catch {
+              /* ignore */
+            }
+            playerRef.current = null;
+            setStatus("error");
+          },
+        },
+      });
+    } catch {
+      playerRef.current = null;
+      setStatus("error");
+    }
   }
 
   function handlePlay() {
     track("video_play", { dayNumber: day, key: `clip-${day}` });
-    void mountPlayer(true);
+    void mountPlayer();
   }
 
   function handlePlayAgain() {
     track("video_replay", { dayNumber: day, key: `clip-${day}` });
-    void mountPlayer(true);
+    setStatus("playing");
+    void mountPlayer();
   }
 
   async function handleShare() {
@@ -170,15 +240,20 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
     <section aria-label={`Day ${day} video clip`} className="flex w-full flex-col items-center gap-5">
       <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-black/60">
         <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
-          {/* The IFrame API replaces this host div with the player iframe. */}
-          <div ref={hostRef} className="absolute inset-0 h-full w-full" />
+          <div ref={containerRef} className="absolute inset-0 h-full w-full" />
 
           {(status === "idle" || status === "loading" || status === "error") && (
             <button
               type="button"
               onClick={handlePlay}
               disabled={status === "loading"}
-              aria-label={completed ? `Replay the Day ${day} clip` : `Play the Day ${day} clip`}
+              aria-label={
+                status === "error"
+                  ? `Retry the Day ${day} clip`
+                  : completed
+                    ? `Replay the Day ${day} clip`
+                    : `Play the Day ${day} clip`
+              }
               className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-night-deep/70 text-accent transition hover:bg-night-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {status === "loading" ? (
@@ -192,7 +267,7 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
                 </>
               ) : (
                 <>
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full border border-accent/60 bg-accent/10 transition group-hover:scale-105">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full border border-accent/60 bg-accent/10">
                     <Play className="h-7 w-7 translate-x-0.5" />
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-accent/85">
@@ -225,7 +300,7 @@ export function YouTubePlayer({ videoId, day, title, onContinue }: YouTubePlayer
               className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <MapIcon className="h-4 w-4" />
-              Continue to the Ramadan Journey
+              {continueLabel}
             </button>
             <button
               type="button"
