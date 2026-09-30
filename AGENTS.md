@@ -1,0 +1,2 @@
+- Public meeting demo lives at src/routes/ramadan_.demo.tsx as a static Day 1-only page (no schedule/DB reads) — so it can be public without touching live unlock rules.
+- YouTubePlayer is keyed by day+videoId and owns an imperatively created host node — prevents stale state across day switches.
