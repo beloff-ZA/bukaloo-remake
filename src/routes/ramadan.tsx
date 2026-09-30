@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { RamadanHeader } from "@/components/RamadanHeader";
 import { JourneyMap } from "@/components/JourneyMap";
@@ -34,6 +34,11 @@ const DESCRIPTIONS: Record<string, string> = {
 
 export const Route = createFileRoute("/ramadan")({
   validateSearch: searchSchema,
+  // The Day 1 meeting-demo link is public: send it to the static Day 1-only
+  // demo page. Other demo days stay staff-gated below.
+  beforeLoad: ({ search }) => {
+    if (search.demo === 1 && search.day === 1) throw redirect({ to: "/ramadan/demo" });
+  },
   loaderDeps: ({ search }) => ({ qr: search.qr }),
   loader: async ({ deps }) => {
     const schedule = await getSchedule({ data: { qr: deps.qr } });
