@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
+import day1EndCard from "@/assets/day1-iftar-end-screen.png.asset.json";
 
 /**
  * Public meeting demo — Day 1 only. Static: it reads no campaign schedule,
@@ -44,6 +45,8 @@ function RamadanDemoPage() {
         onContinue={() => {}}
         autoPlay
         immersive
+        endScreenUrl={day1EndCard.url}
+        endScreenAlt="Day 1 Iftar reflection and Ar-Raheem — The Most Merciful"
       />
     </main>
   );
