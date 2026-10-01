@@ -2,4 +2,4 @@
 - YouTubePlayer is keyed by day+videoId and owns an imperatively created host node — prevents stale state across day switches.
 - Public meeting demo uses YouTubePlayer's immersive variant; its separate static Day 1 journey view is entered only after completion, so normal-route locks and presentation remain independent.
 - The Day 1 meeting demo end card uses the exact uploaded PNG via a CDN pointer, shown only on the immersive player's ENDED event; preserve its original text and composition.
-- The immersive end card reserves a bottom action strip inside the fullscreen wrapper; Return to Table closes the player locally, while Continue opens a public Day 1-only journey without schedule reads.
+- The immersive end card reserves a bottom action strip inside the fullscreen wrapper; its three actions are Continue (public Day 1-only journey, no schedule reads), Play Again, and direct-link Share — no Return to Table.
