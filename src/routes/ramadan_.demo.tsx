@@ -45,6 +45,6 @@ function RamadanDemoPage() {
         autoPlay
         immersive
       />
-    </div>
+    </main>
   );
 }

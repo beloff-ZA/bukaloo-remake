@@ -65,6 +65,7 @@
   --color-night-border: var(--night-border);
   --color-night-fg: var(--night-fg);
   --color-night-muted: var(--night-muted);
+  --color-video-screen: var(--video-screen);
   --font-display: "Fraunces", "Playfair Display", serif;
 }
 
@@ -109,6 +110,7 @@
   --night-border: oklch(0.86 0.13 88 / 0.22);
   --night-fg: oklch(0.96 0.02 88);
   --night-muted: oklch(0.82 0.03 88 / 0.68);
+  --video-screen: oklch(0 0 0);
 }
 
 .dark {
