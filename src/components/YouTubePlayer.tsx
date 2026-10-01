@@ -185,6 +185,7 @@ function YouTubePlayerInner({
           playsinline: 1,
           autoplay: 1,
           loop: 0,
+          mute: autoPlay ? 1 : 0,
           origin: window.location.origin,
         },
         events: {
@@ -228,6 +229,16 @@ function YouTubePlayerInner({
     track("video_replay", { dayNumber: day, key: `clip-${day}` });
     setStatus("playing");
     void mountPlayer();
+  }
+
+  function handleUnmute() {
+    track("video_unmute", { dayNumber: day, key: `clip-${day}` });
+    try {
+      playerRef.current?.unMute();
+    } catch {
+      /* ignore */
+    }
+    setMuted(false);
   }
 
   async function handleShare() {
