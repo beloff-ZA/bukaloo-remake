@@ -27,6 +27,8 @@ declare global {
 interface YTPlayerInstance {
   playVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  mute: () => void;
+  unMute: () => void;
   destroy: () => void;
 }
 
@@ -87,6 +89,11 @@ interface YouTubePlayerProps {
   onContinue: () => void;
   /** Override for the Continue button label. */
   continueLabel?: string;
+  /**
+   * Start the clip as soon as the page loads. Browsers only allow autoplay
+   * when muted, so the clip begins muted with a "Tap for sound" control.
+   */
+  autoPlay?: boolean;
 }
 
 const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
