@@ -11,6 +11,7 @@ export const ALLOWED_EVENT_TYPES = [
   "video_play",
   "video_complete",
   "video_replay",
+  "video_unmute",
 ] as const;
 
 export type AnalyticsEventType = (typeof ALLOWED_EVENT_TYPES)[number];

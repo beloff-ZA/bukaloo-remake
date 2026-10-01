@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2 } from "lucide-react";
+import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 
 declare global {
@@ -27,6 +27,8 @@ declare global {
 interface YTPlayerInstance {
   playVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  mute: () => void;
+  unMute: () => void;
   destroy: () => void;
 }
 
@@ -87,6 +89,11 @@ interface YouTubePlayerProps {
   onContinue: () => void;
   /** Override for the Continue button label. */
   continueLabel?: string;
+  /**
+   * Start the clip as soon as the page loads. Browsers only allow autoplay
+   * when muted, so the clip begins muted with a "Tap for sound" control.
+   */
+  autoPlay?: boolean;
 }
 
 const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
@@ -104,6 +111,7 @@ function YouTubePlayerInner({
   day,
   onContinue,
   continueLabel = "Continue to the Ramadan Journey",
+  autoPlay = false,
 }: YouTubePlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
@@ -111,6 +119,7 @@ function YouTubePlayerInner({
   const [status, setStatus] = useState<PlayerStatus>("idle");
   const [completed, setCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [muted, setMuted] = useState(autoPlay);
 
   // Per-browser/per-day completion marker: prevents surprise autoplay on
   // refresh but never blocks an explicit replay.
@@ -121,6 +130,14 @@ function YouTubePlayerInner({
       /* storage unavailable */
     }
   }, [day]);
+
+  // Auto-start on mount when requested (public meeting demo). Browsers only
+  // allow autoplay while muted; if playback is still blocked, the normal
+  // tap-to-play overlay remains.
+  useEffect(() => {
+    if (autoPlay) void mountPlayer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -168,6 +185,7 @@ function YouTubePlayerInner({
           playsinline: 1,
           autoplay: 1,
           loop: 0,
+          mute: autoPlay ? 1 : 0,
           origin: window.location.origin,
         },
         events: {
@@ -211,6 +229,16 @@ function YouTubePlayerInner({
     track("video_replay", { dayNumber: day, key: `clip-${day}` });
     setStatus("playing");
     void mountPlayer();
+  }
+
+  function handleUnmute() {
+    track("video_unmute", { dayNumber: day, key: `clip-${day}` });
+    try {
+      playerRef.current?.unMute();
+    } catch {
+      /* ignore */
+    }
+    setMuted(false);
   }
 
   async function handleShare() {
@@ -275,6 +303,18 @@ function YouTubePlayerInner({
                   </span>
                 </>
               )}
+            </button>
+          )}
+
+          {muted && (status === "playing" || status === "ready") && (
+            <button
+              type="button"
+              onClick={handleUnmute}
+              aria-label={`Tap for sound on the Day ${day} clip`}
+              className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-accent/60 bg-night-deep/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent transition hover:bg-night-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Volume2 className="h-4 w-4" />
+              Tap for sound
             </button>
           )}
         </div>

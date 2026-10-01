@@ -90,6 +90,7 @@ function RamadanDemoPage() {
                 canPrev={false}
                 canNext={false}
                 autoStart={false}
+                videoAutoPlay
                 youtubeUrl={DEMO_DAY1_CLIP_URL}
                 onContinueToJourney={() =>
                   journeyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })

@@ -24,6 +24,8 @@ function installYT() {
       }
       playVideo() { this.play(); }
       seekTo(s: number, a: boolean) { this.seek(s, a); }
+      mute() {}
+      unMute() {}
       destroy() { this.destroyed = true; }
     },
   };
@@ -102,5 +104,24 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Play the Day 2 clip/ }));
     await act(async () => { vi.advanceTimersByTime(10001); });
     expect(screen.getByText(/could not be loaded/)).toBeTruthy();
+  });
+
+  it("auto-starts muted when autoPlay is set, and unmutes via Tap for sound", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} autoPlay />);
+    await flush();
+    expect(players).toHaveLength(1);
+    expect(players[0].opts.playerVars.mute).toBe(1);
+    act(() => players[0].opts.events.onStateChange({ data: 1 }));
+    const sound = screen.getByRole("button", { name: /Tap for sound on the Day 1 clip/ });
+    fireEvent.click(sound);
+    expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
+  });
+
+  it("does not auto-start without autoPlay", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} />);
+    await flush();
+    expect(players).toHaveLength(0);
   });
 });
