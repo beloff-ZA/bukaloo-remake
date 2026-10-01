@@ -56,7 +56,7 @@ function RamadanDemoPage() {
         videoId={parseYouTubeId(DEMO_DAY1_CLIP_URL) ?? "PQLszZ75Yb0"}
         day={DEMO_DAY}
         title="Day 1"
-        onContinue={() => void navigate({ to: "/ramadan/demo/journey" })}
+        onContinue={() => void navigate({ to: "/ramadan-demo-journey" })}
         onReturnToTable={() => setAtTable(true)}
         autoPlay
         immersive
