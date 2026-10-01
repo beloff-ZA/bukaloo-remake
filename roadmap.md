@@ -9,6 +9,7 @@
 - Interim password-reset fix: default reset email disabled, neutral Bu-ka message on sign-in page, reset redirect pinned to https://bu-ka.co.za/admin/reset-password
 
 - Public Day 1 meeting demo at /ramadan/demo (?day=1&demo=1 redirects); YouTube player reset-on-day-change + load timeout/retry fixed
+- Public Day 1 demo now opens only the full-viewport clip with explicit fullscreen and sound controls; no journey or other day content appears
 
 ## Open
 - [ ] Branded Bu-ka password-reset emails — blocked on verified bu-ka.co.za sender domain (DNS records at client's provider), then scaffold branded templates and re-enable reset using RESET_REDIRECT_URL
