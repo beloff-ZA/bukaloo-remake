@@ -111,6 +111,7 @@ function YouTubePlayerInner({
   day,
   onContinue,
   continueLabel = "Continue to the Ramadan Journey",
+  autoPlay = false,
 }: YouTubePlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
@@ -118,6 +119,7 @@ function YouTubePlayerInner({
   const [status, setStatus] = useState<PlayerStatus>("idle");
   const [completed, setCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [muted, setMuted] = useState(autoPlay);
 
   // Per-browser/per-day completion marker: prevents surprise autoplay on
   // refresh but never blocks an explicit replay.
@@ -128,6 +130,14 @@ function YouTubePlayerInner({
       /* storage unavailable */
     }
   }, [day]);
+
+  // Auto-start on mount when requested (public meeting demo). Browsers only
+  // allow autoplay while muted; if playback is still blocked, the normal
+  // tap-to-play overlay remains.
+  useEffect(() => {
+    if (autoPlay) void mountPlayer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
