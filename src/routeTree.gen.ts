@@ -9,27 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TodayRouteImport } from './routes/today'
-import { Route as RamadanRouteImport } from './routes/ramadan'
-import { Route as DailyPrayersRouteImport } from './routes/daily-prayers'
-import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RamadanDemoRouteImport } from './routes/ramadan_.demo'
-import { Route as QSlugRouteImport } from './routes/q.$slug'
-import { Route as ApiTtsRouteImport } from './routes/api/tts'
-import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
-import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminRouteImport } from './routes/_admin'
+import { Route as DailyPrayersRouteImport } from './routes/daily-prayers'
+import { Route as RamadanRouteImport } from './routes/ramadan'
+import { Route as TodayRouteImport } from './routes/today'
 import { Route as AdminAdminRouteImport } from './routes/_admin.admin'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
+import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as QSlugRouteImport } from './routes/q.$slug'
+import { Route as RamadanDemoRouteImport } from './routes/ramadan_.demo'
 import { Route as RamadanDemoJourneyRouteImport } from './routes/ramadan_.demo.journey'
 
-const TodayRoute = TodayRouteImport.update({
-  id: '/today',
-  path: '/today',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RamadanRoute = RamadanRouteImport.update({
-  id: '/ramadan',
-  path: '/ramadan',
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DailyPrayersRoute = DailyPrayersRouteImport.update({
@@ -37,28 +36,24 @@ const DailyPrayersRoute = DailyPrayersRouteImport.update({
   path: '/daily-prayers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/_admin',
+const RamadanRoute = RamadanRouteImport.update({
+  id: '/ramadan',
+  path: '/ramadan',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const TodayRoute = TodayRouteImport.update({
+  id: '/today',
+  path: '/today',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RamadanDemoRoute = RamadanDemoRouteImport.update({
-  id: '/ramadan_/demo',
-  path: '/ramadan/demo',
-  getParentRoute: () => rootRouteImport,
+const AdminAdminRoute = AdminAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AdminRoute,
 } as any)
-const QSlugRoute = QSlugRouteImport.update({
-  id: '/q/$slug',
-  path: '/q/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTtsRoute = ApiTtsRouteImport.update({
-  id: '/api/tts',
-  path: '/api/tts',
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
@@ -66,15 +61,20 @@ const AdminResetPasswordRoute = AdminResetPasswordRouteImport.update({
   path: '/admin/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/admin/login',
+const ApiTtsRoute = ApiTtsRouteImport.update({
+  id: '/api/tts',
+  path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminAdminRoute = AdminAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AdminRoute,
+const QSlugRoute = QSlugRouteImport.update({
+  id: '/q/$slug',
+  path: '/q/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RamadanDemoRoute = RamadanDemoRouteImport.update({
+  id: '/ramadan_/demo',
+  path: '/ramadan/demo',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const RamadanDemoJourneyRoute = RamadanDemoJourneyRouteImport.update({
   id: '/journey',
@@ -181,25 +181,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/today': {
-      id: '/today'
-      path: '/today'
-      fullPath: '/today'
-      preLoaderRoute: typeof TodayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ramadan': {
-      id: '/ramadan'
-      path: '/ramadan'
-      fullPath: '/ramadan'
-      preLoaderRoute: typeof RamadanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daily-prayers': {
-      id: '/daily-prayers'
-      path: '/daily-prayers'
-      fullPath: '/daily-prayers'
-      preLoaderRoute: typeof DailyPrayersRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_admin': {
@@ -209,32 +195,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/daily-prayers': {
+      id: '/daily-prayers'
+      path: '/daily-prayers'
+      fullPath: '/daily-prayers'
+      preLoaderRoute: typeof DailyPrayersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ramadan_/demo': {
-      id: '/ramadan_/demo'
-      path: '/ramadan/demo'
-      fullPath: '/ramadan/demo'
-      preLoaderRoute: typeof RamadanDemoRouteImport
+    '/ramadan': {
+      id: '/ramadan'
+      path: '/ramadan'
+      fullPath: '/ramadan'
+      preLoaderRoute: typeof RamadanRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/q/$slug': {
-      id: '/q/$slug'
-      path: '/q/$slug'
-      fullPath: '/q/$slug'
-      preLoaderRoute: typeof QSlugRouteImport
+    '/today': {
+      id: '/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof TodayRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/tts': {
-      id: '/api/tts'
-      path: '/api/tts'
-      fullPath: '/api/tts'
-      preLoaderRoute: typeof ApiTtsRouteImport
+    '/_admin/admin': {
+      id: '/_admin/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminAdminRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/reset-password': {
@@ -244,19 +237,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/admin/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
+    '/api/tts': {
+      id: '/api/tts'
+      path: '/api/tts'
+      fullPath: '/api/tts'
+      preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_admin/admin': {
-      id: '/_admin/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminAdminRouteImport
-      parentRoute: typeof AdminRoute
+    '/q/$slug': {
+      id: '/q/$slug'
+      path: '/q/$slug'
+      fullPath: '/q/$slug'
+      preLoaderRoute: typeof QSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ramadan_/demo': {
+      id: '/ramadan_/demo'
+      path: '/ramadan/demo'
+      fullPath: '/ramadan/demo'
+      preLoaderRoute: typeof RamadanDemoRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/ramadan_/demo/journey': {
       id: '/ramadan_/demo/journey'
