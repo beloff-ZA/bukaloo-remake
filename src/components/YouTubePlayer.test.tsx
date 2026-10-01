@@ -150,11 +150,14 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     delete (navigator as any).share;
   });
 
-  it("shows the exact supplied end card only after ENDED, holds it, then removes it on replay", async () => {
+  it("shows the exact end card and four ordered choices only after ENDED, holds it, shares and replays", async () => {
     installYT();
-    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={() => {}} autoPlay immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
+    const onContinue = vi.fn();
+    const onReturnToTable = vi.fn();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={onContinue} onReturnToTable={onReturnToTable} autoPlay immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
     await flush();
     expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "End card actions" })).toBeNull();
     expect(players[0].opts.playerVars.fs).toBe(0);
     expect(players[0].opts.playerVars.loop).toBe(0);
     act(() => players[0].opts.events.onStateChange({ data: 1 }));
@@ -167,11 +170,16 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.getByRole("region", { name: "Day 1 video clip" }).className).toContain("h-dvh");
     expect(screen.queryByRole("button", { name: "Enter fullscreen" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
-    expect(screen.queryByRole("group")).toBeNull();
+    const actions = screen.getByRole("group", { name: "End card actions" });
+    expect([...actions.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Return to Table", "Continue Ramadan Journey", "Play Again", "Share"]);
+    expect(actions.className).toContain("shrink-0");
+    expect(image.parentElement?.parentElement?.className).toContain("min-h-0");
     await flush();
     expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
-    fireEvent.click(screen.getByRole("button", { name: "Show end card actions" }));
-    expect([...screen.getByRole("group", { name: "End card actions" }).querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Play Again", "Share"]);
+    fireEvent.click(screen.getByRole("button", { name: "Continue Ramadan Journey" }));
+    expect(onContinue).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Return to Table" }));
+    expect(onReturnToTable).toHaveBeenCalledOnce();
     const share = vi.fn().mockResolvedValue(undefined);
     (navigator as any).share = share;
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share" })); });
