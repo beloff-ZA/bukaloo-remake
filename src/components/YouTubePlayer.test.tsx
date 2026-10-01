@@ -172,6 +172,12 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
     fireEvent.click(screen.getByRole("button", { name: "Show end card actions" }));
     expect([...screen.getByRole("group", { name: "End card actions" }).querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Play Again", "Share"]);
+    const share = vi.fn().mockResolvedValue(undefined);
+    (navigator as any).share = share;
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share" })); });
+    expect(share).toHaveBeenCalledWith({ url: "https://youtu.be/PQLszZ75Yb0" });
+    delete (navigator as any).share;
+    expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
     fireEvent.click(screen.getByRole("button", { name: "Play Again" }));
     expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
     expect(players[0].seek).toHaveBeenCalledWith(0, true);
