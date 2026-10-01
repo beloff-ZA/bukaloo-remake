@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2 } from "lucide-react";
+import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 
 declare global {
@@ -303,6 +303,18 @@ function YouTubePlayerInner({
                   </span>
                 </>
               )}
+            </button>
+          )}
+
+          {muted && (status === "playing" || status === "ready") && (
+            <button
+              type="button"
+              onClick={handleUnmute}
+              aria-label={`Tap for sound on the Day ${day} clip`}
+              className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-accent/60 bg-night-deep/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent transition hover:bg-night-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Volume2 className="h-4 w-4" />
+              Tap for sound
             </button>
           )}
         </div>
