@@ -78,11 +78,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Bu-ka — Confectionery" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Bu-ka" },
       { name: "twitter:description", content: "Bu-ka — Confectionery" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/hsgsM41q9SeHopdsiITHhYAqkQn1/social-images/social-1779350499782-logo.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/hsgsM41q9SeHopdsiITHhYAqkQn1/social-images/social-1779350499782-logo.webp" },
     ],
     links: [
       {

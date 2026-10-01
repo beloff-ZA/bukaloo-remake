@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2, Maximize, Minimize } from "lucide-react";
+import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2, Maximize, Minimize, MoreHorizontal, X } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
@@ -97,6 +97,9 @@ interface YouTubePlayerProps {
   autoPlay?: boolean;
   /** Edge-to-edge meeting demo; keeps standard Ramadan player unchanged. */
   immersive?: boolean;
+  /** Optional static portrait displayed in place of the iframe after playback, only in immersive mode. */
+  endScreenUrl?: string;
+  endScreenAlt?: string;
 }
 
 const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
@@ -116,6 +119,8 @@ function YouTubePlayerInner({
   continueLabel = "Continue to the Ramadan Journey",
   autoPlay = false,
   immersive = false,
+  endScreenUrl,
+  endScreenAlt = "Day 1 Ramadan end card",
 }: YouTubePlayerProps) {
   const screenRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -127,6 +132,7 @@ function YouTubePlayerInner({
   const [muted, setMuted] = useState(autoPlay);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenUnavailable, setFullscreenUnavailable] = useState(false);
+  const [endActionsOpen, setEndActionsOpen] = useState(false);
 
   useEffect(() => {
     if (!immersive) return;
@@ -212,6 +218,7 @@ function YouTubePlayerInner({
           playsinline: 1,
           autoplay: 1,
           loop: 0,
+          ...(immersive ? { fs: 0 } : {}),
           mute: autoPlay ? 1 : 0,
           origin: window.location.origin,
         },
@@ -257,6 +264,7 @@ function YouTubePlayerInner({
 
   function handlePlayAgain() {
     track("video_replay", { dayNumber: day, key: `clip-${day}` });
+    setEndActionsOpen(false);
     setStatus("playing");
     void mountPlayer();
   }
@@ -293,12 +301,21 @@ function YouTubePlayerInner({
   }
 
   const showActions = status === "ended";
+  const showEndCard = immersive && Boolean(endScreenUrl) && showActions;
 
   return (
     <section ref={screenRef} aria-label={`Day ${day} video clip`} className={immersive ? "relative h-dvh w-screen overflow-hidden bg-video-screen text-night-fg" : "flex w-full flex-col items-center gap-5"}>
       <div className={immersive ? "absolute inset-0 bg-video-screen" : "relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-video-screen/60"}>
         <div className={immersive ? "relative h-full w-full" : "relative w-full aspect-video"}>
-          <div ref={containerRef} className="absolute inset-0 h-full w-full" />
+          <div ref={containerRef} className={`absolute inset-0 h-full w-full ${showEndCard ? "invisible" : ""}`} aria-hidden={showEndCard} />
+
+          {showEndCard && (
+            <img
+              src={endScreenUrl}
+              alt={endScreenAlt}
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+          )}
 
           {(status === "idle" || status === "loading" || status === "error") && (
              <Button
@@ -350,7 +367,7 @@ function YouTubePlayerInner({
         </div>
       </div>
 
-      {immersive && (
+      {immersive && !showEndCard && (
         <div className="absolute right-4 top-4 z-20">
           <Button type="button" onClick={handleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} size="icon" className="border border-accent/50 bg-video-screen/85 text-accent hover:bg-video-screen">
             {fullscreen ? <Minimize /> : <Maximize />}
@@ -359,7 +376,25 @@ function YouTubePlayerInner({
         </div>
       )}
 
-      {showActions && (
+      {showEndCard && (
+        <div className="absolute bottom-3 right-3 z-20 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5">
+          {endActionsOpen && (
+            <div role="group" aria-label="End card actions" className="flex items-center gap-2 rounded-md bg-video-screen/90 p-1">
+              <Button type="button" size="sm" onClick={handlePlayAgain} className="bg-video-screen text-accent hover:bg-accent/15">
+                <RotateCcw /> Play Again
+              </Button>
+              <Button type="button" size="sm" onClick={handleShare} className="bg-video-screen text-accent hover:bg-accent/15">
+                {copied ? <Check /> : <Share2 />} {copied ? "Link copied" : "Share"}
+              </Button>
+            </div>
+          )}
+          <Button type="button" size="icon" aria-label={endActionsOpen ? "Hide end card actions" : "Show end card actions"} title={endActionsOpen ? "Hide actions" : "Replay or share"} onClick={() => setEndActionsOpen((open) => !open)} className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-video-screen">
+            {endActionsOpen ? <X /> : <MoreHorizontal />}
+          </Button>
+        </div>
+      )}
+
+      {showActions && !showEndCard && (
         <div className={immersive ? "absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-video-screen/85 px-4 text-center" : "flex flex-col items-center gap-4"} role="group" aria-label="Clip finished — choose what to do next">
           <p className="text-[10px] font-semibold uppercase text-gold-etched">
             Clip finished

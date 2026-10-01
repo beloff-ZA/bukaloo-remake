@@ -5,6 +5,16 @@ import { BukaLogo } from "@/components/BukaLogo";
 import { ContactForm } from "@/components/ContactForm";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Bu-ka Confectionery | South African Seasonal Treats" },
+      { name: "description", content: "Bu-ka creates innovative seasonal confectionery with trusted South African suppliers." },
+      { property: "og:title", content: "Bu-ka Confectionery | South African Seasonal Treats" },
+      { property: "og:description", content: "Bu-ka creates innovative seasonal confectionery with trusted South African suppliers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 

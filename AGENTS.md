@@ -1,3 +1,4 @@
 - Public meeting demo lives at src/routes/ramadan_.demo.tsx as a static Day 1-only page (no schedule/DB reads) — so it can be public without touching live unlock rules.
 - YouTubePlayer is keyed by day+videoId and owns an imperatively created host node — prevents stale state across day switches.
 - Public meeting demo uses YouTubePlayer's immersive variant without journey content; the normal route keeps the standard variant so live locks and presentation remain independent.
+- The Day 1 meeting demo end card uses the exact uploaded PNG via a CDN pointer, shown only on the immersive player's ENDED event; preserve its original text and composition.

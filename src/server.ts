@@ -25,6 +25,17 @@ function brandedErrorResponse(): Response {
   });
 }
 
+// A navigation or a refreshed preview can close its previous request while
+// SSR is still rendering. This is not a server failure and has no recipient.
+function cancelledResponse(): Response {
+  return new Response(null, { status: 499 });
+}
+
+function isRequestCancelled(request: Request, error?: unknown): boolean {
+  return request.signal.aborted ||
+    (error instanceof Error && error.name === "AbortError");
+}
+
 function isCatastrophicSsrErrorBody(body: string, responseStatus: number): boolean {
   let payload: unknown;
   try {
@@ -71,8 +82,10 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+      if (request.signal.aborted) return cancelledResponse();
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
+      if (isRequestCancelled(request, error)) return cancelledResponse();
       console.error(error);
       return brandedErrorResponse();
     }

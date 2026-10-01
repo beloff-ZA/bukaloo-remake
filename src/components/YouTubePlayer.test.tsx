@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 import { YouTubePlayer, __resetYouTubeApiForTests } from "./YouTubePlayer";
+import day1EndCard from "@/assets/day1-iftar-end-screen.png.asset.json";
 
 type Fake = { opts: any; seek: ReturnType<typeof vi.fn>; play: ReturnType<typeof vi.fn>; destroyed: boolean };
 let players: Fake[] = [];
@@ -147,5 +148,50 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share" })); });
     expect(share).toHaveBeenCalledWith({ url: "https://youtu.be/PQLszZ75Yb0" });
     delete (navigator as any).share;
+  });
+
+  it("shows the exact supplied end card only after ENDED, holds it, then removes it on replay", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={() => {}} autoPlay immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
+    await flush();
+    expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
+    expect(players[0].opts.playerVars.fs).toBe(0);
+    expect(players[0].opts.playerVars.loop).toBe(0);
+    act(() => players[0].opts.events.onStateChange({ data: 1 }));
+    expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
+    act(() => players[0].opts.events.onStateChange({ data: 0 }));
+    const image = screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" }) as HTMLImageElement;
+    expect(image.getAttribute("src")).toBe(day1EndCard.url);
+    expect(image.className).toContain("object-contain");
+    expect(image.className).toContain("h-full");
+    expect(screen.getByRole("region", { name: "Day 1 video clip" }).className).toContain("h-dvh");
+    expect(screen.queryByRole("button", { name: "Enter fullscreen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
+    await flush();
+    expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
+    fireEvent.click(screen.getByRole("button", { name: "Show end card actions" }));
+    expect([...screen.getByRole("group", { name: "End card actions" }).querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Play Again", "Share"]);
+    const share = vi.fn().mockResolvedValue(undefined);
+    (navigator as any).share = share;
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share" })); });
+    expect(share).toHaveBeenCalledWith({ url: "https://youtu.be/PQLszZ75Yb0" });
+    delete (navigator as any).share;
+    expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
+    fireEvent.click(screen.getByRole("button", { name: "Play Again" }));
+    expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
+    expect(players[0].seek).toHaveBeenCalledWith(0, true);
+    expect(players[0].play).toHaveBeenCalled();
+  });
+
+  it("does not show an end card in the regular Ramadan player", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={() => {}} endScreenUrl={day1EndCard.url} />);
+    fireEvent.click(screen.getByRole("button", { name: /Play the Day 1 clip/ }));
+    await flush();
+    act(() => players[0].opts.events.onStateChange({ data: 0 }));
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByRole("button", { name: /Continue to the Ramadan Journey/ })).toBeTruthy();
+    expect(players[0].opts.playerVars.fs).toBeUndefined();
   });
 });
