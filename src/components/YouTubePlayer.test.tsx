@@ -124,4 +124,28 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     await flush();
     expect(players).toHaveLength(0);
   });
+
+  it("fills the viewport in immersive mode, autoplays muted, and shows only replay/share after ending", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={() => {}} autoPlay immersive />);
+    await flush();
+    expect(players).toHaveLength(1);
+    expect(players[0].opts.videoId).toBe("PQLszZ75Yb0");
+    expect(players[0].opts.playerVars.mute).toBe(1);
+    expect(players[0].opts.playerVars.loop).toBe(0);
+    expect(players[0].play).toHaveBeenCalled();
+    expect(screen.getByRole("region", { name: "Day 1 video clip" }).className).toContain("h-dvh");
+    expect(screen.getByRole("button", { name: "Enter fullscreen" })).toBeTruthy();
+    act(() => players[0].opts.events.onStateChange({ data: 0 }));
+    expect([...screen.getByRole("group").querySelectorAll("button")].map((b) => b.textContent?.trim()))
+      .toEqual(["Play Again", "Share"]);
+    fireEvent.click(screen.getByRole("button", { name: "Play Again" }));
+    expect(players[0].seek).toHaveBeenCalledWith(0, true);
+    act(() => players[0].opts.events.onStateChange({ data: 0 }));
+    const share = vi.fn().mockResolvedValue(undefined);
+    (navigator as any).share = share;
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share" })); });
+    expect(share).toHaveBeenCalledWith({ url: "https://youtu.be/PQLszZ75Yb0" });
+    delete (navigator as any).share;
+  });
 });

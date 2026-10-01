@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2 } from "lucide-react";
+import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2, Maximize, Minimize } from "lucide-react";
 import { track } from "@/lib/analytics";
+import { Button } from "@/components/ui/button";
 
 declare global {
   interface Window {
@@ -94,6 +95,8 @@ interface YouTubePlayerProps {
    * when muted, so the clip begins muted with a "Tap for sound" control.
    */
   autoPlay?: boolean;
+  /** Edge-to-edge meeting demo; keeps standard Ramadan player unchanged. */
+  immersive?: boolean;
 }
 
 const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
@@ -112,7 +115,9 @@ function YouTubePlayerInner({
   onContinue,
   continueLabel = "Continue to the Ramadan Journey",
   autoPlay = false,
+  immersive = false,
 }: YouTubePlayerProps) {
+  const screenRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const mountedRef = useRef(true);
@@ -120,6 +125,28 @@ function YouTubePlayerInner({
   const [completed, setCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [muted, setMuted] = useState(autoPlay);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenUnavailable, setFullscreenUnavailable] = useState(false);
+
+  useEffect(() => {
+    if (!immersive) return;
+    const update = () => setFullscreen(document.fullscreenElement === screenRef.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, [immersive]);
+
+  function handleFullscreen() {
+    const element = screenRef.current;
+    if (!element) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.().catch(() => setFullscreenUnavailable(true));
+    } else if (element.requestFullscreen) {
+      // Must be called synchronously within this direct click gesture.
+      void element.requestFullscreen().catch(() => setFullscreenUnavailable(true));
+    } else {
+      setFullscreenUnavailable(true);
+    }
+  }
 
   // Per-browser/per-day completion marker: prevents surprise autoplay on
   // refresh but never blocks an explicit replay.
@@ -189,7 +216,10 @@ function YouTubePlayerInner({
           origin: window.location.origin,
         },
         events: {
-          onReady: () => setStatus((s) => (s === "loading" ? "ready" : s)),
+          onReady: () => {
+            setStatus((s) => (s === "loading" ? "ready" : s));
+            if (autoPlay) playerRef.current?.playVideo();
+          },
           onStateChange: (e) => {
             if (e.data === 1) setStatus("playing");
             else if (e.data === 0) {
@@ -265,13 +295,13 @@ function YouTubePlayerInner({
   const showActions = status === "ended";
 
   return (
-    <section aria-label={`Day ${day} video clip`} className="flex w-full flex-col items-center gap-5">
-      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-black/60">
-        <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
+    <section ref={screenRef} aria-label={`Day ${day} video clip`} className={immersive ? "relative h-dvh w-screen overflow-hidden bg-video-screen text-night-fg" : "flex w-full flex-col items-center gap-5"}>
+      <div className={immersive ? "absolute inset-0 bg-video-screen" : "relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-video-screen/60"}>
+        <div className={immersive ? "relative h-full w-full" : "relative w-full aspect-video"}>
           <div ref={containerRef} className="absolute inset-0 h-full w-full" />
 
           {(status === "idle" || status === "loading" || status === "error") && (
-            <button
+             <Button
               type="button"
               onClick={handlePlay}
               disabled={status === "loading"}
@@ -282,7 +312,7 @@ function YouTubePlayerInner({
                     ? `Replay the Day ${day} clip`
                     : `Play the Day ${day} clip`
               }
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-night-deep/70 text-accent transition hover:bg-night-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+               className={immersive ? "absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-video-screen/70 text-accent hover:bg-video-screen/60" : "absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-night-deep/70 text-accent hover:bg-night-deep/60"}
             >
               {status === "loading" ? (
                 <Loader2 className="h-10 w-10 animate-spin" />
@@ -303,53 +333,62 @@ function YouTubePlayerInner({
                   </span>
                 </>
               )}
-            </button>
+             </Button>
           )}
 
           {muted && (status === "playing" || status === "ready") && (
-            <button
+             <Button
               type="button"
               onClick={handleUnmute}
               aria-label={`Tap for sound on the Day ${day} clip`}
-              className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-accent/60 bg-night-deep/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent transition hover:bg-night-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+               className="absolute bottom-4 left-4 z-20 inline-flex h-9 items-center gap-2 rounded-md border border-accent/60 bg-video-screen/85 px-3 text-xs font-semibold uppercase text-accent hover:bg-video-screen"
             >
               <Volume2 className="h-4 w-4" />
               Tap for sound
-            </button>
+             </Button>
           )}
         </div>
       </div>
 
+      {immersive && (
+        <div className="absolute right-4 top-4 z-20">
+          <Button type="button" onClick={handleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} size="icon" className="border border-accent/50 bg-video-screen/85 text-accent hover:bg-video-screen">
+            {fullscreen ? <Minimize /> : <Maximize />}
+          </Button>
+          {fullscreenUnavailable && <p role="status" className="mt-2 max-w-36 bg-video-screen/85 p-2 text-xs text-night-fg">Fullscreen is unavailable here.</p>}
+        </div>
+      )}
+
       {showActions && (
-        <div className="flex flex-col items-center gap-4" role="group" aria-label="Clip finished — choose what to do next">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-etched">
+        <div className={immersive ? "absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-video-screen/85 px-4 text-center" : "flex flex-col items-center gap-4"} role="group" aria-label="Clip finished — choose what to do next">
+          <p className="text-[10px] font-semibold uppercase text-gold-etched">
             Clip finished
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
+             <Button
               type="button"
               onClick={handlePlayAgain}
-              className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+               className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
             >
               <RotateCcw className="h-4 w-4" />
               Play Again
-            </button>
-            <button
+             </Button>
+             {!immersive && <Button
               type="button"
               onClick={onContinue}
-              className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+               className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
             >
               <MapIcon className="h-4 w-4" />
               {continueLabel}
-            </button>
-            <button
+             </Button>}
+             <Button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-2 rounded-full border border-accent/50 bg-white/[0.05] px-5 py-2.5 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+               className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
             >
               {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
               {copied ? "Link copied" : "Share"}
-            </button>
+             </Button>
           </div>
           {copied && (
             <p role="status" className="inline-flex items-center gap-1.5 text-xs text-night-muted">
