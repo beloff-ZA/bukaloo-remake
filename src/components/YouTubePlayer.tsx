@@ -376,14 +376,14 @@ function YouTubePlayerInner({
 
       {showEndCard && (
         <div role="group" aria-label="End card actions" className="grid w-full shrink-0 grid-cols-1 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-3 sm:px-5 sm:pt-3">
-          <Button type="button" size="sm" onClick={onContinue} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
-            <MapIcon /> Continue Ramadan Journey
-          </Button>
           <Button type="button" size="sm" onClick={handlePlayAgain} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
             <RotateCcw /> Play Again
           </Button>
           <Button type="button" size="sm" onClick={handleShare} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
             {copied ? <Check /> : <Share2 />} {copied ? "Link copied" : "Share"}
+          </Button>
+          <Button type="button" size="sm" onClick={onContinue} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
+            <MapIcon /> Ramadan Journey
           </Button>
         </div>
       )}

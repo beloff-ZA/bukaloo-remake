@@ -170,13 +170,13 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.queryByRole("button", { name: "Enter fullscreen" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
     const actions = screen.getByRole("group", { name: "End card actions" });
-    expect([...actions.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Continue Ramadan Journey", "Play Again", "Share"]);
+    expect([...actions.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Play Again", "Share", "Ramadan Journey"]);
     expect(actions.className).toContain("shrink-0");
     expect(actions.className).toContain("sm:grid-cols-3");
     expect(image.parentElement?.parentElement?.className).toContain("min-h-0");
     await flush();
     expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
-    fireEvent.click(screen.getByRole("button", { name: "Continue Ramadan Journey" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ramadan Journey" }));
     expect(onContinue).toHaveBeenCalledOnce();
     const share = vi.fn().mockResolvedValue(undefined);
     (navigator as any).share = share;
