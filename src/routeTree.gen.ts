@@ -20,6 +20,7 @@ import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminAdminRouteImport } from './routes/_admin.admin'
+import { Route as RamadanDemoJourneyRouteImport } from './routes/ramadan_.demo.journey'
 
 const TodayRoute = TodayRouteImport.update({
   id: '/today',
@@ -75,6 +76,11 @@ const AdminAdminRoute = AdminAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AdminRoute,
 } as any)
+const RamadanDemoJourneyRoute = RamadanDemoJourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => RamadanDemoRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -86,7 +92,8 @@ export interface FileRoutesByFullPath {
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/tts': typeof ApiTtsRoute
   '/q/$slug': typeof QSlugRoute
-  '/ramadan/demo': typeof RamadanDemoRoute
+  '/ramadan/demo': typeof RamadanDemoRouteWithChildren
+  '/ramadan/demo/journey': typeof RamadanDemoJourneyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,7 +105,8 @@ export interface FileRoutesByTo {
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/tts': typeof ApiTtsRoute
   '/q/$slug': typeof QSlugRoute
-  '/ramadan/demo': typeof RamadanDemoRoute
+  '/ramadan/demo': typeof RamadanDemoRouteWithChildren
+  '/ramadan/demo/journey': typeof RamadanDemoJourneyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,7 +120,8 @@ export interface FileRoutesById {
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/api/tts': typeof ApiTtsRoute
   '/q/$slug': typeof QSlugRoute
-  '/ramadan_/demo': typeof RamadanDemoRoute
+  '/ramadan_/demo': typeof RamadanDemoRouteWithChildren
+  '/ramadan_/demo/journey': typeof RamadanDemoJourneyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/q/$slug'
     | '/ramadan/demo'
+    | '/ramadan/demo/journey'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/q/$slug'
     | '/ramadan/demo'
+    | '/ramadan/demo/journey'
   id:
     | '__root__'
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/q/$slug'
     | '/ramadan_/demo'
+    | '/ramadan_/demo/journey'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -164,7 +176,7 @@ export interface RootRouteChildren {
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   ApiTtsRoute: typeof ApiTtsRoute
   QSlugRoute: typeof QSlugRoute
-  RamadanDemoRoute: typeof RamadanDemoRoute
+  RamadanDemoRoute: typeof RamadanDemoRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/ramadan_/demo/journey': {
+      id: '/ramadan_/demo/journey'
+      path: '/journey'
+      fullPath: '/ramadan/demo/journey'
+      preLoaderRoute: typeof RamadanDemoJourneyRouteImport
+      parentRoute: typeof RamadanDemoRoute
+    }
   }
 }
 
@@ -259,6 +278,18 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface RamadanDemoRouteChildren {
+  RamadanDemoJourneyRoute: typeof RamadanDemoJourneyRoute
+}
+
+const RamadanDemoRouteChildren: RamadanDemoRouteChildren = {
+  RamadanDemoJourneyRoute: RamadanDemoJourneyRoute,
+}
+
+const RamadanDemoRouteWithChildren = RamadanDemoRoute._addFileChildren(
+  RamadanDemoRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -269,7 +300,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminResetPasswordRoute: AdminResetPasswordRoute,
   ApiTtsRoute: ApiTtsRoute,
   QSlugRoute: QSlugRoute,
-  RamadanDemoRoute: RamadanDemoRoute,
+  RamadanDemoRoute: RamadanDemoRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
