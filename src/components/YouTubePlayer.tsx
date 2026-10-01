@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2, Maximize, Minimize, Utensils } from "lucide-react";
+import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2, Maximize, Minimize } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
@@ -100,8 +100,6 @@ interface YouTubePlayerProps {
   /** Optional static portrait displayed in place of the iframe after playback, only in immersive mode. */
   endScreenUrl?: string;
   endScreenAlt?: string;
-  /** Meeting demo only: closes playback into its table view. */
-  onReturnToTable?: () => void;
 }
 
 const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
@@ -123,7 +121,6 @@ function YouTubePlayerInner({
   immersive = false,
   endScreenUrl,
   endScreenAlt = "Day 1 Ramadan end card",
-  onReturnToTable,
 }: YouTubePlayerProps) {
   const screenRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -378,10 +375,7 @@ function YouTubePlayerInner({
       )}
 
       {showEndCard && (
-        <div role="group" aria-label="End card actions" className="grid w-full shrink-0 grid-cols-2 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-4 sm:px-5 sm:pt-3">
-          <Button type="button" size="sm" onClick={onReturnToTable} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
-            <Utensils /> Return to Table
-          </Button>
+        <div role="group" aria-label="End card actions" className="grid w-full shrink-0 grid-cols-1 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-3 sm:px-5 sm:pt-3">
           <Button type="button" size="sm" onClick={onContinue} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
             <MapIcon /> Continue Ramadan Journey
           </Button>
