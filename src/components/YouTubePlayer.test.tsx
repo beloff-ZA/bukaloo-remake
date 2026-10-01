@@ -150,11 +150,10 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     delete (navigator as any).share;
   });
 
-  it("shows the exact end card and four ordered choices only after ENDED, holds it, shares and replays", async () => {
+  it("shows the exact end card and three ordered choices only after ENDED, holds it, shares and replays", async () => {
     installYT();
     const onContinue = vi.fn();
-    const onReturnToTable = vi.fn();
-    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={onContinue} onReturnToTable={onReturnToTable} autoPlay immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={onContinue} autoPlay immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
     await flush();
     expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
     expect(screen.queryByRole("group", { name: "End card actions" })).toBeNull();
@@ -171,15 +170,14 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.queryByRole("button", { name: "Enter fullscreen" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
     const actions = screen.getByRole("group", { name: "End card actions" });
-    expect([...actions.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Return to Table", "Continue Ramadan Journey", "Play Again", "Share"]);
+    expect([...actions.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["Continue Ramadan Journey", "Play Again", "Share"]);
     expect(actions.className).toContain("shrink-0");
+    expect(actions.className).toContain("sm:grid-cols-3");
     expect(image.parentElement?.parentElement?.className).toContain("min-h-0");
     await flush();
     expect(screen.getByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBe(image);
     fireEvent.click(screen.getByRole("button", { name: "Continue Ramadan Journey" }));
     expect(onContinue).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Return to Table" }));
-    expect(onReturnToTable).toHaveBeenCalledOnce();
     const share = vi.fn().mockResolvedValue(undefined);
     (navigator as any).share = share;
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Share" })); });

@@ -10,7 +10,7 @@
 
 - Public Day 1 meeting demo at /ramadan/demo (?day=1&demo=1 redirects); YouTube player reset-on-day-change + load timeout/retry fixed
 - Public Day 1 demo now opens only the full-viewport clip with explicit fullscreen and sound controls; no journey or other day content appears
-- Day 1 demo shows the supplied original portrait end card indefinitely after playback, with four visible choices below: Return to Table, Continue Ramadan Journey (public Day 1-only map), Play Again, and direct-link Share
+- Day 1 demo shows the supplied original portrait end card indefinitely after playback, with three visible choices below: Continue Ramadan Journey (public Day 1-only map), Play Again, and direct-link Share
 
 ## Open
 - [ ] Branded Bu-ka password-reset emails — blocked on verified bu-ka.co.za sender domain (DNS records at client's provider), then scaffold branded templates and re-enable reset using RESET_REDIRECT_URL
