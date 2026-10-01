@@ -27,6 +27,7 @@ export const Route = createFileRoute("/ramadan_/demo")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "preload", as: "image", href: day1EndCard.url }],
   }),
   component: RamadanDemoPage,
 });
