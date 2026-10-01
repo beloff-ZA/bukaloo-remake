@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { JourneyMap } from "@/components/JourneyMap";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/ramadan-demo-journey")({
+export const Route = createFileRoute("/ramadan_/demo_/journey")({
   head: () => ({
     meta: [
       { title: "Day 1 Ramadan Journey — Bu-ka Meeting Demo" },
