@@ -107,15 +107,19 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.getByText(/could not be loaded/)).toBeTruthy();
   });
 
-  it("auto-starts muted when autoPlay is set, and unmutes via Tap for sound", async () => {
+  it("waits for Play with Sound, then plays unmuted with no muted mode", async () => {
     installYT();
-    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} autoPlay />);
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} immersive />);
+    await flush();
+    expect(players).toHaveLength(0);
+    const btn = screen.getByRole("button", { name: /Play the Day 1 clip/ });
+    expect(btn.textContent).toContain("Play with Sound");
+    fireEvent.click(btn);
     await flush();
     expect(players).toHaveLength(1);
-    expect(players[0].opts.playerVars.mute).toBe(1);
+    expect(players[0].opts.playerVars.mute).toBe(0);
+    expect(players[0].play).toHaveBeenCalled();
     act(() => players[0].opts.events.onStateChange({ data: 1 }));
-    const sound = screen.getByRole("button", { name: /Tap for sound on the Day 1 clip/ });
-    fireEvent.click(sound);
     expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
   });
 
@@ -126,13 +130,15 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(players).toHaveLength(0);
   });
 
-  it("fills the viewport in immersive mode, autoplays muted, and shows only replay/share after ending", async () => {
+  it("fills the viewport in immersive mode, plays with sound, and shows only replay/share after ending", async () => {
     installYT();
-    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={() => {}} autoPlay immersive />);
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={() => {}} immersive />);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /Play the Day 1 clip/ }));
     await flush();
     expect(players).toHaveLength(1);
     expect(players[0].opts.videoId).toBe("PQLszZ75Yb0");
-    expect(players[0].opts.playerVars.mute).toBe(1);
+    expect(players[0].opts.playerVars.mute).toBe(0);
     expect(players[0].opts.playerVars.loop).toBe(0);
     expect(players[0].play).toHaveBeenCalled();
     expect(screen.getByRole("region", { name: "Day 1 video clip" }).className).toContain("h-dvh");
@@ -153,7 +159,9 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
   it("shows the exact end card and three ordered choices only after ENDED, holds it, shares and replays", async () => {
     installYT();
     const onContinue = vi.fn();
-    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={onContinue} autoPlay immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="Day 1" onContinue={onContinue} immersive endScreenUrl={day1EndCard.url} endScreenAlt="Day 1 Ar-Raheem end card" />);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /Play the Day 1 clip/ }));
     await flush();
     expect(screen.queryByRole("img", { name: "Day 1 Ar-Raheem end card" })).toBeNull();
     expect(screen.queryByRole("group", { name: "End card actions" })).toBeNull();

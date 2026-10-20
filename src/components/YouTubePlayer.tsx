@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Volume2, Maximize, Minimize } from "lucide-react";
+import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Maximize, Minimize } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
@@ -90,11 +90,6 @@ interface YouTubePlayerProps {
   onContinue: () => void;
   /** Override for the Continue button label. */
   continueLabel?: string;
-  /**
-   * Start the clip as soon as the page loads. Browsers only allow autoplay
-   * when muted, so the clip begins muted with a "Tap for sound" control.
-   */
-  autoPlay?: boolean;
   /** Edge-to-edge meeting demo; keeps standard Ramadan player unchanged. */
   immersive?: boolean;
   /** Optional static portrait displayed in place of the iframe after playback, only in immersive mode. */
@@ -117,7 +112,6 @@ function YouTubePlayerInner({
   day,
   onContinue,
   continueLabel = "Continue to the Ramadan Journey",
-  autoPlay = false,
   immersive = false,
   endScreenUrl,
   endScreenAlt = "Day 1 Ramadan end card",
@@ -129,7 +123,6 @@ function YouTubePlayerInner({
   const [status, setStatus] = useState<PlayerStatus>("idle");
   const [completed, setCompleted] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [muted, setMuted] = useState(autoPlay);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenUnavailable, setFullscreenUnavailable] = useState(false);
 
@@ -163,14 +156,6 @@ function YouTubePlayerInner({
     }
   }, [day]);
 
-  // Auto-start on mount when requested (public meeting demo). Browsers only
-  // allow autoplay while muted; if playback is still blocked, the normal
-  // tap-to-play overlay remains.
-  useEffect(() => {
-    if (autoPlay) void mountPlayer();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -187,6 +172,11 @@ function YouTubePlayerInner({
   async function mountPlayer() {
     if (playerRef.current) {
       playerRef.current.seekTo(0, true);
+      try {
+        playerRef.current.unMute();
+      } catch {
+        /* ignore */
+      }
       playerRef.current.playVideo();
       return;
     }
@@ -218,13 +208,23 @@ function YouTubePlayerInner({
           autoplay: 1,
           loop: 0,
           ...(immersive ? { fs: 0 } : {}),
-          mute: autoPlay ? 1 : 0,
+          mute: 0,
           origin: window.location.origin,
         },
         events: {
           onReady: () => {
             setStatus((s) => (s === "loading" ? "ready" : s));
-            if (autoPlay) playerRef.current?.playVideo();
+            // Always play with sound; never start muted.
+            try {
+              playerRef.current?.unMute();
+            } catch {
+              /* ignore */
+            }
+            playerRef.current?.playVideo();
+            // If the browser blocked playback, return to the tap button.
+            setTimeout(() => {
+              if (mountedRef.current) setStatus((s) => (s === "ready" ? "idle" : s));
+            }, 3000);
           },
           onStateChange: (e) => {
             if (e.data === 1) setStatus("playing");
@@ -265,16 +265,6 @@ function YouTubePlayerInner({
     track("video_replay", { dayNumber: day, key: `clip-${day}` });
     setStatus("playing");
     void mountPlayer();
-  }
-
-  function handleUnmute() {
-    track("video_unmute", { dayNumber: day, key: `clip-${day}` });
-    try {
-      playerRef.current?.unMute();
-    } catch {
-      /* ignore */
-    }
-    setMuted(false);
   }
 
   async function handleShare() {
@@ -344,24 +334,13 @@ function YouTubePlayerInner({
                     <Play className="h-7 w-7 translate-x-0.5" />
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-accent/85">
-                    {completed ? "Play again" : "Tap to play today's clip"}
+                    {completed ? "Play again" : immersive ? "Play with Sound" : "Tap to play today's clip"}
                   </span>
                 </>
               )}
              </Button>
           )}
 
-           {muted && !showEndCard && (status === "playing" || status === "ready") && (
-             <Button
-              type="button"
-              onClick={handleUnmute}
-              aria-label={`Tap for sound on the Day ${day} clip`}
-               className="absolute bottom-4 left-4 z-20 inline-flex h-9 items-center gap-2 rounded-md border border-accent/60 bg-video-screen/85 px-3 text-xs font-semibold uppercase text-accent hover:bg-video-screen"
-            >
-              <Volume2 className="h-4 w-4" />
-              Tap for sound
-             </Button>
-          )}
         </div>
       </div>
 

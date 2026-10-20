@@ -290,7 +290,6 @@ export function DayDetail({
               day={day.day}
               title={stage?.title ?? day.title}
               onContinue={() => onContinueToJourney?.()}
-              autoPlay={videoAutoPlay}
             />
           ) : (
             <div className="w-full max-w-xl rounded-2xl border border-night-border bg-white/[0.04] px-4 py-6 text-center">
