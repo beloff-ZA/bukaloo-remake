@@ -7,7 +7,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 import { YouTubePlayer, __resetYouTubeApiForTests } from "./YouTubePlayer";
 import day1EndCard from "@/assets/day1-iftar-end-screen.png.asset.json";
 
-type Fake = { opts: any; seek: ReturnType<typeof vi.fn>; play: ReturnType<typeof vi.fn>; destroyed: boolean };
+type Fake = { opts: any; seek: ReturnType<typeof vi.fn>; play: ReturnType<typeof vi.fn>; unmute: ReturnType<typeof vi.fn>; destroyed: boolean };
 let players: Fake[] = [];
 
 function installYT() {
@@ -17,6 +17,7 @@ function installYT() {
       opts: any;
       seek = vi.fn();
       play = vi.fn();
+      unmute = vi.fn();
       destroyed = false;
       constructor(_el: HTMLElement, opts: any) {
         this.opts = opts;
@@ -26,7 +27,7 @@ function installYT() {
       playVideo() { this.play(); }
       seekTo(s: number, a: boolean) { this.seek(s, a); }
       mute() {}
-      unMute() {}
+      unMute() { this.unmute(); }
       destroy() { this.destroyed = true; }
     },
   };
@@ -107,20 +108,28 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.getByText(/could not be loaded/)).toBeTruthy();
   });
 
-  it("waits for Play with Sound, then plays unmuted with no muted mode", async () => {
+  it("attempts immediate audible autoplay without a tap or muted mode", async () => {
     installYT();
-    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} immersive />);
-    await flush();
-    expect(players).toHaveLength(0);
-    const btn = screen.getByRole("button", { name: /Play the Day 1 clip/ });
-    expect(btn.textContent).toContain("Play with Sound");
-    fireEvent.click(btn);
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} immersive autoPlay />);
     await flush();
     expect(players).toHaveLength(1);
     expect(players[0].opts.playerVars.mute).toBe(0);
+    expect(players[0].opts.playerVars.autoplay).toBe(1);
+    expect(players[0].unmute).toHaveBeenCalled();
     expect(players[0].play).toHaveBeenCalled();
     act(() => players[0].opts.events.onStateChange({ data: 1 }));
     expect(screen.queryByRole("button", { name: /Tap for sound/ })).toBeNull();
+  });
+
+  it("offers a manual audible retry when the browser blocks autoplay", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} immersive autoPlay />);
+    await flush();
+    act(() => players[0].opts.events.onAutoplayBlocked());
+    fireEvent.click(screen.getByRole("button", { name: /Play the Day 1 clip/ }));
+    expect(players[0].seek).toHaveBeenCalledWith(0, true);
+    expect(players[0].unmute).toHaveBeenCalledTimes(2);
+    expect(players[0].play).toHaveBeenCalledTimes(2);
   });
 
   it("does not auto-start without autoPlay", async () => {
