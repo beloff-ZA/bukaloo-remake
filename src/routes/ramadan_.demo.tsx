@@ -47,7 +47,6 @@ function RamadanDemoPage() {
         day={DEMO_DAY}
         title="Day 1"
         onContinue={() => void navigate({ to: "/ramadan/demo/journey" })}
-        autoPlay
         immersive
         endScreenUrl={day1EndCard.url}
         endScreenAlt="Day 1 Iftar reflection and Ar-Raheem — The Most Merciful"
