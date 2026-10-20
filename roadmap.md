@@ -10,6 +10,7 @@
 
 - Public Day 1 meeting demo at /ramadan/demo (?day=1&demo=1 redirects); YouTube player reset-on-day-change + load timeout/retry fixed
 - Public Day 1 demo now opens only the full-viewport clip with explicit fullscreen and sound controls; no journey or other day content appears
+- Public demo attempts immediate playback with sound; browsers blocking audible autoplay show Play, with no muted fallback
 - Day 1 demo shows the supplied original portrait end card indefinitely after playback, with three visible choices below: Continue Ramadan Journey (public Day 1-only map), Play Again, and direct-link Share
 
 ## Open

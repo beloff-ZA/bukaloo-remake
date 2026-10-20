@@ -3,4 +3,4 @@
 - Public meeting demo uses YouTubePlayer's immersive variant; its separate static Day 1 journey view is entered only after completion, so normal-route locks and presentation remain independent.
 - The Day 1 meeting demo end card uses the exact uploaded PNG via a CDN pointer, shown only on the immersive player's ENDED event; preserve its original text and composition.
 - The immersive end card reserves a bottom action strip inside the fullscreen wrapper; its three actions are Continue (public Day 1-only journey, no schedule reads), Play Again, and direct-link Share — no Return to Table.
-- Video players never start muted: playback begins only from a user tap (Play with Sound) because browsers block audio without a gesture.
+- Video players never start muted: the public demo attempts audible autoplay on mount, with a Play fallback when the browser blocks it; regular players remain tap-to-play.

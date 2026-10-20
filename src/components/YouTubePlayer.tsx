@@ -15,6 +15,7 @@ declare global {
             onReady?: () => void;
             onStateChange?: (e: { data: number }) => void;
             onError?: (e: { data: number }) => void;
+            onAutoplayBlocked?: () => void;
           };
         },
       ) => YTPlayerInstance;
@@ -92,6 +93,8 @@ interface YouTubePlayerProps {
   continueLabel?: string;
   /** Edge-to-edge meeting demo; keeps standard Ramadan player unchanged. */
   immersive?: boolean;
+  /** Attempt immediate audible playback; blocked browsers retain a Play fallback. */
+  autoPlay?: boolean;
   /** Optional static portrait displayed in place of the iframe after playback, only in immersive mode. */
   endScreenUrl?: string;
   endScreenAlt?: string;
@@ -113,6 +116,7 @@ function YouTubePlayerInner({
   onContinue,
   continueLabel = "Continue to the Ramadan Journey",
   immersive = false,
+  autoPlay = false,
   endScreenUrl,
   endScreenAlt = "Day 1 Ramadan end card",
 }: YouTubePlayerProps) {
@@ -146,8 +150,7 @@ function YouTubePlayerInner({
     }
   }
 
-  // Per-browser/per-day completion marker: prevents surprise autoplay on
-  // refresh but never blocks an explicit replay.
+  // Per-browser/per-day completion marker for the manual replay label.
   useEffect(() => {
     try {
       setCompleted(window.localStorage.getItem(completionKey(day)) === "1");
@@ -168,6 +171,10 @@ function YouTubePlayerInner({
       playerRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (autoPlay) void mountPlayer();
+  }, [autoPlay]);
 
   async function mountPlayer() {
     if (playerRef.current) {
@@ -247,6 +254,9 @@ function YouTubePlayerInner({
             }
             playerRef.current = null;
             setStatus("error");
+          },
+          onAutoplayBlocked: () => {
+            if (mountedRef.current) setStatus("idle");
           },
         },
       });
@@ -334,7 +344,7 @@ function YouTubePlayerInner({
                     <Play className="h-7 w-7 translate-x-0.5" />
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-accent/85">
-                    {completed ? "Play again" : immersive ? "Play with Sound" : "Tap to play today's clip"}
+                    {completed ? "Play again" : immersive ? "Play" : "Tap to play today's clip"}
                   </span>
                 </>
               )}
