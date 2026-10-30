@@ -307,6 +307,7 @@ describe("NativeYouTubePlayer (souk)", () => {
             public el: HTMLElement,
             public opts: any,
           ) {
+            // eslint-disable-next-line @typescript-eslint/no-this-alias -- capture mock instance
             inst = this;
           }
           getCurrentTime() {
