@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { YouTubePlayer } from "@/components/YouTubePlayer";
+import { NativeYouTubePlayer } from "@/components/NativeYouTubePlayer";
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
 import day1EndCard from "@/assets/day1-iftar-end-screen.png.asset.json";
@@ -40,17 +40,14 @@ function RamadanSoukPage() {
 
   return (
     <main className="fixed inset-0 h-dvh w-screen overflow-hidden bg-video-screen text-night-fg">
-      <YouTubePlayer
+      <NativeYouTubePlayer
         key={replayKey}
         videoId={SOUK_VIDEO_ID}
         day={1}
-        title="Ramadan Calendar Experience"
         clipKey="souk"
         clipLabel="Ramadan Calendar Experience video"
-        watchUrl={`https://youtu.be/${SOUK_VIDEO_ID}`}
+        watchUrl={`https://www.youtube.com/shorts/${SOUK_VIDEO_ID}`}
         onContinue={() => void navigate({ to: "/ramadan/demo/journey" })}
-        immersive
-        autoPlay
         endScreenUrl={day1EndCard.url}
         endScreenAlt="Day 1 Iftar reflection and Ar-Raheem — The Most Merciful"
       />
