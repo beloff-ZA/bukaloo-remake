@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   ExternalLink,
+  Home,
   Map as MapIcon,
   Maximize,
   Minimize,
@@ -242,12 +243,52 @@ export function NativeYouTubePlayer({
         ? "The video is taking a while to load."
         : null;
 
+  const btn =
+    "h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15 focus-visible:ring-2 focus-visible:ring-accent";
+
   return (
     <section
       ref={screenRef}
       aria-label={clipLabel}
       className="relative flex h-dvh w-screen flex-col overflow-hidden bg-video-screen text-night-fg"
     >
+      {/* Slim control row — occupies its own layout space, never overlays the player. */}
+      <div
+        data-testid="player-control-row"
+        className="flex w-full shrink-0 items-center justify-between gap-2 border-b border-night-border bg-video-screen px-3 pt-[max(0.375rem,env(safe-area-inset-top))] pb-1.5"
+      >
+        <a
+          href={watchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-accent/50 px-3 py-1.5 text-xs text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" /> Watch on YouTube
+        </a>
+        <Button
+          type="button"
+          onClick={handleFullscreen}
+          aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          size="icon"
+          className="h-8 w-8 shrink-0 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
+        >
+          {fullscreen ? <Minimize /> : <Maximize />}
+        </Button>
+      </div>
+      {notice && !showEndCard && (
+        <p
+          role="alert"
+          className="w-full shrink-0 bg-video-screen px-3 py-1.5 text-xs text-night-fg"
+        >
+          {notice}
+          {slow && errorCode === null && (
+            <button type="button" onClick={reloadFrame} className="ml-2 text-accent underline">
+              Reload
+            </button>
+          )}
+        </p>
+      )}
+
       <div className="relative min-h-0 w-full flex-1">
         {src && (
           <iframe
@@ -272,79 +313,29 @@ export function NativeYouTubePlayer({
         )}
       </div>
 
-      {!showEndCard && (
-        <>
-          {/* Small corner controls only — never over the player's centre or bottom controls. */}
-          <div className="absolute left-3 top-3 z-20 flex max-w-[70%] flex-col items-start gap-2">
-            <a
-              href={watchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-accent/50 bg-video-screen/85 px-3 py-1.5 text-xs text-accent hover:underline"
-            >
-              <ExternalLink className="h-3.5 w-3.5" /> Watch on YouTube
-            </a>
-            {notice && (
-              <p role="alert" className="rounded-md bg-video-screen/90 p-2 text-xs text-night-fg">
-                {notice}
-                {slow && errorCode === null && (
-                  <button
-                    type="button"
-                    onClick={reloadFrame}
-                    className="ml-2 text-accent underline"
-                  >
-                    Reload
-                  </button>
-                )}
-              </p>
-            )}
-          </div>
-          <div className="absolute right-3 top-3 z-20">
-            <Button
-              type="button"
-              onClick={handleFullscreen}
-              aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              size="icon"
-              className="border border-accent/50 bg-video-screen/85 text-accent hover:bg-video-screen"
-            >
-              {fullscreen ? <Minimize /> : <Maximize />}
-            </Button>
-          </div>
-        </>
-      )}
-
-      {showEndCard && (
-        <div
-          role="group"
-          aria-label="End card actions"
-          className="grid w-full shrink-0 grid-cols-1 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-3 sm:px-5 sm:pt-3"
+      {/* Persistent bottom action bar — in layout flow, below the player. */}
+      <nav
+        aria-label="Video actions"
+        className={`grid w-full shrink-0 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 ${showEndCard ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}
+      >
+        <a
+          href="/"
+          className={`inline-flex items-center justify-center gap-2 rounded-md px-3 text-sm font-medium [&_svg]:size-4 ${btn}`}
         >
-          <Button
-            type="button"
-            size="sm"
-            onClick={handlePlayAgain}
-            className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
-          >
-            <RotateCcw /> Play Again
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleShare}
-            className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
-          >
+          <Home /> Home
+        </a>
+        <Button type="button" size="sm" onClick={handlePlayAgain} className={btn}>
+          <RotateCcw /> {showEndCard ? "Play Again" : "Replay"}
+        </Button>
+        {showEndCard && (
+          <Button type="button" size="sm" onClick={handleShare} className={btn}>
             {copied ? <Check /> : <Share2 />} {copied ? "Link copied" : "Share"}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={onContinue}
-            className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
-          >
-            <MapIcon /> Ramadan Journey
-          </Button>
-        </div>
-      )}
+        )}
+        <Button type="button" size="sm" onClick={onContinue} className={btn}>
+          <MapIcon /> Ramadan Journey
+        </Button>
+      </nav>
     </section>
   );
 }
