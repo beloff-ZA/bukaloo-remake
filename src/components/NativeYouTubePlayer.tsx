@@ -97,29 +97,51 @@ export function NativeYouTubePlayer({
     return () => clearTimeout(t);
   }, [origin, loaded, frameKey]);
 
+  // Retired API instances are destroyed only after React has committed the
+  // replacement iframe, so YT never removes a node React still owns.
+  const retiredRef = useRef<ApiPlayer[]>([]);
+  const attachedFrameRef = useRef<HTMLIFrameElement | null>(null);
+
+  function destroyRetired() {
+    const retired = retiredRef.current.splice(0);
+    for (const p of retired) {
+      try {
+        p.destroy();
+      } catch {
+        /* iframe already removed by React */
+      }
+    }
+  }
+
+  useEffect(() => {
+    destroyRetired();
+  }, [frameKey]);
+
   useEffect(
     () => () => {
-      try {
-        playerRef.current?.destroy();
-      } catch {
-        /* gone */
-      }
+      if (playerRef.current) retiredRef.current.push(playerRef.current);
       playerRef.current = null;
+      attachedFrameRef.current = null;
+      destroyRetired();
     },
     [],
   );
 
   function attachApi() {
     const frame = iframeRef.current;
-    if (!frame) return;
+    // Synchronous per-frame guard: repeated load events never create duplicates.
+    if (!frame || attachedFrameRef.current === frame) return;
+    attachedFrameRef.current = frame;
+    const isCurrent = () => iframeRef.current === frame && attachedFrameRef.current === frame;
     loadYouTubeApi()
       .then(() => {
-        if (!window.YT?.Player || iframeRef.current !== frame) return;
+        if (!window.YT?.Player || !isCurrent()) return;
         // Attach to the existing iframe; the native player keeps working if this fails.
-        playerRef.current = new window.YT.Player(frame as unknown as HTMLElement, {
+        const player = new window.YT.Player(frame as unknown as HTMLElement, {
           videoId,
           events: {
             onStateChange: (e) => {
+              if (!isCurrent()) return;
               if (e.data === 1) {
                 setErrorCode(null);
                 track("video_play", { dayNumber: day, key: trackKey });
@@ -133,9 +155,14 @@ export function NativeYouTubePlayer({
                 track("video_complete", { dayNumber: day, key: trackKey });
               }
             },
-            onError: (e) => setErrorCode(typeof e.data === "number" ? e.data : -1),
+            onError: (e) => {
+              if (!isCurrent()) return;
+              setErrorCode(typeof e.data === "number" ? e.data : -1);
+            },
           },
         }) as unknown as ApiPlayer;
+        if (isCurrent()) playerRef.current = player;
+        else retiredRef.current.push(player);
       })
       .catch(() => {
         /* API unavailable: native iframe controls still work. */
@@ -167,13 +194,13 @@ export function NativeYouTubePlayer({
   }
 
   function reloadFrame() {
-    try {
-      playerRef.current?.destroy();
-    } catch {
-      /* gone */
-    }
+    if (playerRef.current) retiredRef.current.push(playerRef.current);
     playerRef.current = null;
+    attachedFrameRef.current = null;
     setLoaded(false);
+    setSlow(false);
+    setErrorCode(null);
+    setEnded(false);
     setFrameKey((k) => k + 1);
   }
 
