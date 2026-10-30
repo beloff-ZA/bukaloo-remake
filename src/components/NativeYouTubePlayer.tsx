@@ -7,44 +7,11 @@ import { loadYouTubeApi } from "@/components/YouTubePlayer";
 /** How long to wait for the iframe itself to load before showing the recovery notice. */
 export const IFRAME_READY_TIMEOUT_MS = 15000;
 
-/** Progress sampling interval used to detect an automatic loop (Shorts player). */
-export const PROGRESS_SAMPLE_MS = 250;
-/** Last natural sample must be this close to the clip's end (seconds). */
-export const LOOP_END_WINDOW_S = 0.75;
-/** After a loop the clip restarts near zero (seconds). */
-export const LOOP_START_WINDOW_S = 1;
-
-export interface ProgressSample {
-  t: number;
-  wall: number;
-  playing: boolean;
-  /** True when this sample was reached by continuous real-time playback from the previous one. */
-  natural: boolean;
-}
-
 /**
- * Trustworthy evidence that the player automatically looped: the previous
- * sample was reached by continuous playback while playing and sat at the very
- * end of the clip, and the current one is back at the start. Mid-clip seeks,
- * pauses, buffering and seeks back from anywhere but the final instant do not qualify.
+ * Poll interval for the player's actual state. Completion is only ever
+ * YouTube's own ENDED state (0) — never inferred from time, duration or seeks.
  */
-export function isAutoLoop(prev: ProgressSample | null, cur: { t: number }, duration: number) {
-  if (!prev || !(duration > 0)) return false;
-  return (
-    prev.playing &&
-    prev.natural &&
-    prev.t >= duration - LOOP_END_WINDOW_S &&
-    cur.t <= LOOP_START_WINDOW_S
-  );
-}
-
-/** Whether `t` was reached from `prev` by ordinary real-time playback. */
-export function isNaturalAdvance(prev: ProgressSample | null, t: number, wall: number) {
-  if (!prev || !prev.playing) return false;
-  const dt = t - prev.t;
-  const elapsed = (wall - prev.wall) / 1000;
-  return dt >= 0 && dt <= elapsed * 1.5 + 0.3;
-}
+export const STATE_POLL_MS = 500;
 
 /** Truthful messages for YouTube IFrame API error codes. */
 export function youTubeErrorMessage(code: number): string {
@@ -136,30 +103,34 @@ export function NativeYouTubePlayer({
   const attachedFrameRef = useRef<HTMLIFrameElement | null>(null);
 
   const completedRef = useRef(false);
-  const sampleRef = useRef<ProgressSample | null>(null);
+  /** ENDED is accepted only after playback (re)started; stale ENDED after site Replay is ignored. */
+  const armedRef = useRef(true);
   const monitorRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   function stopMonitor() {
     if (monitorRef.current) clearInterval(monitorRef.current);
     monitorRef.current = null;
-    sampleRef.current = null;
   }
 
-  function resetCompletion() {
+  /** Site Replay / reload: clear the latch and wait for real new playback before trusting ENDED. */
+  function resetCompletion(armed: boolean) {
     completedRef.current = false;
-    sampleRef.current = null;
+    armedRef.current = armed;
   }
 
-  /** Single completion path: ENDED or a detected automatic loop. Runs once per playthrough. */
-  function complete(player: ApiPlayer | null) {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    sampleRef.current = null;
+  function pause(player: ApiPlayer | null) {
     try {
       player?.pauseVideo?.();
     } catch {
       /* ignore */
     }
+  }
+
+  /** Single idempotent handler for YouTube's actual ENDED state (event, onReady or poll). */
+  function handleEnded(player: ApiPlayer | null) {
+    if (completedRef.current || !armedRef.current) return;
+    completedRef.current = true;
+    pause(player);
     setEnded(true);
     try {
       window.localStorage.setItem(`buka-clip-watched-${clipKey}`, "1");
@@ -169,32 +140,21 @@ export function NativeYouTubePlayer({
     track("video_complete", { dayNumber: day, key: trackKey });
   }
 
+  function readState(player: ApiPlayer): number | null {
+    try {
+      const v = Number(player.getPlayerState?.());
+      return Number.isFinite(v) ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
   function startMonitor(player: ApiPlayer, isCurrent: () => boolean) {
     stopMonitor();
     monitorRef.current = setInterval(() => {
       if (!isCurrent() || completedRef.current) return;
-      let t: number, d: number, state: number;
-      try {
-        t = Number(player.getCurrentTime?.());
-        d = Number(player.getDuration?.());
-        state = Number(player.getPlayerState?.());
-      } catch {
-        return;
-      }
-      if (!Number.isFinite(t)) return;
-      const prev = sampleRef.current;
-      if (isAutoLoop(prev, { t }, d)) {
-        complete(player);
-        return;
-      }
-      const wall = Date.now();
-      sampleRef.current = {
-        t,
-        wall,
-        playing: state === 1,
-        natural: isNaturalAdvance(prev, t, wall),
-      };
-    }, PROGRESS_SAMPLE_MS);
+      if (readState(player) === 0) handleEnded(player);
+    }, STATE_POLL_MS);
   }
 
   function destroyRetired() {
@@ -236,13 +196,23 @@ export function NativeYouTubePlayer({
         const player = new window.YT.Player(frame as unknown as HTMLElement, {
           videoId,
           events: {
+            onReady: () => {
+              if (!isCurrent()) return;
+              if (readState(player) === 0) handleEnded(player);
+            },
             onStateChange: (e) => {
               if (!isCurrent()) return;
               if (e.data === 1) {
+                // Completion stays latched: never resume hidden playback behind the end card.
+                if (completedRef.current) {
+                  pause(player);
+                  return;
+                }
+                armedRef.current = true;
                 setErrorCode(null);
                 track("video_play", { dayNumber: day, key: trackKey });
               } else if (e.data === 0) {
-                complete(player);
+                handleEnded(player);
               }
             },
             onError: (e) => {
@@ -269,7 +239,7 @@ export function NativeYouTubePlayer({
 
   function handlePlayAgain() {
     track("video_replay", { dayNumber: day, key: trackKey });
-    resetCompletion();
+    resetCompletion(false);
     setEnded(false);
     setErrorCode(null);
     const p = playerRef.current;
@@ -288,7 +258,7 @@ export function NativeYouTubePlayer({
 
   function reloadFrame() {
     stopMonitor();
-    resetCompletion();
+    resetCompletion(true);
     if (playerRef.current) retiredRef.current.push(playerRef.current);
     playerRef.current = null;
     attachedFrameRef.current = null;
