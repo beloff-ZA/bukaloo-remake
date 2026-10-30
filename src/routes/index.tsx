@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { BukaLogo } from "@/components/BukaLogo";
 import { ContactForm } from "@/components/ContactForm";
+import familyPhoto from "@/assets/buka-ramadan-calendar-family.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -59,7 +60,8 @@ function Index() {
         }}
       />
 
-      <section className="relative z-10 my-8 w-full max-w-3xl rounded-3xl bg-card px-6 py-12 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:my-12 sm:px-12 sm:py-16 md:px-16 md:py-20">
+      <div className="relative z-10 my-8 flex w-full max-w-6xl flex-col items-center gap-6 pb-12 sm:my-12 lg:flex-row lg:items-center lg:gap-10">
+      <section className="relative z-10 w-full max-w-3xl rounded-3xl bg-card px-6 py-12 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:my-12 sm:px-12 sm:py-16 md:px-16 md:py-20">
         <div className="flex flex-col items-center text-center">
           <h1 className="sr-only">Bu-ka Confectionery</h1>
           <BukaLogo className="w-full max-w-[260px] sm:max-w-xs md:max-w-sm" />
@@ -115,6 +117,16 @@ function Index() {
           </div>
         </div>
       </section>
+      <figure className="w-full max-w-3xl overflow-hidden rounded-3xl bg-card shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] lg:max-w-md lg:flex-1">
+        <img
+          src={familyPhoto.url}
+          alt="A mother and two children smiling together while holding a Bu-ka Ramadan Calendar"
+          width={1280}
+          height={853}
+          className="block h-auto w-full object-contain"
+        />
+      </figure>
+      </div>
 
       <footer className="absolute bottom-4 left-0 right-0 z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 text-center text-[11px] tracking-wide text-foreground/60">
         <span className="whitespace-nowrap">Developed by</span>
