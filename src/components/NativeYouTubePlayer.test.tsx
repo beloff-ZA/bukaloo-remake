@@ -9,6 +9,7 @@ import {
   NativeYouTubePlayer,
   IFRAME_READY_TIMEOUT_MS,
   STATE_POLL_MS,
+  activeEndSeconds,
   youTubeErrorMessage,
 } from "./NativeYouTubePlayer";
 import { __resetYouTubeApiForTests } from "./YouTubePlayer";
@@ -444,6 +445,85 @@ describe("NativeYouTubePlayer (souk)", () => {
       cleanup();
       expect(vi.getTimerCount()).toBe(0);
       expect(inst.destroyed).toBe(true);
+    });
+  });
+
+  describe("Souk end bound (end=42)", () => {
+    const bound = { videoId: "3ZHDlNTTW1w", endSeconds: 42 };
+    const src = () => (screen.getByTitle(props.clipLabel) as HTMLIFrameElement).src;
+
+    it("is absent by default", () => {
+      render(<NativeYouTubePlayer {...props} />);
+      expect(src()).not.toMatch(/[?&]end=/);
+    });
+
+    it("is applied only to the exact bound video ID", () => {
+      render(<NativeYouTubePlayer {...props} endBound={bound} />);
+      expect(src()).toContain("&end=42&");
+      cleanup();
+      render(<NativeYouTubePlayer {...props} videoId="OTHERVIDEO1" endBound={bound} />);
+      expect(src()).toContain("/embed/OTHERVIDEO1?");
+      expect(src()).not.toMatch(/[?&]end=/);
+      expect(activeEndSeconds("3ZHDlNTTW1w", bound)).toBe(42);
+      expect(activeEndSeconds("PQLszZ75Yb0", bound)).toBeNull();
+      expect(activeEndSeconds("3ZHDlNTTW1w")).toBeNull();
+    });
+
+    it("the Souk route binds 42s to its own video", async () => {
+      const { SOUK_END_BOUND, SOUK_VIDEO_ID } = await import("@/routes/ramadan_.souk");
+      expect(SOUK_END_BOUND).toEqual({ videoId: "3ZHDlNTTW1w", endSeconds: 42 });
+      expect(SOUK_END_BOUND.videoId).toBe(SOUK_VIDEO_ID);
+    });
+
+    it("site Replay re-applies the bound via loadVideoById; ENDED then completes again once", async () => {
+      const calls: any[] = [];
+      let inst: any;
+      (window as any).YT = {
+        Player: class {
+          constructor(
+            public el: HTMLElement,
+            public opts: any,
+          ) {
+            // eslint-disable-next-line @typescript-eslint/no-this-alias -- capture mock instance
+            inst = this;
+          }
+          loadVideoById(o: any) {
+            calls.push(["load", o]);
+          }
+          seekTo(...a: any[]) {
+            calls.push(["seek", ...a]);
+          }
+          playVideo() {}
+          unMute() {}
+          pauseVideo() {}
+          destroy() {}
+        },
+      };
+      render(<NativeYouTubePlayer {...props} endBound={bound} />);
+      fireEvent.load(screen.getByTitle(props.clipLabel));
+      await flush();
+      const ev = (data: number) => act(() => inst.opts.events.onStateChange({ data }));
+      ev(1);
+      ev(0);
+      expect(screen.getByAltText("End image")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
+      expect(calls).toEqual([
+        ["load", { videoId: "3ZHDlNTTW1w", startSeconds: 0, endSeconds: 42 }],
+      ]);
+      ev(0); // stale
+      expect(screen.queryByAltText("End image")).toBeNull();
+      ev(1);
+      ev(0);
+      expect(screen.getByAltText("End image")).toBeTruthy();
+    });
+
+    it("without a bound, Replay still uses seekTo", async () => {
+      installYT();
+      render(<NativeYouTubePlayer {...props} />);
+      fireEvent.load(screen.getByTitle(props.clipLabel));
+      await flush();
+      fireEvent.click(screen.getByRole("button", { name: /^Replay/ }));
+      expect(api!.seek).toHaveBeenCalledWith(0, true);
     });
   });
 });
