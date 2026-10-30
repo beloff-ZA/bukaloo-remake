@@ -41,11 +41,27 @@ interface Props {
   watchUrl: string;
   endScreenUrl?: string;
   endScreenAlt?: string;
+  /**
+   * Optional YouTube `end` bound, applied only when `videoId` matches exactly,
+   * so a replacement video is never accidentally truncated.
+   */
+  endBound?: EndBound;
+}
+
+export interface EndBound {
+  videoId: string;
+  endSeconds: number;
+}
+
+/** The end bound that applies to `videoId`, or null. */
+export function activeEndSeconds(videoId: string, bound?: EndBound): number | null {
+  return bound && bound.videoId === videoId && bound.endSeconds > 0 ? bound.endSeconds : null;
 }
 
 interface ApiPlayer {
   playVideo: () => void;
   seekTo: (s: number, a: boolean) => void;
+  loadVideoById?: (o: { videoId: string; startSeconds?: number; endSeconds?: number }) => void;
   unMute: () => void;
   destroy: () => void;
   pauseVideo?: () => void;
@@ -67,7 +83,9 @@ export function NativeYouTubePlayer({
   watchUrl,
   endScreenUrl,
   endScreenAlt = "End card",
+  endBound,
 }: Props) {
+  const endSeconds = activeEndSeconds(videoId, endBound);
   const screenRef = useRef<HTMLElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<ApiPlayer | null>(null);
@@ -245,7 +263,12 @@ export function NativeYouTubePlayer({
     const p = playerRef.current;
     if (p) {
       try {
-        p.seekTo(0, true);
+        // seekTo can clear the end bound, so reload the same video with it re-applied.
+        if (endSeconds !== null && typeof p.loadVideoById === "function") {
+          p.loadVideoById({ videoId, startSeconds: 0, endSeconds });
+        } else {
+          p.seekTo(0, true);
+        }
         p.unMute();
         p.playVideo();
         return;
@@ -298,7 +321,7 @@ export function NativeYouTubePlayer({
 
   const showEndCard = ended && Boolean(endScreenUrl);
   const src = origin
-    ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&loop=0&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
+    ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&loop=0${endSeconds !== null ? `&end=${endSeconds}` : ""}&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
     : null;
   const notice =
     errorCode !== null
