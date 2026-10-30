@@ -133,10 +133,10 @@ describe("NativeYouTubePlayer (souk)", () => {
     act(() => api!.opts.events.onStateChange({ data: 0 }));
     expect(screen.getByAltText("End image")).toBeTruthy();
     expect(localStorage.getItem("buka-clip-watched-souk")).toBe("1");
-    const labels = [...screen.getByRole("group").querySelectorAll("button")].map((b) =>
-      b.textContent?.trim(),
-    );
-    expect(labels).toEqual(["Play Again", "Share", "Ramadan Journey"]);
+    const labels = [
+      ...screen.getByRole("navigation", { name: "Video actions" }).querySelectorAll("a,button"),
+    ].map((b) => b.textContent?.trim());
+    expect(labels).toEqual(["Home", "Play Again", "Share", "Ramadan Journey"]);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Share/ }));
     });
@@ -147,6 +147,45 @@ describe("NativeYouTubePlayer (souk)", () => {
     expect(api!.seek).toHaveBeenCalledWith(0, true);
     expect(api!.play).toHaveBeenCalled();
     expect(screen.queryByAltText("End image")).toBeNull();
+  });
+
+  it("persistent bottom bar (Home/Replay/Journey) and control row sit outside the iframe area", async () => {
+    installYT();
+    render(<NativeYouTubePlayer {...props} />);
+    const f = screen.getByTitle(props.clipLabel);
+    fireEvent.load(f);
+    await flush();
+    const nav = screen.getByRole("navigation", { name: "Video actions" });
+    const items = [...nav.querySelectorAll("a,button")].map((b) => b.textContent?.trim());
+    expect(items).toEqual(["Home", "Replay", "Ramadan Journey"]);
+    expect(screen.queryByRole("button", { name: /Share/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /Home/ }).getAttribute("href")).toBe("/");
+    // Neither bar nor control row is inside the iframe's container or absolutely positioned.
+    const box = f.parentElement!;
+    const row = screen.getByTestId("player-control-row");
+    for (const el of [nav, row]) {
+      expect(box.contains(el)).toBe(false);
+      expect(el.className).not.toMatch(/absolute|fixed/);
+    }
+    expect(row.contains(screen.getByRole("link", { name: /Watch on YouTube/ }))).toBe(true);
+    expect(row.contains(screen.getByRole("button", { name: /fullscreen/ }))).toBe(true);
+    expect(nav.className).toMatch(/safe-area-inset-bottom/);
+    expect(coveringButtons()).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: /^Replay/ }));
+    expect(api!.seek).toHaveBeenCalledWith(0, true);
+    expect(api!.play).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Ramadan Journey/ }));
+    expect(props.onContinue).toHaveBeenCalled();
+  });
+
+  it("Replay with no API available reloads the native iframe", async () => {
+    render(<NativeYouTubePlayer {...props} />);
+    const f = screen.getByTitle(props.clipLabel);
+    fireEvent.load(f);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: /^Replay/ }));
+    await flush();
+    expect(screen.getByTitle(props.clipLabel)).not.toBe(f);
   });
 
   it("reload retires the API instance and destroys it only after React replaces the iframe", async () => {
