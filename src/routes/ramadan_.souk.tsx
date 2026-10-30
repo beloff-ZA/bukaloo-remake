@@ -47,7 +47,7 @@ function RamadanSoukPage() {
         clipLabel="Ramadan Calendar Experience video"
         watchUrl={`https://www.youtube.com/shorts/${SOUK_VIDEO_ID}`}
         endScreenUrl={soukEndCard.url}
-        endScreenAlt="Ramadan 2027, 1448 AH — Today's Name of Allah: Ar-Rahman, The Most Gracious. Lantern and prayer beads on a balcony overlooking a Cape Town mosque and Table Mountain at sunset."
+        endScreenAlt="Ramadan 2027, 1448 AH — Today's Name of Allah: Ar-Rahman, The Most Gracious. Sunset mosque scene with a lantern and prayer beads."
       />
     </main>
   );
