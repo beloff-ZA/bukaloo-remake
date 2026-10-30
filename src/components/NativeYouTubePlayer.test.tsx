@@ -44,7 +44,6 @@ const props = {
   watchUrl: "https://www.youtube.com/shorts/3ZHDlNTTW1w",
   endScreenUrl: "/end.png",
   endScreenAlt: "End image",
-  onContinue: vi.fn(),
 };
 const coveringButtons = () =>
   [...document.querySelectorAll("button")].filter((b) => /inset-0/.test(b.className));
@@ -136,14 +135,14 @@ describe("NativeYouTubePlayer (souk)", () => {
     const labels = [
       ...screen.getByRole("navigation", { name: "Video actions" }).querySelectorAll("a,button"),
     ].map((b) => b.textContent?.trim());
-    expect(labels).toEqual(["Home", "Play Again", "Share", "Ramadan Journey"]);
+    expect(labels).toEqual(["Play again", "Share", "Return to home"]);
+    expect(screen.getByRole("link", { name: "Return to home" }).getAttribute("href")).toBe("/");
+    expect(screen.queryByText(/Ramadan Journey/)).toBeNull();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Share/ }));
     });
     expect(writeText).toHaveBeenCalledWith("https://youtu.be/3ZHDlNTTW1w");
-    fireEvent.click(screen.getByRole("button", { name: /Ramadan Journey/ }));
-    expect(props.onContinue).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
     expect(api!.seek).toHaveBeenCalledWith(0, true);
     expect(api!.play).toHaveBeenCalled();
     expect(screen.queryByAltText("End image")).toBeNull();
@@ -157,9 +156,10 @@ describe("NativeYouTubePlayer (souk)", () => {
     await flush();
     const nav = screen.getByRole("navigation", { name: "Video actions" });
     const items = [...nav.querySelectorAll("a,button")].map((b) => b.textContent?.trim());
-    expect(items).toEqual(["Home", "Replay", "Ramadan Journey"]);
+    expect(items).toEqual(["Replay", "Return to home"]);
+    expect(screen.queryByText(/Ramadan Journey/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Share/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Home/ }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Return to home" }).getAttribute("href")).toBe("/");
     // Neither bar nor control row is inside the iframe's container or absolutely positioned.
     const box = f.parentElement!;
     const row = screen.getByTestId("player-control-row");
@@ -174,8 +174,6 @@ describe("NativeYouTubePlayer (souk)", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Replay/ }));
     expect(api!.seek).toHaveBeenCalledWith(0, true);
     expect(api!.play).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Ramadan Journey/ }));
-    expect(props.onContinue).toHaveBeenCalled();
   });
 
   it("Replay with no API available reloads the native iframe", async () => {
@@ -226,7 +224,7 @@ describe("NativeYouTubePlayer (souk)", () => {
     act(() => old.opts.events.onStateChange({ data: 0 }));
     // Play Again -> seekTo throws -> reload path.
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
     });
     await flush();
     const second = screen.getByTitle(props.clipLabel);
@@ -249,7 +247,7 @@ describe("NativeYouTubePlayer (souk)", () => {
       instances[1].opts.events.onStateChange({ data: 0 });
     });
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
     });
     await flush();
     expect(instances[1].destroyed).toBe(true);

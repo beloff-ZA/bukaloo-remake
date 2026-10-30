@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { NativeYouTubePlayer } from "@/components/NativeYouTubePlayer";
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
@@ -7,7 +7,7 @@ import day1EndCard from "@/assets/day1-iftar-end-screen.png.asset.json";
 
 /**
  * Public Souk video — mirrors /ramadan/demo with a different clip. Static: no
- * schedule/DB reads, never unlocks days. Journey destination stays Day 1-only.
+ * schedule/DB reads, never unlocks days. End actions: Play again, Share, Return to home.
  */
 export const SOUK_CLIP_URL = "https://youtube.com/shorts/3ZHDlNTTW1w?si=jOq2FKBet_UcyIPn";
 export const SOUK_VIDEO_ID = parseYouTubeId(SOUK_CLIP_URL) ?? "3ZHDlNTTW1w";
@@ -33,7 +33,6 @@ export const Route = createFileRoute("/ramadan_/souk")({
 
 function RamadanSoukPage() {
   const [replayKey] = useState(0);
-  const navigate = useNavigate();
   useEffect(() => {
     track("page_view", { key: "ramadan-souk" });
   }, []);
@@ -47,7 +46,6 @@ function RamadanSoukPage() {
         clipKey="souk"
         clipLabel="Ramadan Calendar Experience video"
         watchUrl={`https://www.youtube.com/shorts/${SOUK_VIDEO_ID}`}
-        onContinue={() => void navigate({ to: "/ramadan/demo/journey" })}
         endScreenUrl={day1EndCard.url}
         endScreenAlt="Day 1 Iftar reflection and Ar-Raheem — The Most Merciful"
       />
