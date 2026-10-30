@@ -1,13 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  ExternalLink,
-  Home,
-  Maximize,
-  Minimize,
-  RotateCcw,
-  Share2,
-} from "lucide-react";
+import { Check, ExternalLink, Home, Maximize, Minimize, RotateCcw, Share2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { loadYouTubeApi } from "@/components/YouTubePlayer";

@@ -148,7 +148,7 @@ describe("NativeYouTubePlayer (souk)", () => {
     expect(screen.queryByAltText("End image")).toBeNull();
   });
 
-  it("persistent bottom bar (Home/Replay/Journey) and control row sit outside the iframe area", async () => {
+  it("persistent bottom bar (Replay/Return to home) and control row sit outside the iframe area", async () => {
     installYT();
     render(<NativeYouTubePlayer {...props} />);
     const f = screen.getByTitle(props.clipLabel);
