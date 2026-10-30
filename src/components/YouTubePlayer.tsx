@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Play, RotateCcw, Share2, Map as MapIcon, Check, Link2, Maximize, Minimize } from "lucide-react";
+import {
+  AlertTriangle,
+  Loader2,
+  Play,
+  RotateCcw,
+  Share2,
+  Map as MapIcon,
+  Check,
+  Link2,
+  Maximize,
+  Minimize,
+} from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
@@ -314,10 +325,28 @@ function YouTubePlayerInner({
   const showEndCard = immersive && Boolean(endScreenUrl) && showActions;
 
   return (
-    <section ref={screenRef} aria-label={clipLabel ?? `Day ${day} video clip`} className={immersive ? "relative flex h-dvh w-screen flex-col overflow-hidden bg-video-screen text-night-fg" : "flex w-full flex-col items-center gap-5"}>
-      <div className={immersive ? "relative min-h-0 w-full flex-1 bg-video-screen" : "relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-video-screen/60"}>
+    <section
+      ref={screenRef}
+      aria-label={clipLabel ?? `Day ${day} video clip`}
+      className={
+        immersive
+          ? "relative flex h-dvh w-screen flex-col overflow-hidden bg-video-screen text-night-fg"
+          : "flex w-full flex-col items-center gap-5"
+      }
+    >
+      <div
+        className={
+          immersive
+            ? "relative min-h-0 w-full flex-1 bg-video-screen"
+            : "relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-video-screen/60"
+        }
+      >
         <div className={immersive ? "relative h-full w-full" : "relative w-full aspect-video"}>
-          <div ref={containerRef} className={`absolute inset-0 h-full w-full ${showEndCard ? "invisible" : ""}`} aria-hidden={showEndCard} />
+          <div
+            ref={containerRef}
+            className={`absolute inset-0 h-full w-full ${showEndCard ? "invisible" : ""}`}
+            aria-hidden={showEndCard}
+          />
 
           {showEndCard && (
             <img
@@ -328,7 +357,7 @@ function YouTubePlayerInner({
           )}
 
           {(status === "idle" || status === "loading" || status === "error") && (
-             <Button
+            <Button
               type="button"
               onClick={handlePlay}
               disabled={status === "loading"}
@@ -339,7 +368,11 @@ function YouTubePlayerInner({
                     ? `Replay the ${label}`
                     : `Play the ${label}`
               }
-               className={immersive ? "absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-video-screen/70 text-accent hover:bg-video-screen/60" : "absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-night-deep/70 text-accent hover:bg-night-deep/60"}
+              className={
+                immersive
+                  ? "absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-video-screen/70 text-accent hover:bg-video-screen/60"
+                  : "absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-night-deep/70 text-accent hover:bg-night-deep/60"
+              }
             >
               {status === "loading" ? (
                 <Loader2 className="h-10 w-10 animate-spin" />
@@ -360,71 +393,113 @@ function YouTubePlayerInner({
                   </span>
                 </>
               )}
-             </Button>
+            </Button>
           )}
 
           {status === "error" && watchUrl && (
-            <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-md border border-accent/50 bg-video-screen/90 px-4 py-2 text-sm text-accent underline-offset-4 hover:underline">
+            <a
+              href={watchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-md border border-accent/50 bg-video-screen/90 px-4 py-2 text-sm text-accent underline-offset-4 hover:underline"
+            >
               Watch on YouTube
             </a>
           )}
-
         </div>
       </div>
 
       {immersive && !showEndCard && (
         <div className="absolute right-4 top-4 z-20">
-          <Button type="button" onClick={handleFullscreen} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"} size="icon" className="border border-accent/50 bg-video-screen/85 text-accent hover:bg-video-screen">
+          <Button
+            type="button"
+            onClick={handleFullscreen}
+            aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            size="icon"
+            className="border border-accent/50 bg-video-screen/85 text-accent hover:bg-video-screen"
+          >
             {fullscreen ? <Minimize /> : <Maximize />}
           </Button>
-          {fullscreenUnavailable && <p role="status" className="mt-2 max-w-36 bg-video-screen/85 p-2 text-xs text-night-fg">Fullscreen is unavailable here.</p>}
+          {fullscreenUnavailable && (
+            <p role="status" className="mt-2 max-w-36 bg-video-screen/85 p-2 text-xs text-night-fg">
+              Fullscreen is unavailable here.
+            </p>
+          )}
         </div>
       )}
 
       {showEndCard && (
-        <div role="group" aria-label="End card actions" className="grid w-full shrink-0 grid-cols-1 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-3 sm:px-5 sm:pt-3">
-          <Button type="button" size="sm" onClick={handlePlayAgain} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
+        <div
+          role="group"
+          aria-label="End card actions"
+          className="grid w-full shrink-0 grid-cols-1 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-3 sm:px-5 sm:pt-3"
+        >
+          <Button
+            type="button"
+            size="sm"
+            onClick={handlePlayAgain}
+            className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15"
+          >
             <RotateCcw /> Play Again
           </Button>
-          <Button type="button" size="sm" onClick={handleShare} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleShare}
+            className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15"
+          >
             {copied ? <Check /> : <Share2 />} {copied ? "Link copied" : "Share"}
           </Button>
-          <Button type="button" size="sm" onClick={onContinue} className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15">
+          <Button
+            type="button"
+            size="sm"
+            onClick={onContinue}
+            className="h-auto min-h-10 min-w-0 whitespace-normal border border-accent/50 bg-video-screen px-2 py-2 text-center leading-tight text-accent hover:bg-accent/15"
+          >
             <MapIcon /> Ramadan Journey
           </Button>
         </div>
       )}
 
       {showActions && !showEndCard && (
-        <div className={immersive ? "absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-video-screen/85 px-4 text-center" : "flex flex-col items-center gap-4"} role="group" aria-label="Clip finished — choose what to do next">
-          <p className="text-[10px] font-semibold uppercase text-gold-etched">
-            Clip finished
-          </p>
+        <div
+          className={
+            immersive
+              ? "absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-video-screen/85 px-4 text-center"
+              : "flex flex-col items-center gap-4"
+          }
+          role="group"
+          aria-label="Clip finished — choose what to do next"
+        >
+          <p className="text-[10px] font-semibold uppercase text-gold-etched">Clip finished</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-             <Button
+            <Button
               type="button"
               onClick={handlePlayAgain}
-               className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
+              className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
             >
               <RotateCcw className="h-4 w-4" />
               Play Again
-             </Button>
-             {!immersive && <Button
-              type="button"
-              onClick={onContinue}
-               className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
-            >
-              <MapIcon className="h-4 w-4" />
-              {continueLabel}
-             </Button>}
-             <Button
+            </Button>
+            {!immersive && (
+              <Button
+                type="button"
+                onClick={onContinue}
+                className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
+              >
+                <MapIcon className="h-4 w-4" />
+                {continueLabel}
+              </Button>
+            )}
+            <Button
               type="button"
               onClick={handleShare}
-               className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
+              className="border border-accent/50 bg-video-screen/80 text-accent hover:bg-accent/15"
             >
               {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
               {copied ? "Link copied" : "Share"}
-             </Button>
+            </Button>
           </div>
           {copied && (
             <p role="status" className="inline-flex items-center gap-1.5 text-xs text-night-muted">
