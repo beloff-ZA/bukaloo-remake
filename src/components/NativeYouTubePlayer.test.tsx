@@ -8,6 +8,8 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 import {
   NativeYouTubePlayer,
   IFRAME_READY_TIMEOUT_MS,
+  PROGRESS_SAMPLE_MS,
+  isAutoLoop,
   youTubeErrorMessage,
 } from "./NativeYouTubePlayer";
 import { __resetYouTubeApiForTests } from "./YouTubePlayer";
@@ -285,5 +287,172 @@ describe("NativeYouTubePlayer (souk)", () => {
     await flush();
     expect(instances).toHaveLength(1);
     expect(instances[0].el).toBe(f);
+  });
+
+  describe("completion detection (Shorts auto-loop safety net)", () => {
+    const sim = { t: 0, state: -1, d: 41.64 };
+    let inst: any;
+    async function mount() {
+      vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+      sim.t = 0;
+      sim.state = -1;
+      (window as any).YT = {
+        Player: class {
+          pause = vi.fn();
+          seek = vi.fn((s: number) => {
+            sim.t = s;
+          });
+          destroyed = false;
+          constructor(
+            public el: HTMLElement,
+            public opts: any,
+          ) {
+            inst = this;
+          }
+          getCurrentTime() {
+            return sim.t;
+          }
+          getDuration() {
+            return sim.d;
+          }
+          getPlayerState() {
+            return sim.state;
+          }
+          pauseVideo() {
+            this.pause();
+          }
+          playVideo() {}
+          unMute() {}
+          seekTo(s: number) {
+            this.seek(s);
+          }
+          destroy() {
+            this.destroyed = true;
+          }
+        },
+      };
+      const utils = render(<NativeYouTubePlayer {...props} />);
+      fireEvent.load(screen.getByTitle(props.clipLabel));
+      await flush();
+      return utils;
+    }
+    /** Advance real-time playback in sample-sized steps. */
+    function play(toT: number) {
+      sim.state = 1;
+      while (sim.t < toT) {
+        sim.t = Math.min(toT, +(sim.t + PROGRESS_SAMPLE_MS / 1000).toFixed(3));
+        act(() => {
+          vi.advanceTimersByTime(PROGRESS_SAMPLE_MS);
+        });
+      }
+    }
+    function tick(n = 1) {
+      act(() => {
+        vi.advanceTimersByTime(PROGRESS_SAMPLE_MS * n);
+      });
+    }
+    const completes = async () => {
+      const { track } = await import("@/lib/analytics");
+      return (track as any).mock.calls.filter((c: any[]) => c[0] === "video_complete").length;
+    };
+    beforeEach(async () => {
+      const { track } = await import("@/lib/analytics");
+      (track as any).mockClear();
+    });
+
+    it("iframe requests loop=0", async () => {
+      await mount();
+      expect((screen.getByTitle(props.clipLabel) as HTMLIFrameElement).src).toContain("loop=0");
+    });
+
+    it("normal ENDED shows the poster once and pauses the hidden player", async () => {
+      await mount();
+      play(41.64);
+      act(() => inst.opts.events.onStateChange({ data: 0 }));
+      act(() => inst.opts.events.onStateChange({ data: 0 }));
+      expect(screen.getByAltText("End image")).toBeTruthy();
+      expect(inst.pause).toHaveBeenCalled();
+      expect(await completes()).toBe(1);
+    });
+
+    it("missing ENDED + automatic loop after full playback completes exactly once, never before the end", async () => {
+      await mount();
+      play(41.5);
+      expect(screen.queryByAltText("End image")).toBeNull();
+      sim.t = 0.1; // player silently looped
+      tick();
+      expect(screen.getByAltText("End image")).toBeTruthy();
+      expect(inst.pause).toHaveBeenCalledTimes(1);
+      tick(4);
+      act(() => inst.opts.events.onStateChange({ data: 0 }));
+      expect(await completes()).toBe(1);
+    });
+
+    it("mid-clip pause and buffering never trigger completion", async () => {
+      await mount();
+      play(20);
+      sim.state = 2;
+      tick(10);
+      sim.state = 3;
+      tick(10);
+      play(30);
+      expect(screen.queryByAltText("End image")).toBeNull();
+    });
+
+    it("manual seek back mid-clip or from late in the clip does not trigger completion", async () => {
+      await mount();
+      play(20);
+      sim.t = 0.2;
+      tick();
+      play(39);
+      sim.t = 0; // seek back from 39s
+      tick();
+      expect(screen.queryByAltText("End image")).toBeNull();
+      // Seek forward to the end then back: the end sample was not reached naturally.
+      sim.t = 41.4;
+      tick();
+      sim.t = 0.1;
+      tick();
+      expect(screen.queryByAltText("End image")).toBeNull();
+    });
+
+    it("Replay near the end and repeated replays reset evidence; each playthrough completes once", async () => {
+      await mount();
+      play(41.4);
+      fireEvent.click(screen.getByRole("button", { name: /^Replay/ }));
+      tick(2);
+      expect(screen.queryByAltText("End image")).toBeNull();
+      for (let i = 1; i <= 2; i++) {
+        play(41.5);
+        sim.t = 0.05;
+        tick();
+        expect(screen.getByAltText("End image")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
+        expect(screen.queryByAltText("End image")).toBeNull();
+        tick(2);
+        expect(screen.queryByAltText("End image")).toBeNull();
+      }
+      expect(await completes()).toBe(2);
+    });
+
+    it("unmount stops sampling and destroys the player", async () => {
+      await mount();
+      play(5);
+      const before = vi.getTimerCount();
+      expect(before).toBeGreaterThan(0);
+      cleanup();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(inst.destroyed).toBe(true);
+    });
+
+    it("isAutoLoop requires natural playing sample at the very end", () => {
+      const s = (t: number, natural = true, playing = true) => ({ t, wall: 0, natural, playing });
+      expect(isAutoLoop(s(41.3), { t: 0.2 }, 41.64)).toBe(true);
+      expect(isAutoLoop(s(40), { t: 0.2 }, 41.64)).toBe(false);
+      expect(isAutoLoop(s(41.3, false), { t: 0.2 }, 41.64)).toBe(false);
+      expect(isAutoLoop(s(41.3, true, false), { t: 0.2 }, 41.64)).toBe(false);
+      expect(isAutoLoop(s(41.3), { t: 5 }, 41.64)).toBe(false);
+      expect(isAutoLoop(null, { t: 0 }, 41.64)).toBe(false);
+    });
   });
 });
