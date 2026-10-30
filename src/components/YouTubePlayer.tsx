@@ -98,16 +98,23 @@ interface YouTubePlayerProps {
   /** Optional static portrait displayed in place of the iframe after playback, only in immersive mode. */
   endScreenUrl?: string;
   endScreenAlt?: string;
+  /** Optional id separating completion marker/analytics from the Day clips. Defaults to `clip-${day}`. */
+  clipKey?: string;
+  /** Optional accessible name for the clip. Defaults to `Day ${day} clip`. */
+  clipLabel?: string;
+  /** Optional public YouTube link shown when playback fails. */
+  watchUrl?: string;
 }
 
-const completionKey = (day: number) => `buka-clip-watched-day-${day}`;
+const completionKey = (day: number, clipKey?: string) =>
+  clipKey ? `buka-clip-watched-${clipKey}` : `buka-clip-watched-day-${day}`;
 
 /**
  * Keyed wrapper: any change of day or video remounts the player, so status,
  * completion, copied state, the YT instance and its host element all reset.
  */
 export function YouTubePlayer(props: YouTubePlayerProps) {
-  return <YouTubePlayerInner key={`${props.day}:${props.videoId}`} {...props} />;
+  return <YouTubePlayerInner key={`${props.clipKey ?? props.day}:${props.videoId}`} {...props} />;
 }
 
 function YouTubePlayerInner({
@@ -119,6 +126,9 @@ function YouTubePlayerInner({
   autoPlay = false,
   endScreenUrl,
   endScreenAlt = "Day 1 Ramadan end card",
+  clipKey,
+  clipLabel,
+  watchUrl,
 }: YouTubePlayerProps) {
   const screenRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -153,11 +163,11 @@ function YouTubePlayerInner({
   // Per-browser/per-day completion marker for the manual replay label.
   useEffect(() => {
     try {
-      setCompleted(window.localStorage.getItem(completionKey(day)) === "1");
+      setCompleted(window.localStorage.getItem(completionKey(day, clipKey)) === "1");
     } catch {
       /* storage unavailable */
     }
-  }, [day]);
+  }, [day, clipKey]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -239,11 +249,11 @@ function YouTubePlayerInner({
               setStatus("ended");
               setCompleted(true);
               try {
-                window.localStorage.setItem(completionKey(day), "1");
+                window.localStorage.setItem(completionKey(day, clipKey), "1");
               } catch {
                 /* storage unavailable */
               }
-              track("video_complete", { dayNumber: day, key: `clip-${day}` });
+              track("video_complete", { dayNumber: day, key: trackKey });
             }
           },
           onError: () => {
@@ -267,18 +277,18 @@ function YouTubePlayerInner({
   }
 
   function handlePlay() {
-    track("video_play", { dayNumber: day, key: `clip-${day}` });
+    track("video_play", { dayNumber: day, key: trackKey });
     void mountPlayer();
   }
 
   function handlePlayAgain() {
-    track("video_replay", { dayNumber: day, key: `clip-${day}` });
+    track("video_replay", { dayNumber: day, key: trackKey });
     setStatus("playing");
     void mountPlayer();
   }
 
   async function handleShare() {
-    track("share", { dayNumber: day, key: `clip-${day}` });
+    track("share", { dayNumber: day, key: trackKey });
     // Share only the day's direct YouTube link — never the page text payload.
     const url = `https://youtu.be/${videoId}`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -298,11 +308,13 @@ function YouTubePlayerInner({
     }
   }
 
+  const trackKey = clipKey ?? `clip-${day}`;
+  const label = clipLabel ?? `Day ${day} clip`;
   const showActions = status === "ended";
   const showEndCard = immersive && Boolean(endScreenUrl) && showActions;
 
   return (
-    <section ref={screenRef} aria-label={`Day ${day} video clip`} className={immersive ? "relative flex h-dvh w-screen flex-col overflow-hidden bg-video-screen text-night-fg" : "flex w-full flex-col items-center gap-5"}>
+    <section ref={screenRef} aria-label={clipLabel ?? `Day ${day} video clip`} className={immersive ? "relative flex h-dvh w-screen flex-col overflow-hidden bg-video-screen text-night-fg" : "flex w-full flex-col items-center gap-5"}>
       <div className={immersive ? "relative min-h-0 w-full flex-1 bg-video-screen" : "relative w-full max-w-xl overflow-hidden rounded-2xl border border-night-border bg-video-screen/60"}>
         <div className={immersive ? "relative h-full w-full" : "relative w-full aspect-video"}>
           <div ref={containerRef} className={`absolute inset-0 h-full w-full ${showEndCard ? "invisible" : ""}`} aria-hidden={showEndCard} />
@@ -322,10 +334,10 @@ function YouTubePlayerInner({
               disabled={status === "loading"}
               aria-label={
                 status === "error"
-                  ? `Retry the Day ${day} clip`
+                  ? `Retry the ${label}`
                   : completed
-                    ? `Replay the Day ${day} clip`
-                    : `Play the Day ${day} clip`
+                    ? `Replay the ${label}`
+                    : `Play the ${label}`
               }
                className={immersive ? "absolute inset-0 z-10 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-video-screen/70 text-accent hover:bg-video-screen/60" : "absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 rounded-none bg-night-deep/70 text-accent hover:bg-night-deep/60"}
             >
@@ -349,6 +361,12 @@ function YouTubePlayerInner({
                 </>
               )}
              </Button>
+          )}
+
+          {status === "error" && watchUrl && (
+            <a href={watchUrl} target="_blank" rel="noopener noreferrer" className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-md border border-accent/50 bg-video-screen/90 px-4 py-2 text-sm text-accent underline-offset-4 hover:underline">
+              Watch on YouTube
+            </a>
           )}
 
         </div>
