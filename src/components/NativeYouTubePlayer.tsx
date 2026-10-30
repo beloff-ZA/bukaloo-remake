@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  ExternalLink,
-  Home,
-  Map as MapIcon,
-  Maximize,
-  Minimize,
-  RotateCcw,
-  Share2,
-} from "lucide-react";
+import { Check, ExternalLink, Home, Maximize, Minimize, RotateCcw, Share2 } from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { loadYouTubeApi } from "@/components/YouTubePlayer";
@@ -44,7 +35,6 @@ interface Props {
   watchUrl: string;
   endScreenUrl?: string;
   endScreenAlt?: string;
-  onContinue: () => void;
 }
 
 interface ApiPlayer {
@@ -67,7 +57,6 @@ export function NativeYouTubePlayer({
   watchUrl,
   endScreenUrl,
   endScreenAlt = "End card",
-  onContinue,
 }: Props) {
   const screenRef = useRef<HTMLElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -316,25 +305,22 @@ export function NativeYouTubePlayer({
       {/* Persistent bottom action bar — in layout flow, below the player. */}
       <nav
         aria-label="Video actions"
-        className={`grid w-full shrink-0 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 ${showEndCard ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}
+        className={`grid w-full shrink-0 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 ${showEndCard ? "grid-cols-3" : "grid-cols-2"}`}
       >
-        <a
-          href="/"
-          className={`inline-flex items-center justify-center gap-2 rounded-md px-3 text-sm font-medium [&_svg]:size-4 ${btn}`}
-        >
-          <Home /> Home
-        </a>
         <Button type="button" size="sm" onClick={handlePlayAgain} className={btn}>
-          <RotateCcw /> {showEndCard ? "Play Again" : "Replay"}
+          <RotateCcw /> {showEndCard ? "Play again" : "Replay"}
         </Button>
         {showEndCard && (
           <Button type="button" size="sm" onClick={handleShare} className={btn}>
             {copied ? <Check /> : <Share2 />} {copied ? "Link copied" : "Share"}
           </Button>
         )}
-        <Button type="button" size="sm" onClick={onContinue} className={btn}>
-          <MapIcon /> Ramadan Journey
-        </Button>
+        <a
+          href="/"
+          className={`inline-flex items-center justify-center gap-2 rounded-md px-3 text-sm font-medium [&_svg]:size-4 ${btn}`}
+        >
+          <Home /> Return to home
+        </a>
       </nav>
     </section>
   );
