@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, Map as MapIcon, Maximize, Minimize, RotateCcw, Share2 } from "lucide-react";
+import {
+  Check,
+  ExternalLink,
+  Map as MapIcon,
+  Maximize,
+  Minimize,
+  RotateCcw,
+  Share2,
+} from "lucide-react";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { loadYouTubeApi } from "@/components/YouTubePlayer";
@@ -200,7 +208,12 @@ export function NativeYouTubePlayer({
   const src = origin
     ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
     : null;
-  const notice = errorCode !== null ? youTubeErrorMessage(errorCode) : slow ? "The video is taking a while to load." : null;
+  const notice =
+    errorCode !== null
+      ? youTubeErrorMessage(errorCode)
+      : slow
+        ? "The video is taking a while to load."
+        : null;
 
   return (
     <section
@@ -224,7 +237,11 @@ export function NativeYouTubePlayer({
           />
         )}
         {showEndCard && (
-          <img src={endScreenUrl} alt={endScreenAlt} className="absolute inset-0 h-full w-full object-contain" />
+          <img
+            src={endScreenUrl}
+            alt={endScreenAlt}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
         )}
       </div>
 
@@ -244,7 +261,11 @@ export function NativeYouTubePlayer({
               <p role="alert" className="rounded-md bg-video-screen/90 p-2 text-xs text-night-fg">
                 {notice}
                 {slow && errorCode === null && (
-                  <button type="button" onClick={reloadFrame} className="ml-2 text-accent underline">
+                  <button
+                    type="button"
+                    onClick={reloadFrame}
+                    className="ml-2 text-accent underline"
+                  >
                     Reload
                   </button>
                 )}
@@ -271,13 +292,28 @@ export function NativeYouTubePlayer({
           aria-label="End card actions"
           className="grid w-full shrink-0 grid-cols-1 gap-2 border-t border-night-border bg-video-screen px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:grid-cols-3 sm:px-5 sm:pt-3"
         >
-          <Button type="button" size="sm" onClick={handlePlayAgain} className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15">
+          <Button
+            type="button"
+            size="sm"
+            onClick={handlePlayAgain}
+            className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
+          >
             <RotateCcw /> Play Again
           </Button>
-          <Button type="button" size="sm" onClick={handleShare} className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15">
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleShare}
+            className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
+          >
             {copied ? <Check /> : <Share2 />} {copied ? "Link copied" : "Share"}
           </Button>
-          <Button type="button" size="sm" onClick={onContinue} className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15">
+          <Button
+            type="button"
+            size="sm"
+            onClick={onContinue}
+            className="h-auto min-h-10 border border-accent/50 bg-video-screen text-accent hover:bg-accent/15"
+          >
             <MapIcon /> Ramadan Journey
           </Button>
         </div>

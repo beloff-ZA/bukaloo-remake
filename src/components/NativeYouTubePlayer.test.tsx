@@ -4,7 +4,11 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
-import { NativeYouTubePlayer, IFRAME_READY_TIMEOUT_MS, youTubeErrorMessage } from "./NativeYouTubePlayer";
+import {
+  NativeYouTubePlayer,
+  IFRAME_READY_TIMEOUT_MS,
+  youTubeErrorMessage,
+} from "./NativeYouTubePlayer";
 import { __resetYouTubeApiForTests } from "./YouTubePlayer";
 
 let api: { opts: any; el: HTMLElement; seek: any; play: any } | null = null;
@@ -16,14 +20,21 @@ function installYT() {
       constructor(el: HTMLElement, opts: any) {
         api = { opts, el, seek: this.seek, play: this.play };
       }
-      playVideo() { this.play(); }
-      seekTo(s: number, a: boolean) { this.seek(s, a); }
+      playVideo() {
+        this.play();
+      }
+      seekTo(s: number, a: boolean) {
+        this.seek(s, a);
+      }
       unMute() {}
       destroy() {}
     },
   };
 }
-const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+const flush = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, 5));
+  });
 const props = {
   videoId: "3ZHDlNTTW1w",
   clipKey: "souk",
@@ -68,7 +79,9 @@ describe("NativeYouTubePlayer (souk)", () => {
     act(() => api!.opts.events.onStateChange({ data: 5 }));
     act(() => api!.opts.events.onStateChange({ data: 3 }));
     expect(coveringButtons()).toHaveLength(0);
-    expect(screen.getByRole("link", { name: /Watch on YouTube/ }).getAttribute("href")).toBe(props.watchUrl);
+    expect(screen.getByRole("link", { name: /Watch on YouTube/ }).getAttribute("href")).toBe(
+      props.watchUrl,
+    );
     expect(screen.getByRole("button", { name: /Enter fullscreen/ })).toBeTruthy();
   });
 
@@ -86,7 +99,9 @@ describe("NativeYouTubePlayer (souk)", () => {
   it("iframe readiness watchdog shows a recovery notice + link, and reload works", async () => {
     vi.useFakeTimers();
     render(<NativeYouTubePlayer {...props} />);
-    await act(async () => { vi.advanceTimersByTime(IFRAME_READY_TIMEOUT_MS + 10); });
+    await act(async () => {
+      vi.advanceTimersByTime(IFRAME_READY_TIMEOUT_MS + 10);
+    });
     expect(screen.getByRole("alert").textContent).toMatch(/taking a while/);
     expect(screen.getByRole("link", { name: /Watch on YouTube/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
@@ -117,9 +132,13 @@ describe("NativeYouTubePlayer (souk)", () => {
     act(() => api!.opts.events.onStateChange({ data: 0 }));
     expect(screen.getByAltText("End image")).toBeTruthy();
     expect(localStorage.getItem("buka-clip-watched-souk")).toBe("1");
-    const labels = [...screen.getByRole("group").querySelectorAll("button")].map((b) => b.textContent?.trim());
+    const labels = [...screen.getByRole("group").querySelectorAll("button")].map((b) =>
+      b.textContent?.trim(),
+    );
     expect(labels).toEqual(["Play Again", "Share", "Ramadan Journey"]);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Share/ })); });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Share/ }));
+    });
     expect(writeText).toHaveBeenCalledWith("https://youtu.be/3ZHDlNTTW1w");
     fireEvent.click(screen.getByRole("button", { name: /Ramadan Journey/ }));
     expect(props.onContinue).toHaveBeenCalled();
