@@ -140,7 +140,12 @@ function Index() {
 
       <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 pb-6 text-center text-[11px] tracking-wide text-foreground/60">
         <span className="whitespace-nowrap">Developed by</span>
-        <a href="https://compucorner.co.za" target="_blank" rel="noopener noreferrer" className={linkClass}>
+        <a
+          href="https://compucorner.co.za"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={linkClass}
+        >
           compucorner.co.za
         </a>
         <span aria-hidden>·</span>
