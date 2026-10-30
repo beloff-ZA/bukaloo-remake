@@ -147,4 +147,105 @@ describe("NativeYouTubePlayer (souk)", () => {
     expect(api!.play).toHaveBeenCalled();
     expect(screen.queryByAltText("End image")).toBeNull();
   });
+
+  it("reload retires the API instance and destroys it only after React replaces the iframe", async () => {
+    const instances: any[] = [];
+    (window as any).YT = {
+      Player: class {
+        destroyed = false;
+        constructor(
+          public el: HTMLElement,
+          public opts: any,
+        ) {
+          instances.push(this);
+        }
+        playVideo() {}
+        unMute() {}
+        seekTo() {
+          throw new Error("player broken");
+        }
+        // Realistic: YT.destroy removes its iframe from the DOM.
+        destroy() {
+          this.destroyed = true;
+          this.el.parentNode?.removeChild(this.el);
+        }
+      },
+    };
+    const errors: unknown[] = [];
+    const onErr = (e: ErrorEvent) => errors.push(e.error);
+    window.addEventListener("error", onErr);
+    render(<NativeYouTubePlayer {...props} />);
+    const first = screen.getByTitle(props.clipLabel);
+    fireEvent.load(first);
+    fireEvent.load(first); // repeated load events on the same frame
+    await flush();
+    expect(instances).toHaveLength(1);
+    const old = instances[0];
+    act(() => old.opts.events.onError({ data: 150 }));
+    act(() => old.opts.events.onStateChange({ data: 0 }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+    // Play Again -> seekTo throws -> reload path.
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
+    });
+    await flush();
+    const second = screen.getByTitle(props.clipLabel);
+    expect(second).not.toBe(first);
+    expect(old.destroyed).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByAltText("End image")).toBeNull();
+    // Stale callbacks from the retired player must not touch the new frame.
+    act(() => old.opts.events.onError({ data: 150 }));
+    act(() => old.opts.events.onStateChange({ data: 0 }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByAltText("End image")).toBeNull();
+    fireEvent.load(second);
+    fireEvent.load(second);
+    await flush();
+    expect(instances).toHaveLength(2);
+    expect(instances[1].el).toBe(second);
+    // Second reload, then unmount, cleans up without throwing.
+    act(() => {
+      instances[1].opts.events.onStateChange({ data: 0 });
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
+    });
+    await flush();
+    expect(instances[1].destroyed).toBe(true);
+    fireEvent.load(screen.getByTitle(props.clipLabel));
+    await flush();
+    cleanup();
+    expect(instances[2].destroyed).toBe(true);
+    window.removeEventListener("error", onErr);
+    expect(errors).toEqual([]);
+  });
+
+  it("an API load that resolves after the frame was replaced does not attach to the stale frame", async () => {
+    vi.useFakeTimers();
+    const instances: any[] = [];
+    render(<NativeYouTubePlayer {...props} />);
+    // Frame never loads -> watchdog -> Reload, while first API load is pending.
+    await act(async () => {
+      vi.advanceTimersByTime(IFRAME_READY_TIMEOUT_MS + 10);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+    vi.useRealTimers();
+    (window as any).YT = {
+      Player: class {
+        constructor(
+          public el: HTMLElement,
+          public opts: any,
+        ) {
+          instances.push(this);
+        }
+        destroy() {}
+      },
+    };
+    const f = screen.getByTitle(props.clipLabel);
+    fireEvent.load(f);
+    await flush();
+    expect(instances).toHaveLength(1);
+    expect(instances[0].el).toBe(f);
+  });
 });
