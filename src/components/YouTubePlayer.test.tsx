@@ -217,4 +217,33 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     expect(screen.getByRole("button", { name: /Continue to the Ramadan Journey/ })).toBeTruthy();
     expect(players[0].opts.playerVars.fs).toBeUndefined();
   });
+
+  it("souk clip: separate naming/marker, watch-on-YouTube fallback on error, shares its own link", async () => {
+    installYT();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText }, share: undefined });
+    render(<YouTubePlayer videoId="3ZHDlNTTW1w" day={1} title="t" onContinue={() => {}} immersive clipKey="souk" clipLabel="Ramadan Calendar Experience video" watchUrl="https://youtu.be/3ZHDlNTTW1w" endScreenUrl="/end.png" />);
+    fireEvent.click(screen.getByRole("button", { name: "Play the Ramadan Calendar Experience video" }));
+    await flush();
+    expect(players[0].opts.videoId).toBe("3ZHDlNTTW1w");
+    expect(screen.getByRole("button", { name: /Enter fullscreen/ })).toBeTruthy();
+    act(() => players[0].opts.events.onStateChange({ data: 0 }));
+    expect(localStorage.getItem("buka-clip-watched-souk")).toBe("1");
+    expect(localStorage.getItem("buka-clip-watched-day-1")).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Share/ })); });
+    expect(writeText).toHaveBeenCalledWith("https://youtu.be/3ZHDlNTTW1w");
+    fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
+    expect(screen.queryByAltText(/Ar-Raheem|end card/)).toBeNull();
+    act(() => players[0].opts.events.onError({ data: 150 }));
+    expect(screen.getByRole("link", { name: "Watch on YouTube" }).getAttribute("href")).toBe("https://youtu.be/3ZHDlNTTW1w");
+  });
+
+  it("default Day clips keep Day naming and no YouTube fallback link", async () => {
+    installYT();
+    render(<YouTubePlayer videoId="PQLszZ75Yb0" day={1} title="t" onContinue={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Play the Day 1 clip" }));
+    await flush();
+    act(() => players[0].opts.events.onError({ data: 150 }));
+    expect(screen.queryByRole("link", { name: "Watch on YouTube" })).toBeNull();
+  });
 });
