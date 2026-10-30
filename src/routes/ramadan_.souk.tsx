@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { NativeYouTubePlayer } from "@/components/NativeYouTubePlayer";
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
-import day1EndCard from "@/assets/day1-iftar-end-screen.png.asset.json";
+import soukEndCard from "@/assets/souk-ar-rahman-end-screen.png.asset.json";
 
 /**
  * Public Souk video — mirrors /ramadan/demo with a different clip. Static: no
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/ramadan_/souk")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "preload", as: "image", href: day1EndCard.url }],
+    links: [{ rel: "preload", as: "image", href: soukEndCard.url }],
   }),
   component: RamadanSoukPage,
 });
@@ -46,8 +46,8 @@ function RamadanSoukPage() {
         clipKey="souk"
         clipLabel="Ramadan Calendar Experience video"
         watchUrl={`https://www.youtube.com/shorts/${SOUK_VIDEO_ID}`}
-        endScreenUrl={day1EndCard.url}
-        endScreenAlt="Day 1 Iftar reflection and Ar-Raheem — The Most Merciful"
+        endScreenUrl={soukEndCard.url}
+        endScreenAlt="Ramadan 2027, 1448 AH — Today's Name of Allah: Ar-Rahman, The Most Gracious. Lantern and prayer beads on a balcony overlooking a Cape Town mosque and Table Mountain at sunset."
       />
     </main>
   );
