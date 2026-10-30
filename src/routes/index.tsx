@@ -67,7 +67,7 @@ function Index() {
       />
 
       <div className="relative z-10 my-8 flex w-full max-w-6xl flex-col items-center gap-6 pb-12 sm:my-12 lg:flex-row lg:items-center lg:gap-10">
-        <section className="relative z-10 w-full max-w-3xl rounded-3xl lg:max-w-none lg:flex-[1.15] bg-card px-6 py-12 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:my-12 sm:px-12 sm:py-16 md:px-16 md:py-20">
+        <section className="relative z-10 w-full max-w-3xl rounded-3xl lg:max-w-none lg:flex-[1.15] bg-card px-6 py-12 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] sm:px-12 sm:py-16 md:px-16 md:py-20">
           <div className="flex flex-col items-center text-center">
             <h1 className="sr-only">Bu-ka Confectionery</h1>
             <BukaLogo className="w-full max-w-[260px] sm:max-w-xs md:max-w-sm" />
