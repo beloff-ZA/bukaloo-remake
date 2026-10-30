@@ -188,7 +188,12 @@ export function NativeYouTubePlayer({
         return;
       }
       const wall = Date.now();
-      sampleRef.current = { t, wall, playing: state === 1, natural: isNaturalAdvance(prev, t, wall) };
+      sampleRef.current = {
+        t,
+        wall,
+        playing: state === 1,
+        natural: isNaturalAdvance(prev, t, wall),
+      };
     }, PROGRESS_SAMPLE_MS);
   }
 
