@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* eslint-disable @typescript-eslint/no-explicit-any -- loose YouTube API mocks */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
@@ -182,8 +183,8 @@ describe("NativeYouTubePlayer (souk)", () => {
     expect(instances).toHaveLength(1);
     const old = instances[0];
     act(() => old.opts.events.onError({ data: 150 }));
-    act(() => old.opts.events.onStateChange({ data: 0 }));
     expect(screen.getByRole("alert")).toBeTruthy();
+    act(() => old.opts.events.onStateChange({ data: 0 }));
     // Play Again -> seekTo throws -> reload path.
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: /Play Again/ }));
