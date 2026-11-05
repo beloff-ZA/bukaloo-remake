@@ -535,12 +535,16 @@ describe("NativeYouTubePlayer (souk)", () => {
       width: 1054,
       height: 1492,
       delayMs: 3000,
-      link: { href: "https://whatsapp.com/x", label: "Join channel", rect: { left: 6.6, top: 52.5, width: 75.2, height: 39.2 } },
+      link: {
+        href: "https://whatsapp.com/x",
+        label: "Join channel",
+        rect: { left: 6.6, top: 52.5, width: 75.2, height: 39.2 },
+      },
     };
     const actions = () =>
-      [...screen.getByRole("navigation", { name: "Video actions" }).querySelectorAll("a,button")].map(
-        (b) => b.textContent?.trim(),
-      );
+      [
+        ...screen.getByRole("navigation", { name: "Video actions" }).querySelectorAll("a,button"),
+      ].map((b) => b.textContent?.trim());
     async function endVideo() {
       installYT();
       render(<NativeYouTubePlayer {...props} followUpCard={follow} />);
@@ -549,7 +553,8 @@ describe("NativeYouTubePlayer (souk)", () => {
       vi.useFakeTimers();
       act(() => api!.opts.events.onStateChange({ data: 0 }));
     }
-    const shown = () => screen.getByTestId("follow-up-card").getAttribute("aria-hidden") === "false";
+    const shown = () =>
+      screen.getByTestId("follow-up-card").getAttribute("aria-hidden") === "false";
 
     it("holds the end card 3s, then reveals the linked invitation; actions stay throughout", async () => {
       await endVideo();
