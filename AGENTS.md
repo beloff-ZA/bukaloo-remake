@@ -5,3 +5,4 @@
 - The immersive end card reserves a bottom action strip inside the fullscreen wrapper; its three actions are Continue (public Day 1-only journey, no schedule reads), Play Again, and direct-link Share — no Return to Table.
 - Video players never start muted: the public demo attempts audible autoplay on mount, with a Play fallback when the browser blocks it; regular players remain tap-to-play.
 - /ramadan/souk uses NativeYouTubePlayer: a React-owned native YouTube iframe never covered by overlays; the IFrame API only enhances (completion/replay/analytics). /ramadan/demo keeps YouTubePlayer.
+- /ramadan/souk's optional followUpCard (NativeYouTubePlayer) crossfades a second still after the end card; its link hotspot is in image percentages inside a box sized to the contained image, so it never drifts into letterboxing.
