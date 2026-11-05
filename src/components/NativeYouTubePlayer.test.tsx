@@ -10,6 +10,7 @@ import {
   IFRAME_READY_TIMEOUT_MS,
   STATE_POLL_MS,
   activeEndSeconds,
+  type FollowUpCard,
   youTubeErrorMessage,
 } from "./NativeYouTubePlayer";
 import { __resetYouTubeApiForTests } from "./YouTubePlayer";
@@ -524,6 +525,79 @@ describe("NativeYouTubePlayer (souk)", () => {
       await flush();
       fireEvent.click(screen.getByRole("button", { name: /^Replay/ }));
       expect(api!.seek).toHaveBeenCalledWith(0, true);
+    });
+  });
+
+  describe("follow-up card (Souk WhatsApp invitation)", () => {
+    const follow: FollowUpCard = {
+      url: "/wa.png",
+      alt: "Invite",
+      width: 1054,
+      height: 1492,
+      delayMs: 3000,
+      link: { href: "https://whatsapp.com/x", label: "Join channel", rect: { left: 6.6, top: 52.5, width: 75.2, height: 39.2 } },
+    };
+    const actions = () =>
+      [...screen.getByRole("navigation", { name: "Video actions" }).querySelectorAll("a,button")].map(
+        (b) => b.textContent?.trim(),
+      );
+    async function endVideo() {
+      installYT();
+      render(<NativeYouTubePlayer {...props} followUpCard={follow} />);
+      fireEvent.load(screen.getByTitle(props.clipLabel));
+      await flush();
+      vi.useFakeTimers();
+      act(() => api!.opts.events.onStateChange({ data: 0 }));
+    }
+    const shown = () => screen.getByTestId("follow-up-card").getAttribute("aria-hidden") === "false";
+
+    it("holds the end card 3s, then reveals the linked invitation; actions stay throughout", async () => {
+      await endVideo();
+      expect(screen.getByAltText("End image")).toBeTruthy();
+      expect(shown()).toBe(false);
+      expect(actions()).toEqual(["Play again", "Share", "Return to home"]);
+      act(() => vi.advanceTimersByTime(2999));
+      expect(shown()).toBe(false);
+      act(() => vi.advanceTimersByTime(1));
+      expect(shown()).toBe(true);
+      expect(actions()).toEqual(["Play again", "Share", "Return to home"]);
+      const link = screen.getByRole("link", { name: "Join channel" });
+      expect(link.getAttribute("href")).toBe("https://whatsapp.com/x");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect((link as HTMLElement).style.left).toBe("6.6%");
+    });
+
+    it("replay resets the sequence and the timer; a second end restarts the 3s hold", async () => {
+      await endVideo();
+      act(() => vi.advanceTimersByTime(1500));
+      fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
+      expect(screen.queryByTestId("follow-up-card")).toBeNull();
+      act(() => vi.advanceTimersByTime(5000));
+      expect(screen.queryByTestId("follow-up-card")).toBeNull();
+      act(() => api!.opts.events.onStateChange({ data: 1 }));
+      act(() => api!.opts.events.onStateChange({ data: 0 }));
+      expect(shown()).toBe(false);
+      act(() => vi.advanceTimersByTime(3000));
+      expect(shown()).toBe(true);
+      fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
+      expect(screen.queryByTestId("follow-up-card")).toBeNull();
+    });
+
+    it("unmount clears the pending timer", async () => {
+      await endVideo();
+      const spy = vi.spyOn(globalThis, "clearTimeout");
+      cleanup();
+      expect(spy).toHaveBeenCalled();
+      expect(() => vi.advanceTimersByTime(5000)).not.toThrow();
+    });
+
+    it("without followUpCard nothing extra renders", async () => {
+      installYT();
+      render(<NativeYouTubePlayer {...props} />);
+      fireEvent.load(screen.getByTitle(props.clipLabel));
+      await flush();
+      act(() => api!.opts.events.onStateChange({ data: 0 }));
+      expect(screen.queryByTestId("follow-up-card")).toBeNull();
     });
   });
 });

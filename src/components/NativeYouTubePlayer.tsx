@@ -46,7 +46,31 @@ interface Props {
    * so a replacement video is never accidentally truncated.
    */
   endBound?: EndBound;
+  /**
+   * Optional second still shown after the end card has been held for
+   * `delayMs`, crossfading in. Its link hotspot is positioned in percentages
+   * of the image itself (the box always matches the rendered image).
+   */
+  followUpCard?: FollowUpCard;
 }
+
+export interface FollowUpCard {
+  url: string;
+  alt: string;
+  /** Intrinsic pixel size, so the rendered box matches the image exactly. */
+  width: number;
+  height: number;
+  delayMs: number;
+  link: {
+    href: string;
+    label: string;
+    /** Percent of the image: left, top, width, height. */
+    rect: { left: number; top: number; width: number; height: number };
+  };
+}
+
+/** Crossfade duration between the end card and the follow-up card. */
+export const FOLLOW_UP_FADE_MS = 700;
 
 export interface EndBound {
   videoId: string;
@@ -84,6 +108,7 @@ export function NativeYouTubePlayer({
   endScreenUrl,
   endScreenAlt = "End card",
   endBound,
+  followUpCard,
 }: Props) {
   const endSeconds = activeEndSeconds(videoId, endBound);
   const screenRef = useRef<HTMLElement>(null);
@@ -97,6 +122,7 @@ export function NativeYouTubePlayer({
   const [ended, setEnded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [showFollowUp, setShowFollowUp] = useState(false);
   const trackKey = clipKey;
 
   useEffect(() => setOrigin(window.location.origin), []);
@@ -320,6 +346,18 @@ export function NativeYouTubePlayer({
   }
 
   const showEndCard = ended && Boolean(endScreenUrl);
+
+  // Hold the end card, then reveal the follow-up. Leaving the end card
+  // (replay, reload) or unmounting clears the timer and resets the sequence.
+  const followUpDelay = followUpCard?.delayMs;
+  useEffect(() => {
+    if (!showEndCard || followUpDelay === undefined) {
+      setShowFollowUp(false);
+      return;
+    }
+    const t = setTimeout(() => setShowFollowUp(true), followUpDelay);
+    return () => clearTimeout(t);
+  }, [showEndCard, followUpDelay]);
   const src = origin
     ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&loop=0${endSeconds !== null ? `&end=${endSeconds}` : ""}&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
     : null;
@@ -395,8 +433,50 @@ export function NativeYouTubePlayer({
           <img
             src={endScreenUrl}
             alt={endScreenAlt}
-            className="absolute inset-0 h-full w-full object-contain"
+            aria-hidden={showFollowUp || undefined}
+            style={{ transitionDuration: `${FOLLOW_UP_FADE_MS}ms` }}
+            className={`absolute inset-0 h-full w-full object-contain transition-opacity ease-in-out motion-reduce:transition-none ${showFollowUp ? "opacity-0" : "opacity-100"}`}
           />
+        )}
+        {showEndCard && followUpCard && (
+          <div
+            data-testid="follow-up-card"
+            aria-hidden={!showFollowUp}
+            style={{ transitionDuration: `${FOLLOW_UP_FADE_MS}ms`, containerType: "size" }}
+            className={`absolute inset-0 flex items-center justify-center transition-opacity ease-in-out motion-reduce:transition-none ${showFollowUp ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            {/* Box sized exactly to the contained image, so the hotspot never drifts into letterboxing. */}
+            <div
+              data-testid="follow-up-frame"
+              className="relative"
+              style={{
+                width: `min(100cqw, calc(100cqh * ${followUpCard.width} / ${followUpCard.height}))`,
+                height: `min(100cqh, calc(100cqw * ${followUpCard.height} / ${followUpCard.width}))`,
+              }}
+            >
+              <img
+                src={followUpCard.url}
+                alt={followUpCard.alt}
+                width={followUpCard.width}
+                height={followUpCard.height}
+                className="absolute inset-0 h-full w-full"
+              />
+              <a
+                href={followUpCard.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={followUpCard.link.label}
+                tabIndex={showFollowUp ? 0 : -1}
+                style={{
+                  left: `${followUpCard.link.rect.left}%`,
+                  top: `${followUpCard.link.rect.top}%`,
+                  width: `${followUpCard.link.rect.width}%`,
+                  height: `${followUpCard.link.rect.height}%`,
+                }}
+                className="absolute cursor-pointer rounded-md focus-visible:outline-4 focus-visible:outline-accent"
+              />
+            </div>
+          </div>
         )}
       </div>
 

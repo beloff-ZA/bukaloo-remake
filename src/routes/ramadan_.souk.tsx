@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { NativeYouTubePlayer } from "@/components/NativeYouTubePlayer";
+import { NativeYouTubePlayer, type FollowUpCard } from "@/components/NativeYouTubePlayer";
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
 import soukEndCard from "@/assets/souk-ar-rahman-end-screen.png.asset.json";
+import whatsappCard from "@/assets/souk-whatsapp-channel-invitation.png.asset.json";
 
 /**
  * Public Souk video — mirrors /ramadan/demo with a different clip. Static: no
@@ -17,6 +18,23 @@ export const SOUK_VIDEO_ID = parseYouTubeId(SOUK_CLIP_URL) ?? "3ZHDlNTTW1w";
  * video ID: a different clip gets no bound until its own length is checked.
  */
 export const SOUK_END_BOUND = { videoId: "3ZHDlNTTW1w", endSeconds: 42 } as const;
+
+export const SOUK_WHATSAPP_URL = "https://whatsapp.com/channel/0029VbDvQ3A0QeadypDjnV3q";
+
+/** After the Ar-Rahman still is held 3s, crossfade to the WhatsApp invitation (1054×1492). */
+export const SOUK_FOLLOW_UP: FollowUpCard = {
+  url: whatsappCard.url,
+  alt: "Join our Whatsapp Channel by tapping on the Ramadan Calendar below in order to receive updates on when the calendar will be available and where to find it. A Bu-ka Ramadan Calendar on a table at sunset.",
+  width: 1054,
+  height: 1492,
+  delayMs: 3000,
+  link: {
+    href: SOUK_WHATSAPP_URL,
+    label: "Bu-ka Ramadan Calendar — join our WhatsApp channel (opens in a new tab)",
+    // The calendar box in the image: x 70–862, y 783–1368 px.
+    rect: { left: 6.6, top: 52.5, width: 75.2, height: 39.2 },
+  },
+};
 
 const TITLE = "Bu-ka Ramadan Calendar Experience";
 const DESC = "Watch the Bu-ka Ramadan Calendar Experience video.";
@@ -54,6 +72,7 @@ function RamadanSoukPage() {
         watchUrl={`https://www.youtube.com/shorts/${SOUK_VIDEO_ID}`}
         endScreenUrl={soukEndCard.url}
         endBound={SOUK_END_BOUND}
+        followUpCard={SOUK_FOLLOW_UP}
         endScreenAlt="Ramadan 2027, 1448 AH — Today's Name of Allah: Ar-Rahman, The Most Gracious. Sunset mosque scene with a lantern and prayer beads."
       />
     </main>
