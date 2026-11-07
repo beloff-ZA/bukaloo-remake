@@ -4,7 +4,7 @@ import { NativeYouTubePlayer, type FollowUpCard } from "@/components/NativeYouTu
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
 import soukEndCard from "@/assets/souk-ar-rahman-end-screen.png.asset.json";
-import whatsappCard from "@/assets/souk-whatsapp-channel-invitation.png.asset.json";
+import whatsappCard from "@/assets/souk-whatsapp-channel-invitation.jpg.asset.json";
 
 /**
  * Public Souk video — mirrors /ramadan/demo with a different clip. Static: no
@@ -24,7 +24,7 @@ export const SOUK_WHATSAPP_URL = "https://whatsapp.com/channel/0029VbDvQ3A0Qeady
 /** After the Ar-Rahman still is held 3s, crossfade to the WhatsApp invitation (1054×1492). */
 export const SOUK_FOLLOW_UP: FollowUpCard = {
   url: whatsappCard.url,
-  alt: "Join our Whatsapp Channel by tapping on the Ramadan Calendar below in order to receive updates on when the calendar will be available and where to find it. A Bu-ka Ramadan Calendar on a table at sunset.",
+  alt: "Join our WhatsApp Channel. Tap on the Ramadan Calendar below in order to receive updates on when the calendar will be available and where to find it. The tapping instruction is written in purple, with a purple arrow pointing down at the Bu-ka Ramadan Calendar on a table at sunset.",
   width: 1054,
   height: 1492,
   delayMs: 3000,
