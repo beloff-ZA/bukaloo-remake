@@ -604,5 +604,20 @@ describe("NativeYouTubePlayer (souk)", () => {
       act(() => api!.opts.events.onStateChange({ data: 0 }));
       expect(screen.queryByTestId("follow-up-card")).toBeNull();
     });
+
+    it("the Souk route shows the updated JPEG invitation with the purple-arrow alt", async () => {
+      const { SOUK_FOLLOW_UP, SOUK_WHATSAPP_URL } = await import("@/routes/ramadan_.souk");
+      expect(SOUK_WHATSAPP_URL).toBe("https://whatsapp.com/channel/0029VbDvQ3A0QeadypDjnV3q");
+      expect(SOUK_FOLLOW_UP.url).toBe(
+        "/__l5e/assets-v1/14b708cd-adb2-4c45-a21f-2b13557c96f0/souk-whatsapp-channel-invitation.jpg",
+      );
+      expect(SOUK_FOLLOW_UP.alt).toContain("Join our WhatsApp Channel");
+      expect(SOUK_FOLLOW_UP.alt).toContain("purple arrow pointing down");
+      expect(SOUK_FOLLOW_UP.width).toBe(1054);
+      expect(SOUK_FOLLOW_UP.height).toBe(1492);
+      expect(SOUK_FOLLOW_UP.delayMs).toBe(3000);
+      expect(SOUK_FOLLOW_UP.link.href).toBe(SOUK_WHATSAPP_URL);
+      expect(SOUK_FOLLOW_UP.link.rect).toEqual({ left: 6.6, top: 52.5, width: 75.2, height: 39.2 });
+    });
   });
 });
