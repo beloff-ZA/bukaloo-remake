@@ -21,6 +21,7 @@ export const SOUK_FOLLOW_UP: FollowUpCard = {
   width: 1054,
   height: 1492,
   delayMs: 0,
+  reveal: { background: "var(--gradient-souk-sunset)", blurredBackdrop: true, durationMs: 750 },
   link: {
     href: SOUK_WHATSAPP_URL,
     label: "Bu-ka Ramadan Calendar — join our WhatsApp channel (opens in a new tab)",
