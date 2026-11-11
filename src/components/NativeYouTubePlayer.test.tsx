@@ -470,10 +470,10 @@ describe("NativeYouTubePlayer (souk)", () => {
       expect(activeEndSeconds("3ZHDlNTTW1w")).toBeNull();
     });
 
-    it("the Souk route binds 42s to its own video", async () => {
-      const { SOUK_END_BOUND, SOUK_VIDEO_ID } = await import("@/routes/ramadan_.souk");
-      expect(SOUK_END_BOUND).toEqual({ videoId: "3ZHDlNTTW1w", endSeconds: 42 });
-      expect(SOUK_END_BOUND.videoId).toBe(SOUK_VIDEO_ID);
+    it("the Souk route uses the replacement video with no end bound", async () => {
+      const mod = await import("@/routes/ramadan_.souk");
+      expect(mod.SOUK_VIDEO_ID).toBe("a5FywNpePwc");
+      expect("SOUK_END_BOUND" in mod).toBe(false);
     });
 
     it("site Replay re-applies the bound via loadVideoById; ENDED then completes again once", async () => {
