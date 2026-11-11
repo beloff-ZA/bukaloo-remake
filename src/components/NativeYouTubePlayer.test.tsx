@@ -596,6 +596,24 @@ describe("NativeYouTubePlayer (souk)", () => {
       expect(() => vi.advanceTimersByTime(5000)).not.toThrow();
     });
 
+    it("with no end image, the invitation shows directly on ENDED and replay hides it", async () => {
+      installYT();
+      render(
+        <NativeYouTubePlayer {...props} endScreenUrl={undefined} followUpCard={{ ...follow, delayMs: 0 }} />,
+      );
+      fireEvent.load(screen.getByTitle(props.clipLabel));
+      await flush();
+      vi.useFakeTimers();
+      act(() => api!.opts.events.onStateChange({ data: 0 }));
+      act(() => vi.advanceTimersByTime(0));
+      expect(screen.queryByAltText("End image")).toBeNull();
+      expect(shown()).toBe(true);
+      expect(screen.getByRole("link", { name: "Join channel" }).getAttribute("target")).toBe("_blank");
+      expect(actions()).toEqual(["Play again", "Share", "Return to home"]);
+      fireEvent.click(screen.getByRole("button", { name: /Play again/ }));
+      expect(screen.queryByTestId("follow-up-card")).toBeNull();
+    });
+
     it("without followUpCard nothing extra renders", async () => {
       installYT();
       render(<NativeYouTubePlayer {...props} />);
@@ -615,7 +633,7 @@ describe("NativeYouTubePlayer (souk)", () => {
       expect(SOUK_FOLLOW_UP.alt).toContain("purple arrow pointing down");
       expect(SOUK_FOLLOW_UP.width).toBe(1054);
       expect(SOUK_FOLLOW_UP.height).toBe(1492);
-      expect(SOUK_FOLLOW_UP.delayMs).toBe(3000);
+      expect(SOUK_FOLLOW_UP.delayMs).toBe(0);
       expect(SOUK_FOLLOW_UP.link.href).toBe(SOUK_WHATSAPP_URL);
       expect(SOUK_FOLLOW_UP.link.rect).toEqual({ left: 6.6, top: 52.5, width: 75.2, height: 39.2 });
     });

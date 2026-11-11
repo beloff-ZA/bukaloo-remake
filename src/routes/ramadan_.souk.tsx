@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { NativeYouTubePlayer, type FollowUpCard } from "@/components/NativeYouTubePlayer";
 import { parseYouTubeId } from "@/lib/youtube";
 import { track } from "@/lib/analytics";
-import soukEndCard from "@/assets/souk-ar-rahman-end-screen.png.asset.json";
 import whatsappCard from "@/assets/souk-whatsapp-channel-invitation.jpg.asset.json";
 
 /**
@@ -15,13 +14,13 @@ export const SOUK_VIDEO_ID = parseYouTubeId(SOUK_CLIP_URL) ?? "a5FywNpePwc";
 
 export const SOUK_WHATSAPP_URL = "https://whatsapp.com/channel/0029VbDvQ3A0QeadypDjnV3q";
 
-/** After the Ar-Rahman still is held 3s, crossfade to the WhatsApp invitation (1054×1492). */
+/** Shown directly when the video ends: the WhatsApp invitation (1054×1492). */
 export const SOUK_FOLLOW_UP: FollowUpCard = {
   url: whatsappCard.url,
   alt: "Join our WhatsApp Channel. Tap on the Ramadan Calendar below in order to receive updates on when the calendar will be available and where to find it. The tapping instruction is written in purple, with a purple arrow pointing down at the Bu-ka Ramadan Calendar on a table at sunset.",
   width: 1054,
   height: 1492,
-  delayMs: 3000,
+  delayMs: 0,
   link: {
     href: SOUK_WHATSAPP_URL,
     label: "Bu-ka Ramadan Calendar — join our WhatsApp channel (opens in a new tab)",
@@ -44,7 +43,6 @@ export const Route = createFileRoute("/ramadan_/souk")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "preload", as: "image", href: soukEndCard.url }],
   }),
   component: RamadanSoukPage,
 });
@@ -64,9 +62,7 @@ function RamadanSoukPage() {
         clipKey="souk"
         clipLabel="Ramadan Calendar Experience video"
         watchUrl={`https://www.youtube.com/shorts/${SOUK_VIDEO_ID}`}
-        endScreenUrl={soukEndCard.url}
         followUpCard={SOUK_FOLLOW_UP}
-        endScreenAlt="Ramadan 2027, 1448 AH — Today's Name of Allah: Ar-Rahman, The Most Gracious. Sunset mosque scene with a lantern and prayer beads."
       />
     </main>
   );
