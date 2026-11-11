@@ -688,3 +688,12 @@ describe("NativeYouTubePlayer (souk)", () => {
     });
   });
 });
+
+describe("Souk sunset reveal", () => {
+  it("configures a 750ms warm reveal only on the Souk card", async () => {
+    const { SOUK_FOLLOW_UP } = await import("@/routes/ramadan_.souk");
+    expect(SOUK_FOLLOW_UP.reveal).toEqual({ background: "var(--gradient-souk-sunset)", blurredBackdrop: true, durationMs: 750 });
+    expect(SOUK_FOLLOW_UP.delayMs).toBe(0);
+    expect(SOUK_FOLLOW_UP.link.rect).toEqual({ left: 6.6, top: 52.5, width: 75.2, height: 39.2 });
+  });
+});

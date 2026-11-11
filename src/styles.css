@@ -113,6 +113,8 @@
   --night-fg: oklch(0.96 0.02 88);
   --night-muted: oklch(0.82 0.03 88 / 0.68);
   --video-screen: oklch(0 0 0);
+  /* Souk end-card sunset backdrop: deep plum #382640, lavender #987A9F, sandstone #E8BD98 */
+  --gradient-souk-sunset: linear-gradient(180deg, #382640 0%, #987a9f 55%, #e8bd98 100%);
 }
 
 .dark {

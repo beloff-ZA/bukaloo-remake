@@ -61,6 +61,11 @@ export interface FollowUpCard {
   width: number;
   height: number;
   delayMs: number;
+  /**
+   * Optional warm reveal: a gradient (CSS value) behind the card, an optional
+   * blurred decorative duplicate, and a 0.98→1 scale + fade over `durationMs`.
+   */
+  reveal?: { background: string; blurredBackdrop?: boolean; durationMs: number };
   link: {
     href: string;
     label: string;
@@ -447,18 +452,31 @@ export function NativeYouTubePlayer({
             className={`absolute inset-0 h-full w-full object-contain transition-opacity ease-in-out motion-reduce:transition-none ${showFollowUp ? "opacity-0" : "opacity-100"}`}
           />
         )}
+        {showEndCard && followUpCard?.reveal && (
+          <div
+            aria-hidden
+            data-testid="follow-up-backdrop"
+            style={{ background: followUpCard.reveal.background, transitionDuration: `${followUpCard.reveal.durationMs}ms` }}
+            className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity ease-out motion-reduce:transition-none ${showFollowUp ? "opacity-100" : "opacity-0"}`}
+          >
+            {followUpCard.reveal.blurredBackdrop && (
+              <img src={followUpCard.url} alt="" className="h-full w-full scale-110 object-cover opacity-35 blur-2xl" />
+            )}
+          </div>
+        )}
         {showEndCard && followUpCard && (
           <div
             data-testid="follow-up-card"
             aria-hidden={!showFollowUp}
-            style={{ transitionDuration: `${FOLLOW_UP_FADE_MS}ms`, containerType: "size" }}
-            className={`absolute inset-0 flex items-center justify-center transition-opacity ease-in-out motion-reduce:transition-none ${showFollowUp ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            style={{ transitionDuration: `${followUpCard.reveal?.durationMs ?? FOLLOW_UP_FADE_MS}ms`, containerType: "size" }}
+            className={`absolute inset-0 flex items-center justify-center transition-opacity ${followUpCard.reveal ? "ease-out" : "ease-in-out"} motion-reduce:transition-none ${showFollowUp ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
             {/* Box sized exactly to the contained image, so the hotspot never drifts into letterboxing. */}
             <div
               data-testid="follow-up-frame"
-              className="relative"
+              className={`relative ${followUpCard.reveal ? `transition-transform ease-out motion-reduce:transform-none motion-reduce:transition-none ${showFollowUp ? "scale-100" : "scale-[0.98]"}` : ""}`}
               style={{
+                transitionDuration: followUpCard.reveal ? `${followUpCard.reveal.durationMs}ms` : undefined,
                 width: `min(100cqw, calc(100cqh * ${followUpCard.width} / ${followUpCard.height}))`,
                 height: `min(100cqh, calc(100cqw * ${followUpCard.height} / ${followUpCard.width}))`,
               }}
