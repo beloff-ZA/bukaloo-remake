@@ -345,7 +345,7 @@ export function NativeYouTubePlayer({
     else void el.requestFullscreen?.().catch(() => {});
   }
 
-  const showEndCard = ended && Boolean(endScreenUrl);
+  const showEndCard = ended && Boolean(endScreenUrl || followUpCard);
 
   // Hold the end card, then reveal the follow-up. Leaving the end card
   // (replay, reload) or unmounting clears the timer and resets the sequence.
@@ -429,7 +429,7 @@ export function NativeYouTubePlayer({
             aria-hidden={showEndCard}
           />
         )}
-        {showEndCard && (
+        {showEndCard && endScreenUrl && (
           <img
             src={endScreenUrl}
             alt={endScreenAlt}

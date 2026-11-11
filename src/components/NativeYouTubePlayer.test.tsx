@@ -615,7 +615,7 @@ describe("NativeYouTubePlayer (souk)", () => {
       expect(SOUK_FOLLOW_UP.alt).toContain("purple arrow pointing down");
       expect(SOUK_FOLLOW_UP.width).toBe(1054);
       expect(SOUK_FOLLOW_UP.height).toBe(1492);
-      expect(SOUK_FOLLOW_UP.delayMs).toBe(3000);
+      expect(SOUK_FOLLOW_UP.delayMs).toBe(0);
       expect(SOUK_FOLLOW_UP.link.href).toBe(SOUK_WHATSAPP_URL);
       expect(SOUK_FOLLOW_UP.link.rect).toEqual({ left: 6.6, top: 52.5, width: 75.2, height: 39.2 });
     });
