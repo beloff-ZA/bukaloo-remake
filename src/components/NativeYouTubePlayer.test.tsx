@@ -69,6 +69,7 @@ describe("NativeYouTubePlayer (souk)", () => {
     const f = screen.getByTitle("Ramadan Calendar Experience video") as HTMLIFrameElement;
     expect(f.src).toContain("/embed/3ZHDlNTTW1w?");
     expect(f.src).toContain("controls=1");
+    expect(f.src).toContain("cc_load_policy=0");
     expect(f.src).toContain("autoplay=1");
     expect(f.getAttribute("allow")).toContain("autoplay");
     expect(f.getAttribute("allow")).toContain("encrypted-media");

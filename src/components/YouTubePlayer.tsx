@@ -235,6 +235,8 @@ function YouTubePlayerInner({
           playsinline: 1,
           autoplay: 1,
           loop: 0,
+          // Captions must never appear on their own.
+          cc_load_policy: 0,
           ...(immersive ? { fs: 0 } : {}),
           mute: 0,
           origin: window.location.origin,
