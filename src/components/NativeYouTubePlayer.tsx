@@ -358,6 +358,15 @@ export function NativeYouTubePlayer({
     const t = setTimeout(() => setShowFollowUp(true), followUpDelay);
     return () => clearTimeout(t);
   }, [showEndCard, followUpDelay]);
+  // Captions: `cc_load_policy=0` is YouTube's documented *request* to start without
+  // captions, and nothing here forces them on (never cc_load_policy=1, never
+  // loadModule('captions'), never a forced track). It is a request, not a guarantee:
+  // for the Souk clip YouTube renders its auto-generated English track anyway, and no
+  // supported setting or API call (unloadModule('captions'), setOption('captions',
+  // 'track', ...), cc_lang_pref, hl, cc=0, the nocookie host) was found to suppress it.
+  // The only reliable fix is removing that auto-generated track on the video itself.
+  // The captions module is deliberately never unloaded, so the viewer's own CC control
+  // stays available for anyone who wants captions.
   const src = origin
     ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&loop=0&cc_load_policy=0${endSeconds !== null ? `&end=${endSeconds}` : ""}&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
     : null;
