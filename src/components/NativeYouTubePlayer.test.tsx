@@ -570,7 +570,7 @@ describe("NativeYouTubePlayer (souk)", () => {
     expect(f.src).not.toContain("cc_load_policy=1");
     fireEvent.load(f);
     await flush();
-    act(() => apilessOpts()?.events.onStateChange({ data: 1 }));
+    act(() => inst.opts.events.onStateChange({ data: 1 }));
     await flush();
     // No module loading, no track selection, and the module is never unloaded, so the
     // viewer can still turn captions on themselves.
