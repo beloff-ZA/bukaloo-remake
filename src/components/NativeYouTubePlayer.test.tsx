@@ -529,6 +529,50 @@ describe("NativeYouTubePlayer (souk)", () => {
     });
   });
 
+  it("asks for captions off and never forces them on or hides the viewer's CC control", async () => {
+    const calls: string[] = [];
+    (window as any).YT = {
+      Player: class {
+        constructor(
+          public el: HTMLElement,
+          public opts: any,
+        ) {}
+        loadModule(m: string) {
+          calls.push(`loadModule:${m}`);
+        }
+        unloadModule(m: string) {
+          calls.push(`unloadModule:${m}`);
+        }
+        setOption(m: string, o: string, v: unknown) {
+          calls.push(`setOption:${m}.${o}=${JSON.stringify(v)}`);
+        }
+        getOption() {
+          return undefined;
+        }
+        getOptions() {
+          return [];
+        }
+        playVideo() {}
+        seekTo() {}
+        unMute() {}
+        pauseVideo() {}
+        destroy() {}
+      },
+    };
+    render(<NativeYouTubePlayer {...props} />);
+    const f = screen.getByTitle(props.clipLabel) as HTMLIFrameElement;
+    // Requested off, never forced on.
+    expect(f.src).toContain("cc_load_policy=0");
+    expect(f.src).not.toContain("cc_load_policy=1");
+    fireEvent.load(f);
+    await flush();
+    act(() => apilessOpts()?.events.onStateChange({ data: 1 }));
+    await flush();
+    // No module loading, no track selection, and the module is never unloaded, so the
+    // viewer can still turn captions on themselves.
+    expect(calls).toEqual([]);
+  });
+
   describe("follow-up card (Souk WhatsApp invitation)", () => {
     const follow: FollowUpCard = {
       url: "/wa.png",
