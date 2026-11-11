@@ -531,12 +531,16 @@ describe("NativeYouTubePlayer (souk)", () => {
 
   it("asks for captions off and never forces them on or hides the viewer's CC control", async () => {
     const calls: string[] = [];
+    let inst: any;
     (window as any).YT = {
       Player: class {
         constructor(
           public el: HTMLElement,
           public opts: any,
-        ) {}
+        ) {
+          // eslint-disable-next-line @typescript-eslint/no-this-alias -- capture mock instance
+          inst = this;
+        }
         loadModule(m: string) {
           calls.push(`loadModule:${m}`);
         }
