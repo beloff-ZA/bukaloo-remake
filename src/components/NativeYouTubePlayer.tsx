@@ -456,8 +456,8 @@ export function NativeYouTubePlayer({
           <div
             aria-hidden
             data-testid="follow-up-backdrop"
-            style={{ background: followUpCard.reveal.background, transitionDuration: `${followUpCard.reveal.durationMs}ms` }}
-            className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity ease-out motion-reduce:transition-none ${showFollowUp ? "opacity-100" : "opacity-0"}`}
+            style={{ background: followUpCard.reveal.background }}
+            className="pointer-events-none absolute inset-0 overflow-hidden"
           >
             {followUpCard.reveal.blurredBackdrop && (
               <img src={followUpCard.url} alt="" className="h-full w-full scale-110 object-cover opacity-35 blur-2xl" />
