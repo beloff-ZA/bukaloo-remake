@@ -39,5 +39,5 @@ export function parseYouTubeId(input: string | null | undefined): string | null 
 }
 
 export function youTubeEmbedUrl(videoId: string): string {
-  return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
+  return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=0`;
 }

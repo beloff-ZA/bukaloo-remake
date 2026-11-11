@@ -56,6 +56,7 @@ describe("YouTubePlayer (mocked IFrame API)", () => {
     await flush();
     expect(players[0].opts.videoId).toBe("PQLszZ75Yb0");
     expect(players[0].opts.playerVars.loop).toBe(0);
+    expect(players[0].opts.playerVars.cc_load_policy).toBe(0);
     act(() => players[0].opts.events.onStateChange({ data: 0 }));
     const labels = [...screen.getByRole("group").querySelectorAll("button")].map((b) => b.textContent?.trim());
     expect(labels).toEqual(["Play Again", "Continue to the Ramadan Journey", "Share"]);

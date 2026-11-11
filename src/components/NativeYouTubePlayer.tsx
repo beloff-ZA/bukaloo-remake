@@ -359,7 +359,7 @@ export function NativeYouTubePlayer({
     return () => clearTimeout(t);
   }, [showEndCard, followUpDelay]);
   const src = origin
-    ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&loop=0${endSeconds !== null ? `&end=${endSeconds}` : ""}&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
+    ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&loop=0&cc_load_policy=0${endSeconds !== null ? `&end=${endSeconds}` : ""}&rel=0&modestbranding=1&origin=${encodeURIComponent(origin)}`
     : null;
   const notice =
     errorCode !== null
