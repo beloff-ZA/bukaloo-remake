@@ -20,6 +20,7 @@ import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-pas
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as QSlugRouteImport } from './routes/q.$slug'
 import { Route as RamadanDemoRouteImport } from './routes/ramadan_.demo'
+import { Route as RamadanKidsRouteImport } from './routes/ramadan_.kids'
 import { Route as RamadanSoukRouteImport } from './routes/ramadan_.souk'
 import { Route as RamadanDemoJourneyRouteImport } from './routes/ramadan_.demo_.journey'
 
@@ -77,6 +78,11 @@ const RamadanDemoRoute = RamadanDemoRouteImport.update({
   path: '/ramadan/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RamadanKidsRoute = RamadanKidsRouteImport.update({
+  id: '/ramadan_/kids',
+  path: '/ramadan/kids',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RamadanSoukRoute = RamadanSoukRouteImport.update({
   id: '/ramadan_/souk',
   path: '/ramadan/souk',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/api/tts': typeof ApiTtsRoute
   '/q/$slug': typeof QSlugRoute
   '/ramadan/demo': typeof RamadanDemoRoute
+  '/ramadan/kids': typeof RamadanKidsRoute
   '/ramadan/souk': typeof RamadanSoukRoute
   '/ramadan/demo/journey': typeof RamadanDemoJourneyRoute
 }
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/api/tts': typeof ApiTtsRoute
   '/q/$slug': typeof QSlugRoute
   '/ramadan/demo': typeof RamadanDemoRoute
+  '/ramadan/kids': typeof RamadanKidsRoute
   '/ramadan/souk': typeof RamadanSoukRoute
   '/ramadan/demo/journey': typeof RamadanDemoJourneyRoute
 }
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/api/tts': typeof ApiTtsRoute
   '/q/$slug': typeof QSlugRoute
   '/ramadan_/demo': typeof RamadanDemoRoute
+  '/ramadan_/kids': typeof RamadanKidsRoute
   '/ramadan_/souk': typeof RamadanSoukRoute
   '/ramadan_/demo_/journey': typeof RamadanDemoJourneyRoute
 }
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/q/$slug'
     | '/ramadan/demo'
+    | '/ramadan/kids'
     | '/ramadan/souk'
     | '/ramadan/demo/journey'
   fileRoutesByTo: FileRoutesByTo
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/q/$slug'
     | '/ramadan/demo'
+    | '/ramadan/kids'
     | '/ramadan/souk'
     | '/ramadan/demo/journey'
   id:
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/q/$slug'
     | '/ramadan_/demo'
+    | '/ramadan_/kids'
     | '/ramadan_/souk'
     | '/ramadan_/demo_/journey'
   fileRoutesById: FileRoutesById
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   ApiTtsRoute: typeof ApiTtsRoute
   QSlugRoute: typeof QSlugRoute
   RamadanDemoRoute: typeof RamadanDemoRoute
+  RamadanKidsRoute: typeof RamadanKidsRoute
   RamadanSoukRoute: typeof RamadanSoukRoute
   RamadanDemoJourneyRoute: typeof RamadanDemoJourneyRoute
 }
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RamadanDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ramadan_/kids': {
+      id: '/ramadan_/kids'
+      path: '/ramadan/kids'
+      fullPath: '/ramadan/kids'
+      preLoaderRoute: typeof RamadanKidsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ramadan_/souk': {
       id: '/ramadan_/souk'
       path: '/ramadan/souk'
@@ -310,6 +330,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTtsRoute: ApiTtsRoute,
   QSlugRoute: QSlugRoute,
   RamadanDemoRoute: RamadanDemoRoute,
+  RamadanKidsRoute: RamadanKidsRoute,
   RamadanSoukRoute: RamadanSoukRoute,
   RamadanDemoJourneyRoute: RamadanDemoJourneyRoute,
 }

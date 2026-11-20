@@ -19,3 +19,4 @@
 - [ ] Download/Save content & format — awaiting client agreement
 - [ ] Possible extra "Ramadan Begins" day — awaiting Trevor/Shireen decision
 - [ ] 3 pre-existing security linter findings (SECURITY DEFINER functions) — not yet addressed
+- [ ] Kids QR: /ramadan/kids 302 → /ramadan/souk (candidate only; publish after separate verification)
