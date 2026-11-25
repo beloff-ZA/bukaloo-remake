@@ -103,7 +103,7 @@ function WhereToFindItPage() {
             target="_blank"
             rel="noopener noreferrer"
             title={CRYSTAL_BOWTIQUE_LABEL}
-            className="group relative mx-auto mt-8 block max-w-xl cursor-pointer rounded-2xl border border-accent bg-primary p-6 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-card active:border-primary active:bg-card active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-8"
+            className="group relative mx-auto mt-8 block max-w-xl cursor-pointer rounded-2xl border-2 border-accent bg-primary p-6 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-card active:border-primary active:bg-card active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-8"
           >
             <img
               src={crystalLogo.url}
