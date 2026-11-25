@@ -1,40 +1,23 @@
-# Kids QR redirect: /ramadan/kids -> /ramadan/souk
+# New "Where to Find It" page
 
-## Key finding: production is already the Nov 11 version, not Nov 7
+## What changes
+- **Menu:** add a "Where to Find It" link next to "How it works" in the homepage header, with the same style. On phones, the two links sit side by side and must not overflow.
+- **New page `/where-to-find-it`:** uses the homepage's cream, purple and gold look, with the same top strip, logo header and menu, and the same fonts and spacing.
+  - **Where to Find It:** a short introduction and two buttons:
+    - **Shop online:** scrolls smoothly to the "Shop from home" section below.
+    - **Visit a store:** opens a small tooltip that reads exactly "Available December 2026". It works by tap or click, closes on an outside tap or Escape, and works with the keyboard. It doesn't go to another page, and no store names, maps or placeholders are shown.
+  - **Shop from home:** one heading, at most one line of supporting text, and the Crystal Bowtique logo as the only clickable link. The logo opens `https://crystalbowtique.co.za/collections/ramadaan` in a new tab. It has a small external-link icon that is always visible, a gentle lift on hover, a pressed effect on tap and a visible keyboard focus ring. Motion turns off for visitors who reduce motion. The alt text, link name and hover text are all "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique", announced once. The retailer name, website and phone number aren't repeated as text.
+- **Wording (from your prototype):** small label "Where to find it", heading "The Bu-ka Souk", and the line "Every store in our Souk stocks the Bu-ka Ramadan Calendar. Order online, or pick one up from a retail partner near you." Then "Online" / "Shop from home" with "Our online partner. Order the calendar from their web store." The page ends with "Questions? info@bu-ka.co.za" and a "Back to home" link. The prototype's store cards (Bo-Kaap, Athlone and others), its "Find a store" link and the extra "Ramadan 2027" menu item are left out, as the brief requires.
+- **Unchanged:** the Souk video page, the meeting demo, the kids redirect, the WhatsApp ending and the rest of the homepage.
 
-The brief assumes production still runs the Nov 7 release (6abe942) and that d6d9617 is unpublished. That is not true:
-
-- Publish status: last published 2026-11-11 18:23:16 UTC, and **no unpublished changes**.
-- d6d9617 (sunset reveal) was saved at 18:21:30 UTC, before that publish.
-- Read-only check of the live https://bu-ka.co.za/ramadan/souk files: they contain the new Short `a5FywNpePwc`, `cc_load_policy`, `gradient-souk-sunset` and `blurredBackdrop`. None of these are in 6abe942.
-- Live check: `http://www.bu-ka.co.za/ramadan/kids` returns 302 to `https://bu-ka.co.za/ramadan/kids`, which returns **404**. This matches the report.
-
-So the current saved project (d6d9617) is the same as production. Adding only the redirect on top of it, then publishing, changes nothing else on the live site. You don't need to rebuild from 6abe942. Doing that would actually **remove** live features (new video, captions request, sunset reveal).
-
-## Capabilities and blockers
-
-| Need | Possible here? |
-|---|---|
-| Check what is live (publish status, live files) | Yes. Done above, read-only |
-| Branch from an older commit (e.g. 6abe942) and publish it | **No.** Drafts always start from the main project's latest saved version. Publishing always ships the main project. I'm not allowed to run git checkout, reset or revert |
-| Draft to stage the change apart from main | Yes, but a draft is previewed, accepted into main, then main is published. With main already equal to production, this adds steps but no extra isolation |
-| Host-level redirect rule (outside the code) | No such setting is available. The redirect is done in the app, as a route |
-| Publish | Yes, but only when you approve it in a later turn |
-| Restore an older version | Only by the owner, through the project's version history. Not needed here |
-
-## Release steps (after approval)
-
-1. Record HEAD SHA and confirm again that publish status shows no unpublished changes. If it shows unpublished changes, stop and report back.
-2. Add one new server route, `/ramadan/kids`, that answers GET with a redirect to `https://bu-ka.co.za/ramadan/souk`. No other files change, apart from the route list that regenerates automatically.
-3. Add a small test: `/ramadan/kids` redirects to `/ramadan/souk` and the status is pinned.
-4. Run the tests and type check, and confirm the build passes.
-5. Preview checks: `/ramadan/kids` lands on `/ramadan/souk`; Souk, demo, `/ramadan`, home and `/q/ramadan` behave as before. `git diff` shows only the new route, test and regenerated list.
-6. Stop and report the SHA. Publish only after your explicit go-ahead.
-7. After publish, live read-only checks: `http://www.bu-ka.co.za/ramadan/kids`, `https://www.bu-ka.co.za/ramadan/kids` and `https://bu-ka.co.za/ramadan/kids` all end on `/ramadan/souk` with status 200. The Souk files stay unchanged apart from the new route.
+## Logo
+The uploaded logo has a white background, which I'll remove with a fixed image edit, not AI. The edit turns near-white pixels into transparency, so the black lettering, heart, tagline, web address and phone number keep their original pixels and proportions. The white areas between the heart's lines become see-through, which is the intended look on cream. If the result has visible edge halos, I'll keep the original image and report it. This is a partner logo, so the site's tab icon stays the same.
 
 ## Technical details
-
-- New file `src/routes/ramadan_.kids.ts`. It's a server-only route (no page) that returns a redirect to `/ramadan/souk`. Query strings are kept, so QR tracking parameters still come through.
-- Redirect status: 302 by default, so the target can still change later without browsers caching it permanently. Say if you want 301 instead.
-- Exact path only: `/ramadan/kids/anything` is not covered, and stays a 404.
-- Rollback: delete that one file and publish again.
+- New route `src/routes/where-to-find-it.tsx` with its own `head()` metadata. The URL lives in an exported constant, `CRYSTAL_BOWTIQUE_URL`, at the top of that file.
+- The tooltip uses the existing shadcn Popover, which handles outside clicks, Escape and focus.
+- The scroll uses `scrollIntoView` with `scroll-margin-top` to clear the header. Without the reduced-motion preference it scrolls smoothly; with it, it jumps instantly.
+- The logo is processed with ImageMagick (white to alpha, with a fuzz tolerance) into a temporary PNG, then uploaded as a `lovable-assets` pointer.
+- The only change to `src/routes/index.tsx` is the one extra nav link. `routeTree.gen.ts` regenerates automatically.
+- A small test checks the exact URL constant and the tooltip text.
+- Checks: tests, type check, build, and Playwright at desktop and 375px (scroll, tooltip open and close, link target and rel, no horizontal overflow). After that I'll review the diff. Nothing is published.
