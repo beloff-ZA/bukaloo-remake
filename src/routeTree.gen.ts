@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as DailyPrayersRouteImport } from './routes/daily-prayers'
 import { Route as RamadanRouteImport } from './routes/ramadan'
 import { Route as TodayRouteImport } from './routes/today'
+import { Route as WhereToFindItRouteImport } from './routes/where-to-find-it'
 import { Route as AdminAdminRouteImport } from './routes/_admin.admin'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
@@ -46,6 +47,11 @@ const RamadanRoute = RamadanRouteImport.update({
 const TodayRoute = TodayRouteImport.update({
   id: '/today',
   path: '/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhereToFindItRoute = WhereToFindItRouteImport.update({
+  id: '/where-to-find-it',
+  path: '/where-to-find-it',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAdminRoute = AdminAdminRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
   '/today': typeof TodayRoute
+  '/where-to-find-it': typeof WhereToFindItRoute
   '/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
   '/today': typeof TodayRoute
+  '/where-to-find-it': typeof WhereToFindItRoute
   '/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/daily-prayers': typeof DailyPrayersRoute
   '/ramadan': typeof RamadanRoute
   '/today': typeof TodayRoute
+  '/where-to-find-it': typeof WhereToFindItRoute
   '/_admin/admin': typeof AdminAdminRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/daily-prayers'
     | '/ramadan'
     | '/today'
+    | '/where-to-find-it'
     | '/admin'
     | '/admin/login'
     | '/admin/reset-password'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/daily-prayers'
     | '/ramadan'
     | '/today'
+    | '/where-to-find-it'
     | '/admin'
     | '/admin/login'
     | '/admin/reset-password'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/daily-prayers'
     | '/ramadan'
     | '/today'
+    | '/where-to-find-it'
     | '/_admin/admin'
     | '/admin/login'
     | '/admin/reset-password'
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   DailyPrayersRoute: typeof DailyPrayersRoute
   RamadanRoute: typeof RamadanRoute
   TodayRoute: typeof TodayRoute
+  WhereToFindItRoute: typeof WhereToFindItRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResetPasswordRoute: typeof AdminResetPasswordRoute
   ApiTtsRoute: typeof ApiTtsRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/today'
       fullPath: '/today'
       preLoaderRoute: typeof TodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/where-to-find-it': {
+      id: '/where-to-find-it'
+      path: '/where-to-find-it'
+      fullPath: '/where-to-find-it'
+      preLoaderRoute: typeof WhereToFindItRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_admin/admin': {
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   DailyPrayersRoute: DailyPrayersRoute,
   RamadanRoute: RamadanRoute,
   TodayRoute: TodayRoute,
+  WhereToFindItRoute: WhereToFindItRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResetPasswordRoute: AdminResetPasswordRoute,
   ApiTtsRoute: ApiTtsRoute,

@@ -1,0 +1,11 @@
+import { describe, expect, it } from "vitest";
+import { CRYSTAL_BOWTIQUE_URL, VISIT_STORE_MESSAGE } from "./where-to-find-it";
+
+describe("Where to find it", () => {
+  it("links Crystal Bowtique to the client-supplied Ramadaan collection", () => {
+    expect(CRYSTAL_BOWTIQUE_URL).toBe("https://crystalbowtique.co.za/collections/ramadaan");
+  });
+  it("tells store visitors the exact availability date", () => {
+    expect(VISIT_STORE_MESSAGE).toBe("Available December 2026");
+  });
+});

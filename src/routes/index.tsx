@@ -57,12 +57,18 @@ function Index() {
         <Link to="/" aria-label="Bu-ka Confectionery home" className="w-36 shrink-0 sm:w-48">
           <BukaLogo className="w-full" />
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6">
           <Link
             to="/ramadan/souk"
-            className="text-base font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline sm:text-lg"
+            className="max-w-[5.5rem] text-center text-sm font-semibold leading-tight sm:max-w-none text-foreground underline-offset-4 hover:text-primary hover:underline sm:text-lg"
           >
             How it works
+          </Link>
+          <Link
+            to="/where-to-find-it"
+            className="max-w-[5.5rem] text-center text-sm font-semibold leading-tight sm:max-w-none text-foreground underline-offset-4 hover:text-primary hover:underline sm:text-lg"
+          >
+            Where to find it
           </Link>
         </nav>
       </header>
