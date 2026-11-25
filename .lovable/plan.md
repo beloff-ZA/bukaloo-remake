@@ -7,7 +7,7 @@
     - **Shop online:** scrolls smoothly to the "Shop from home" section below.
     - **Visit a store:** opens a small tooltip that reads exactly "Available December 2026". It works by tap or click, closes on an outside tap or Escape, and works with the keyboard. It doesn't go to another page, and no store names, maps or placeholders are shown.
   - **Shop from home:** one heading, at most one line of supporting text, and the Crystal Bowtique logo as the only clickable link. The logo opens `https://crystalbowtique.co.za/collections/ramadaan` in a new tab. It has a small external-link icon that is always visible, a gentle lift on hover, a pressed effect on tap and a visible keyboard focus ring. Motion turns off for visitors who reduce motion. The alt text, link name and hover text are all "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique", announced once. The retailer name, website and phone number aren't repeated as text.
-- **Wording:** this comes from the prototype file if you upload it. Otherwise I'll keep the copy minimal and you can supply it later.
+- **Wording (from your prototype):** small label "Where to find it", heading "The Bu-ka Souk", and the line "Every store in our Souk stocks the Bu-ka Ramadan Calendar. Order online, or pick one up from a retail partner near you." Then "Online" / "Shop from home" with "Our online partner. Order the calendar from their web store." The page ends with "Questions? info@bu-ka.co.za" and a "Back to home" link. The prototype's store cards (Bo-Kaap, Athlone and others), its "Find a store" link and the extra "Ramadan 2027" menu item are left out, as the brief requires.
 - **Unchanged:** the Souk video page, the meeting demo, the kids redirect, the WhatsApp ending and the rest of the homepage.
 
 ## Logo
