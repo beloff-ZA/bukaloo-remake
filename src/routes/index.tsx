@@ -18,7 +18,11 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESC },
+      { property: "og:url", content: "https://bu-ka.co.za/" },
     ],
+    links: [{ rel: "canonical", href: "https://bu-ka.co.za/" }],
   }),
   component: Index,
 });
@@ -74,12 +78,12 @@ function Index() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-8">
-        <h1 className="sr-only">Bu-ka Confectionery</h1>
         <section className="grid items-center gap-8 pt-8 sm:pt-12 lg:grid-cols-2 lg:gap-12">
           <div className="min-w-0">
-            <h2 className="font-display text-5xl font-medium leading-[1.05] text-headline-gold sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-5xl font-medium leading-[1.05] text-headline-gold sm:text-6xl lg:text-7xl">
               Make room for a meaningful Ramadan
-            </h2>
+              <span className="sr-only"> with the Bu-ka Ramadan Calendar</span>
+            </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-foreground/75 sm:text-lg">
               A Ramadan Calendar to bring the beauty of the month into your home. 30 inspirational
               messages to pause, reflect, and connect

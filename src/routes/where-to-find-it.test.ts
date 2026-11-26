@@ -6,6 +6,6 @@ describe("Where to find it", () => {
     expect(CRYSTAL_BOWTIQUE_URL).toBe("https://crystalbowtique.co.za/collections/ramadaan");
   });
   it("tells store visitors the exact availability date", () => {
-    expect(VISIT_STORE_MESSAGE).toBe("Available December 2026");
+    expect(VISIT_STORE_MESSAGE).toBe("No retail stores confirmed yet — order online");
   });
 });

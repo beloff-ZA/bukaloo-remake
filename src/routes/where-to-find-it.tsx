@@ -8,11 +8,11 @@ import crystalLogo from "@/assets/crystal-bowtique-logo.webp.asset.json";
 /** Client-supplied placeholder destination — replace here when the final link is confirmed. */
 export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/collections/ramadaan";
 export const CRYSTAL_BOWTIQUE_LABEL = "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique";
-export const VISIT_STORE_MESSAGE = "Available December 2026";
+export const VISIT_STORE_MESSAGE = "No retail stores confirmed yet — order online";
 
 const TITLE = "Where to Find It | Bu-ka Ramadan Calendar";
 const DESC =
-  "Find the Bu-ka Ramadan Calendar: order online from our partner Crystal Bowtique. In-store availability from December 2026.";
+  "Find the Bu-ka Ramadan Calendar: order online from our partner Crystal Bowtique. Retail stores will be listed once confirmed.";
 
 export const Route = createFileRoute("/where-to-find-it")({
   head: () => ({
@@ -23,7 +23,11 @@ export const Route = createFileRoute("/where-to-find-it")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: TITLE },
+      { name: "twitter:description", content: DESC },
+      { property: "og:url", content: "https://bu-ka.co.za/where-to-find-it" },
     ],
+    links: [{ rel: "canonical", href: "https://bu-ka.co.za/where-to-find-it" }],
   }),
   component: WhereToFindItPage,
 });
@@ -68,8 +72,8 @@ function WhereToFindItPage() {
             The Bu-ka Souk
           </h1>
           <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-foreground/75 sm:text-lg">
-            Every store in our Souk stocks the Bu-ka Ramadan Calendar. Order online, or pick one up
-            from a retail partner near you.
+            Order the Bu-ka Ramadan Calendar online from our partner, Crystal Bowtique. Retail stores
+            will be listed here once confirmed.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button size="lg" onClick={scrollToShop}>

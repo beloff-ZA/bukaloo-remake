@@ -31,7 +31,8 @@ export const SOUK_FOLLOW_UP: FollowUpCard = {
 };
 
 const TITLE = "Bu-ka Ramadan Calendar Experience";
-const DESC = "Watch the Bu-ka Ramadan Calendar Experience video.";
+const DESC =
+  "Watch the Bu-ka Ramadan Calendar Experience video, then tap the calendar to join the Bu-ka WhatsApp channel.";
 
 export const Route = createFileRoute("/ramadan_/souk")({
   head: () => ({
@@ -56,6 +57,8 @@ function RamadanSoukPage() {
 
   return (
     <main className="fixed inset-0 h-dvh w-screen overflow-hidden bg-video-screen text-night-fg">
+      <h1 className="sr-only">{TITLE}</h1>
+      <p className="sr-only">{DESC}</p>
       <NativeYouTubePlayer
         key={replayKey}
         videoId={SOUK_VIDEO_ID}
