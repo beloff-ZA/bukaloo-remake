@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Bu-ka" },
       { name: "twitter:description", content: "Bu-ka — Confectionery" },
+      { name: "google-site-verification", content: "E5Lsr_e9Z-l527PaUIcQmgm58D16l_1_uIwKbvDyrfc" },
     ],
     links: [
       {
