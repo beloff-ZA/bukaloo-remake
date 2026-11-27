@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import crystalLogo from "@/assets/crystal-bowtique-logo.webp.asset.json";
 
-/** Client-supplied placeholder destination — replace here when the final link is confirmed. */
-export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/collections/ramadaan";
+export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/products/bu-ka-children-s-ramadan-calendar";
 export const CRYSTAL_BOWTIQUE_LABEL = "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique";
 export const VISIT_STORE_MESSAGE = "No retail stores confirmed yet — order online";
 
