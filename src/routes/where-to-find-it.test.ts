@@ -5,7 +5,7 @@ describe("Where to find it", () => {
   it("links Crystal Bowtique to the Bu-ka children's Ramadan calendar product page", () => {
     expect(CRYSTAL_BOWTIQUE_URL).toBe("https://crystalbowtique.co.za/products/bu-ka-children-s-ramadan-calendar");
   });
-  it("tells store visitors the exact availability date", () => {
-    expect(VISIT_STORE_MESSAGE).toBe("No retail stores confirmed yet — order online");
+  it("displays the coming soon message for retail stores", () => {
+    expect(VISIT_STORE_MESSAGE).toBe("Coming soon…");
   });
 });

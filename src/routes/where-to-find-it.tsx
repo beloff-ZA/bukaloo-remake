@@ -7,7 +7,7 @@ import crystalLogo from "@/assets/crystal-bowtique-logo.webp.asset.json";
 
 export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/products/bu-ka-children-s-ramadan-calendar";
 export const CRYSTAL_BOWTIQUE_LABEL = "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique";
-export const VISIT_STORE_MESSAGE = "No retail stores confirmed yet — order online";
+export const VISIT_STORE_MESSAGE = "Coming soon…";
 
 const TITLE = "Where to Find It | Bu-ka Ramadan Calendar";
 const DESC =
