@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import crystalLogo from "@/assets/crystal-bowtique-logo.webp.asset.json";
 
-export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/products/bu-ka-children-s-ramadan-calendar";
+export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/products/bu-ka-children-s-ramadan-calendar?utm_source=bu-ka.co.za&utm_medium=product-links&utm_content=web";
 export const CRYSTAL_BOWTIQUE_LABEL = "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique";
 export const VISIT_STORE_MESSAGE = "Coming soon…";
 
@@ -34,13 +34,6 @@ export const Route = createFileRoute("/where-to-find-it")({
 const navLink =
   "max-w-[5.5rem] text-center text-sm font-semibold leading-tight sm:max-w-none text-foreground underline-offset-4 hover:text-primary hover:underline sm:text-lg";
 
-function scrollToShop() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document
-    .getElementById("shop-from-home")
-    ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-}
-
 function WhereToFindItPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -63,25 +56,24 @@ function WhereToFindItPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl px-4 pb-24 sm:px-8">
-        <section className="pt-10 text-center sm:pt-16">
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">
-            Where to find it
-          </p>
-          <h1 className="mt-4 font-display text-5xl font-medium leading-[1.05] text-headline-gold sm:text-6xl">
-            The Bu-ka Souk
+        <section className="pt-6 text-center sm:pt-12">
+          <h1 className="font-display text-5xl font-medium leading-[1.05] text-headline-gold sm:text-6xl">
+            The Bu-ka <em>Souk</em>
           </h1>
-          <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-foreground/75 sm:text-lg">
-            Order the Bu-ka Ramadan Calendar online from our partner, Crystal Bowtique. Retail stores
-            will be listed here once confirmed.
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-foreground/75 sm:mt-4 sm:text-lg">
+            Our <em>Souk</em> is where you'll find our Children's Ramadan Calendar. Order online - for
+            delivery or collection; or pick one up at selected stores.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button size="lg" onClick={scrollToShop}>
-              Shop online
+          <div className="mx-auto mt-5 grid w-full max-w-xl grid-cols-2 gap-3 sm:mt-6">
+            <Button asChild size="lg" className="w-full px-3 sm:px-8">
+              <a href={CRYSTAL_BOWTIQUE_URL} target="_blank" rel="noopener noreferrer">
+                Shop online
+              </a>
             </Button>
             <Popover>
               <PopoverTrigger asChild>
-                <Button size="lg" variant="outline">
-                  Visit a store
+                <Button size="lg" variant="outline" className="w-full px-3 sm:px-8">
+                  Find a store
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto px-4 py-2 text-sm font-medium" side="bottom">
@@ -91,22 +83,18 @@ function WhereToFindItPage() {
           </div>
         </section>
 
-        <div aria-hidden className="mx-auto mt-16 h-px w-16 bg-accent/60" />
+        <div aria-hidden className="mx-auto my-5 h-px w-16 bg-accent/60 sm:my-10" />
 
-        <section id="shop-from-home" className="scroll-mt-6 pt-16 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">Online</p>
-          <h2 className="mt-4 font-display text-4xl font-medium text-headline-gold sm:text-5xl">
-            Shop from home
-          </h2>
-          <p className="mt-4 text-base text-foreground/75 sm:text-lg">
-            Our online partner. Order the calendar from their web store.
+        <section id="shop-from-home" className="scroll-mt-6 text-center">
+          <p className="text-base text-foreground/75 sm:text-lg">
+            Order from our friends at Crystal Bowtique ...{" "}
           </p>
           <a
             href={CRYSTAL_BOWTIQUE_URL}
             target="_blank"
             rel="noopener noreferrer"
             title={CRYSTAL_BOWTIQUE_LABEL}
-            className="group relative mx-auto mt-8 block max-w-xl cursor-pointer rounded-2xl border-2 border-accent bg-primary p-6 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-card active:border-primary active:bg-card active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-8"
+            className="group relative mx-auto mt-4 block max-w-xl cursor-pointer rounded-2xl border-2 border-accent bg-primary p-4 shadow-[0_30px_80px_-30px_rgba(60,30,80,0.25)] transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-card active:border-primary active:bg-card active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:p-8"
           >
             <img
               src={crystalLogo.url}
@@ -124,7 +112,7 @@ function WhereToFindItPage() {
           </a>
         </section>
 
-        <div className="mt-16 flex flex-col items-center gap-4 text-center text-sm text-foreground/75">
+        <div className="mt-10 flex flex-col sm:mt-16 items-center gap-4 text-center text-sm text-foreground/75">
           <p>
             Questions?{" "}
             <a href="mailto:info@bu-ka.co.za" className="text-primary underline-offset-4 hover:underline">
