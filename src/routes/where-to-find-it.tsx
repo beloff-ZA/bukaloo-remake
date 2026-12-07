@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ExternalLink, Fuel, X } from "lucide-react";
+import { ExternalLink, Fuel, Phone, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -55,6 +55,8 @@ export const RETAILERS: Retailer[] = [
     url: "https://www.instagram.com/social_select_cpt?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==",
   },
 ];
+
+export const STOCK_NOTICE = "Stock Levels vary by store. It may help to call ahead before you visit.";
 
 export type ServiceStation = { brand: string; name: string; address: string; phone: string; tel: string };
 
@@ -218,12 +220,14 @@ function InStoreSection() {
               />
             </div>
             <p className="mt-3 break-words text-sm leading-snug text-[#5B4A3A]">{r.address}</p>
-            <p className="mb-3 mt-1 text-sm text-[#5B4A3A]">
-              Phone:{" "}
-              <a href={r.tel} className={telLink}>
-                {r.phone}
-              </a>
-            </p>
+            <a
+              href={r.tel}
+              aria-label={`Call ${r.name} on ${r.phone}`}
+              title={`Call ${r.name} on ${r.phone}`}
+              className="mb-3 mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#572E50] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#572E50]/60"
+            >
+              <Phone aria-hidden className="h-6 w-6" strokeWidth={1.75} />
+            </a>
             <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${r.cta}: ${r.name} (opens in a new tab)`} className={pill}>
               {r.cta}
               <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
@@ -232,7 +236,7 @@ function InStoreSection() {
         ))}
         <li className={card}>
           <p className={cardHeading}>Service Stations</p>
-          <div className="mt-3 mb-3 flex h-20 w-full items-center justify-center sm:h-24">
+          <div className="my-3 flex min-h-20 w-full flex-1 items-center justify-center sm:min-h-24">
             <Fuel aria-hidden className="h-14 w-14 text-[#572E50] sm:h-16 sm:w-16" strokeWidth={1.5} />
           </div>
           <button type="button" onClick={() => setOpen(true)} className={pill} aria-haspopup="dialog">
@@ -240,6 +244,7 @@ function InStoreSection() {
           </button>
         </li>
       </ul>
+      <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-[#5B4A3A]">{STOCK_NOTICE}</p>
       <ServiceStationsModal open={open} onOpenChange={setOpen} />
     </section>
   );

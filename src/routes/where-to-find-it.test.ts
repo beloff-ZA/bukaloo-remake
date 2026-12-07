@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CRYSTAL_BOWTIQUE_URL, RETAILERS, SERVICE_STATIONS } from "./where-to-find-it";
+import { CRYSTAL_BOWTIQUE_URL, RETAILERS, SERVICE_STATIONS, STOCK_NOTICE } from "./where-to-find-it";
 
 describe("Where to find it", () => {
   it("links Crystal Bowtique to the Bu-ka children's Ramadan calendar product page", () => {
@@ -24,5 +24,8 @@ describe("Where to find it", () => {
     expect(SERVICE_STATIONS).toEqual([
       { brand: "SHELL", name: "Campground Motors", address: "55 Campground Rd., Rondebosch", phone: "+27 21 685 4030", tel: "tel:+27216854030" },
     ]);
+  });
+  it("shows the exact stock availability notice", () => {
+    expect(STOCK_NOTICE).toBe("Stock Levels vary by store. It may help to call ahead before you visit.");
   });
 });
