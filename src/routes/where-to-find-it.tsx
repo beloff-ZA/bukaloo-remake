@@ -1,17 +1,60 @@
+import type { MouseEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { BukaLogo } from "@/components/BukaLogo";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import crystalLogo from "@/assets/crystal-bowtique-logo.webp.asset.json";
+import atlasLogo from "@/assets/atlas-trading-company.png.asset.json";
+import bigBoyLogo from "@/assets/big-boy-crockery.png.asset.json";
+import socialSelectLogo from "@/assets/social-select-cafe.png.asset.json";
 
 export const CRYSTAL_BOWTIQUE_URL = "https://crystalbowtique.co.za/products/bu-ka-children-s-ramadan-calendar?utm_source=bu-ka.co.za&utm_medium=product-links&utm_content=web";
 export const CRYSTAL_BOWTIQUE_LABEL = "Shop the Bu-ka Ramadan Calendar at Crystal Bowtique";
-export const VISIT_STORE_MESSAGE = "Coming soon…";
+
+export type Retailer = {
+  name: string;
+  logo: string;
+  address: string;
+  cta: "Visit website" | "Visit Instagram";
+  url: string;
+};
+
+export const RETAILERS: Retailer[] = [
+  {
+    name: "Atlas Trading Company",
+    logo: atlasLogo.url,
+    address: "104 Wale Street, Cape Town",
+    cta: "Visit website",
+    url: "https://www.atlastradingonline.com",
+  },
+  {
+    name: "Big Boy Crockery",
+    logo: bigBoyLogo.url,
+    address: "355 Imam Haron Rd., Lansdowne, Cape Town",
+    cta: "Visit website",
+    url: "https://www.bigboycrockery.co.za",
+  },
+  {
+    name: "Social Select Café",
+    logo: socialSelectLogo.url,
+    address: "3B Plantation Rd, Wetton, Cape Town",
+    cta: "Visit Instagram",
+    url: "https://www.instagram.com/social_select_cpt?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==",
+  },
+];
+
+function scrollToStores(e: MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById("in-store");
+  if (!target) return;
+  e.preventDefault();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  history.replaceState(null, "", "#in-store");
+}
 
 const TITLE = "Where to Find It | Bu-ka Ramadan Calendar";
 const DESC =
-  "Find the Bu-ka Ramadan Calendar: order online from our partner Crystal Bowtique. Retail stores will be listed once confirmed.";
+  "Find the Bu-ka Ramadan Calendar: order online from Crystal Bowtique, or pick one up from our retail partners in Cape Town.";
 
 export const Route = createFileRoute("/where-to-find-it")({
   head: () => ({
@@ -70,16 +113,11 @@ function WhereToFindItPage() {
                 Shop online
               </a>
             </Button>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button size="lg" variant="outline" className="w-full px-3 sm:px-8">
-                  Find a store
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto px-4 py-2 text-sm font-medium" side="bottom">
-                {VISIT_STORE_MESSAGE}
-              </PopoverContent>
-            </Popover>
+            <Button asChild size="lg" variant="outline" className="w-full px-3 sm:px-8">
+              <a href="#in-store" onClick={scrollToStores}>
+                Find a store
+              </a>
+            </Button>
           </div>
         </section>
 
@@ -110,6 +148,38 @@ function WhereToFindItPage() {
               <ExternalLink className="h-3.5 w-3.5" />
             </span>
           </a>
+        </section>
+
+        <section id="in-store" aria-labelledby="in-store-heading" className="mt-12 scroll-mt-6 text-center sm:mt-16">
+          <h2 id="in-store-heading" className="font-display text-3xl font-medium text-headline-gold sm:text-4xl">
+            Find a store near you
+          </h2>
+          <ul className="mx-auto mt-6 grid max-w-3xl grid-cols-1 gap-4 min-[360px]:grid-cols-4 sm:grid-cols-6 sm:gap-5">
+            {RETAILERS.map((r, i) => (
+              <li
+                key={r.name}
+                className={`flex flex-col overflow-hidden rounded-t-full rounded-b-2xl border border-accent bg-card min-[360px]:col-span-2 ${i === 2 ? "min-[360px]:col-start-2 sm:col-start-auto" : ""}`}
+              >
+                <div className="flex h-36 items-end justify-center bg-primary px-5 pb-4 pt-10 sm:h-40">
+                  <img src={r.logo} alt={`${r.name} logo`} loading="lazy" className="h-full w-full object-contain" />
+                </div>
+                <div className="flex flex-1 flex-col items-center gap-3 p-3 sm:p-4">
+                  <p className="font-semibold leading-tight text-foreground">{r.name}</p>
+                  <p className="break-words text-sm leading-snug text-foreground/75">{r.address}</p>
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${r.cta}: ${r.name} (opens in a new tab)`}
+                    className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-primary px-2 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
+                  >
+                    {r.cta}
+                    <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className="mt-10 flex flex-col sm:mt-16 items-center gap-4 text-center text-sm text-foreground/75">
