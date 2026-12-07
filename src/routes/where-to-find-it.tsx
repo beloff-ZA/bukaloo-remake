@@ -1,6 +1,9 @@
-import type { MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Fuel, X } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { BukaLogo } from "@/components/BukaLogo";
 import { Button } from "@/components/ui/button";
 import crystalLogo from "@/assets/crystal-bowtique-logo.webp.asset.json";
@@ -17,6 +20,9 @@ export type Retailer = {
   address: string;
   cta: "Visit website" | "Visit Instagram";
   url: string;
+  phone: string;
+  tel: string;
+  logoBacking?: "dark";
 };
 
 export const RETAILERS: Retailer[] = [
@@ -24,6 +30,8 @@ export const RETAILERS: Retailer[] = [
     name: "Atlas Trading Company",
     logo: atlasLogo.url,
     address: "104 Wale Street, Cape Town",
+    phone: "+27 21 423 4361",
+    tel: "tel:+27214234361",
     cta: "Visit website",
     url: "https://www.atlastradingonline.com",
   },
@@ -31,6 +39,9 @@ export const RETAILERS: Retailer[] = [
     name: "Big Boy Crockery",
     logo: bigBoyLogo.url,
     address: "355 Imam Haron Rd., Lansdowne, Cape Town",
+    phone: "+27 21 696 8445",
+    tel: "tel:+27216968445",
+    logoBacking: "dark",
     cta: "Visit website",
     url: "https://www.bigboycrockery.co.za",
   },
@@ -38,9 +49,17 @@ export const RETAILERS: Retailer[] = [
     name: "Social Select Café",
     logo: socialSelectLogo.url,
     address: "3B Plantation Rd, Wetton, Cape Town",
+    phone: "+27 67 827 8768",
+    tel: "tel:+27678278768",
     cta: "Visit Instagram",
     url: "https://www.instagram.com/social_select_cpt?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==",
   },
+];
+
+export type ServiceStation = { brand: string; name: string; address: string; phone: string; tel: string };
+
+export const SERVICE_STATIONS: ServiceStation[] = [
+  { brand: "SHELL", name: "Campground Motors", address: "55 Campground Rd., Rondebosch", phone: "+27 21 685 4030", tel: "tel:+27216854030" },
 ];
 
 function scrollToStores(e: MouseEvent<HTMLAnchorElement>) {
@@ -150,37 +169,7 @@ function WhereToFindItPage() {
           </a>
         </section>
 
-        <section id="in-store" aria-labelledby="in-store-heading" className="mt-12 scroll-mt-6 text-center sm:mt-16">
-          <h2 id="in-store-heading" className="font-display text-3xl font-medium text-headline-gold sm:text-4xl">
-            Find a store near you
-          </h2>
-          <ul className="mx-auto mt-6 grid max-w-3xl grid-cols-1 gap-4 min-[360px]:grid-cols-4 sm:grid-cols-6 sm:gap-5">
-            {RETAILERS.map((r, i) => (
-              <li
-                key={r.name}
-                className={`flex flex-col overflow-hidden rounded-t-full rounded-b-2xl border border-accent bg-card min-[360px]:col-span-2 ${i === 2 ? "min-[360px]:col-start-2 sm:col-start-auto" : ""}`}
-              >
-                <div className="flex h-36 items-end justify-center bg-primary px-5 pb-4 pt-10 sm:h-40">
-                  <img src={r.logo} alt={`${r.name} logo`} loading="lazy" className="h-full w-full object-contain" />
-                </div>
-                <div className="flex flex-1 flex-col items-center gap-3 p-3 sm:p-4">
-                  <p className="font-semibold leading-tight text-foreground">{r.name}</p>
-                  <p className="break-words text-sm leading-snug text-foreground/75">{r.address}</p>
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${r.cta}: ${r.name} (opens in a new tab)`}
-                    className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-primary px-2 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
-                  >
-                    {r.cta}
-                    <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <InStoreSection />
 
         <div className="mt-10 flex flex-col sm:mt-16 items-center gap-4 text-center text-sm text-foreground/75">
           <p>
@@ -195,5 +184,126 @@ function WhereToFindItPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+const card =
+  "flex flex-col items-center overflow-hidden rounded-t-[50%_3.5rem] rounded-b-xl border border-[#B8955A] bg-[#FFFDF7] px-3 pb-3 pt-6 text-center sm:px-4 sm:pb-4 sm:pt-8";
+const cardHeading = "font-display text-lg font-medium leading-tight text-[#273226] sm:text-xl";
+const pill =
+  "mt-auto inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#572E50] px-2 text-sm font-medium text-[#FDE7F6] transition-opacity hover:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#572E50]/60 focus-visible:ring-offset-2";
+const telLink = "whitespace-nowrap font-bold text-[#273226] underline underline-offset-2";
+
+function InStoreSection() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section
+      id="in-store"
+      aria-labelledby="in-store-heading"
+      className="mt-12 scroll-mt-6 rounded-3xl bg-[#F8F5EC] px-3 py-8 text-center sm:mt-16 sm:px-6"
+    >
+      <h2 id="in-store-heading" className="font-display text-3xl font-medium text-headline-gold sm:text-4xl">
+        Find a store near you
+      </h2>
+      <ul className="mx-auto mt-6 grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        {RETAILERS.map((r) => (
+          <li key={r.name} className={card}>
+            <p className={cardHeading}>{r.name}</p>
+            <div className="mt-3 flex h-20 w-full items-center justify-center sm:h-24">
+              <img
+                src={r.logo}
+                alt={`${r.name} logo`}
+                loading="lazy"
+                className={`max-h-full max-w-full object-contain ${r.logoBacking === "dark" ? "rounded-md bg-[#273226] p-1.5" : ""}`}
+              />
+            </div>
+            <p className="mt-3 break-words text-sm leading-snug text-[#5B4A3A]">{r.address}</p>
+            <p className="mb-3 mt-1 text-sm text-[#5B4A3A]">
+              Phone:{" "}
+              <a href={r.tel} className={telLink}>
+                {r.phone}
+              </a>
+            </p>
+            <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${r.cta}: ${r.name} (opens in a new tab)`} className={pill}>
+              {r.cta}
+              <ExternalLink aria-hidden className="h-3.5 w-3.5 shrink-0" />
+            </a>
+          </li>
+        ))}
+        <li className={card}>
+          <p className={cardHeading}>Service Stations</p>
+          <div className="mt-3 mb-3 flex h-20 w-full items-center justify-center sm:h-24">
+            <Fuel aria-hidden className="h-14 w-14 text-[#572E50] sm:h-16 sm:w-16" strokeWidth={1.5} />
+          </div>
+          <button type="button" onClick={() => setOpen(true)} className={pill} aria-haspopup="dialog">
+            See List
+          </button>
+        </li>
+      </ul>
+      <ServiceStationsModal open={open} onOpenChange={setOpen} />
+    </section>
+  );
+}
+
+function StationList() {
+  return (
+    <ul className="mt-4 flex flex-col gap-3">
+      {SERVICE_STATIONS.map((s) => (
+        <li key={s.name} className="rounded-xl border border-[#B8955A] bg-[#FFFDF7] p-4 text-left">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B8955A]">{s.brand}</p>
+          <p className="mt-1 font-display text-xl font-medium text-[#273226]">{s.name}</p>
+          <p className="mt-1 text-sm text-[#5B4A3A]">{s.address}</p>
+          <p className="mt-1 text-sm text-[#5B4A3A]">
+            Phone:{" "}
+            <a href={s.tel} className={telLink}>
+              {s.phone}
+            </a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ModalHeader({ Title, Close }: { Title: typeof DialogTitle | typeof DrawerTitle; Close: typeof DialogClose | typeof DrawerClose }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <Title className="flex items-center gap-2 font-display text-2xl font-medium text-[#273226]">
+        <Fuel aria-hidden className="h-6 w-6 text-[#572E50]" />
+        Service Stations
+      </Title>
+      <Close
+        aria-label="Close"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B8955A] text-[#572E50] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#572E50]/60"
+      >
+        <X className="h-5 w-5" />
+      </Close>
+    </div>
+  );
+}
+
+function ServiceStationsModal({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const isMobile = useIsMobile();
+  if (isMobile) {
+    return (
+      <Drawer open={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
+        <DrawerContent className="max-h-[85vh] border-[#B8955A] bg-[#F8F5EC]">
+          <div className="overflow-y-auto px-4 pb-6 pt-3">
+            <ModalHeader Title={DrawerTitle} Close={DrawerClose} />
+            <DrawerDescription className="sr-only">Service stations that stock the Bu-ka Ramadan Calendar</DrawerDescription>
+            <StationList />
+          </div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[80vh] max-w-md overflow-y-auto rounded-2xl border-[#B8955A] bg-[#F8F5EC] [&>button:last-child]:hidden">
+        <ModalHeader Title={DialogTitle} Close={DialogClose} />
+        <DialogDescription className="sr-only">Service stations that stock the Bu-ka Ramadan Calendar</DialogDescription>
+        <StationList />
+      </DialogContent>
+    </Dialog>
   );
 }
