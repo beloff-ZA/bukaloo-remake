@@ -224,9 +224,10 @@ function InStoreSection() {
               href={r.tel}
               aria-label={`Call ${r.name} on ${r.phone}`}
               title={`Call ${r.name} on ${r.phone}`}
-              className="mb-3 mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#572E50] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#572E50]/60"
+              className="mb-3 mt-1 inline-flex min-h-11 max-w-full items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold text-[#572E50] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#572E50]/60 min-[400px]:text-sm"
             >
-              <Phone aria-hidden className="h-6 w-6" strokeWidth={1.75} />
+              <Phone aria-hidden className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2} />
+              <span className="underline underline-offset-2">{r.phone}</span>
             </a>
             <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${r.cta}: ${r.name} (opens in a new tab)`} className={pill}>
               {r.cta}
