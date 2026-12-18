@@ -80,21 +80,6 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      // The printed adult calendar QR opens the video directly, without rendering a page.
-      const { pathname } = new URL(request.url);
-      if (
-        (request.method === "GET" || request.method === "HEAD") &&
-        (pathname === "/ramadan/adult" || pathname === "/ramadan/adult/")
-      ) {
-        return new Response(null, {
-          status: 302,
-          headers: {
-            Location: "https://youtube.com/shorts/7sQXOqO1ih4?si=gwWFdxcapLqKUR9Q",
-            "Cache-Control": "no-store",
-          },
-        });
-      }
-
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       if (request.signal.aborted) return cancelledResponse();
