@@ -9,7 +9,7 @@ describe("Where to find it", () => {
     expect(RETAILERS.map(({ name, address, cta, url }) => ({ name, address, cta, url }))).toEqual([
       { name: "Atlas Trading Company", address: "104 Wale Street, Cape Town", cta: "Visit website", url: "https://www.atlastradingonline.com" },
       { name: "Big Boy Crockery", address: "355 Imam Haron Rd., Lansdowne, Cape Town", cta: "Visit website", url: "https://www.bigboycrockery.co.za" },
-      { name: "Social Select Café", address: "3B Plantation Rd, Wetton, Cape Town", cta: "Visit Instagram", url: "https://www.instagram.com/social_select_cpt?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==" },
+      { name: "Social Select Café", address: "30A Plantation Rd., Wetton, Cape Town", cta: "Visit Instagram", url: "https://www.instagram.com/social_select_cpt?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw==" },
     ]);
   });
   it("gives each retailer its confirmed phone number with an international tel link", () => {

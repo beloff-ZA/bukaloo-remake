@@ -48,7 +48,7 @@ export const RETAILERS: Retailer[] = [
   {
     name: "Social Select Café",
     logo: socialSelectLogo.url,
-    address: "3B Plantation Rd, Wetton, Cape Town",
+    address: "30A Plantation Rd., Wetton, Cape Town",
     phone: "+27 67 827 8768",
     tel: "tel:+27678278768",
     cta: "Visit Instagram",
@@ -134,7 +134,7 @@ function WhereToFindItPage() {
                 Shop online
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="w-full px-3 sm:px-8">
+            <Button asChild size="lg" variant="outline" className="w-full border-2 border-primary px-3 sm:px-8">
               <a href="#in-store" onClick={scrollToStores}>
                 Find a store
               </a>
